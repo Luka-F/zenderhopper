@@ -741,7 +741,6 @@ body.glow-on .glow{display:block}
 .glow-c{position:absolute;inset:0;border-radius:50%;transition:background 1s ease}
 .glow img{position:absolute;left:22%;top:22%;width:56%;height:56%;object-fit:cover;border-radius:50%;filter:blur(60px) saturate(1.8) brightness(1.15);transform:scale(1.5);animation:zhFade 1.2s ease-out both}
 .knob-wrap .glow img{left:25%;top:25%;width:50%;height:50%;filter:blur(80px) saturate(1.8) brightness(1.15);transform:scale(1.6)}
-body.fs-sfeer .knob-wrap .glow{display:none}
 /* sfeer: de hoes kleurt de radio (gewoon) of het hele scherm (volledig), de titel staat als pil in de bovenbalk */
 .sfeer-bg{display:none;position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 body.look-sfeer #lcdMain .sfeer-bg,body.fs-sfeer #lcdFs .sfeer-bg{display:block}
@@ -763,10 +762,8 @@ body.look-sfeer #lcdMain .sfeer-pill,body.fs-sfeer #lcdFs .sfeer-pill{display:fl
 /* sfeer op het beginscherm: geen plaat en geen titel naast de knoppen, die staan nu in de pil */
 body.look-sfeer .deck .plaat,body.look-sfeer .deck .np-cover,body.look-sfeer .deck .np-now{display:none}
 body.look-sfeer .deck{grid-template-columns:auto;grid-template-areas:"ctl"}
-/* sfeer in volledig scherm: gewone metalen draaiknop, geen onderschrift */
-body.fs-sfeer .knob .disk{background:conic-gradient(from 0deg,#2A2F36,#5E6670,#2A2F36,#565E68,#2A2F36,#5E6670,#2A2F36,#565E68,#2A2F36);box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -8px 20px rgba(0,0,0,.55)}
-body.fs-sfeer .knob-sheen,body.fs-sfeer .fs-cap{display:none}
-body.fs-sfeer .cap-c.spin .cap-in{animation:none}
+/* sfeer in volledig scherm: dezelfde plaat als draaiknop, alleen het onderschrift wijkt (de titel staat in de pil) */
+body.fs-sfeer .fs-cap{display:none}
 body.fs-sfeer .knob-wrap{width:min(470px,44vh,100%);width:min(470px,44vh,100cqw,100cqh)}
 @media (max-width:980px){
   body.fs-sfeer .knob-wrap{width:min(360px,80vw);width:min(360px,100cqw,100cqh)}
@@ -924,7 +921,7 @@ body.fs-sfeer .knob-wrap{width:min(470px,44vh,100%);width:min(470px,44vh,100cqw,
           </div>
           <span id="lookFs">Volledig scherm</span>
           <div class="seg seg-sm" data-seg="fslook" role="radiogroup" aria-labelledby="lookFs">
-            <button type="button" role="radio" data-fslook="plaat" aria-checked="true">Platenspeler</button>
+            <button type="button" role="radio" data-fslook="plaat" aria-checked="true">Gewoon</button>
             <button type="button" role="radio" data-fslook="sfeer" aria-checked="false">Sfeer</button>
           </div>
           <span id="lookGlow">Gloed om de plaat</span>
@@ -2583,7 +2580,7 @@ function setLook(k, v) {
   render();
   placeSeg(true, k === 'fsLook' ? 'fslook' : k);
   if (k === 'player') toast(v === 'kaart' ? 'Spelerkaart: hoes, titel en knoppen rechts op de radio.' : v === 'sfeer' ? 'Sfeer: de hoes kleurt de radio, de titel staat bovenin.' : 'Platenspeler: de hoes draait als label op de plaat.');
-  else if (k === 'fsLook') toast(v === 'sfeer' ? 'Sfeer: in volledig scherm kleurt de hoes het hele scherm.' : 'Platenspeler: in volledig scherm is de draaiknop een plaat.');
+  else if (k === 'fsLook') toast(v === 'sfeer' ? 'Sfeer: in volledig scherm kleurt de hoes het hele scherm, de titel staat bovenin.' : 'Gewoon: in volledig scherm staat de titel onder de plaat.');
   else toast(v ? 'Gloed aan: de kleuren van de hoes gloeien rond de plaat.' : 'Gloed uit.');
 }
 /* zet het glijdende blokje onder de gekozen knop; met animate glijdt het en tikt de tekst daarna aan */
