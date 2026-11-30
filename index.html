@@ -721,6 +721,71 @@ body.fs-on #screenRadio,body.fs-on #screenKiezen,body.fs-on .help-btn{visibility
   .fs-cap-t{font-size:15px}
   .fs .nring.sm{transform:scale(.75);margin:-6px}
 }
+/* ---------- weergave-instellingen: spelerkaart, gloed, sfeer ---------- */
+.set-look{display:grid;gap:6px}
+.set-look > span{font-size:12.5px;color:var(--lcd-soft)}
+.set-look > span:not(:first-child){margin-top:6px}
+/* spelerkaart: vierkante hoes, titel en knoppen in een kaart rechts op de radio */
+.np-cover{display:none;position:relative;grid-area:plaat;width:164px;height:164px;border-radius:18px;overflow:hidden;place-items:center;color:rgba(255,255,255,.8);background:var(--lb,#2A3038);box-shadow:0 22px 40px -18px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.12);transition:background .5s}
+.np-cover img,.sfeer-pill-c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:zhFade .6s ease-out both}
+.np-cover svg{width:36%;height:36%}
+body.look-kaart .deck .plaat{display:none}
+body.look-kaart .np-cover{display:grid}
+body.look-kaart .deck{padding:16px 22px 16px 16px;border-radius:28px;background:rgba(0,0,0,.26);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+/* gloed in de kleuren van de hoes, achter de plaat en achter de draaiknop */
+.lcd{isolation:isolate}
+.glow{display:none;position:absolute;left:50%;top:50%;z-index:-1;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%);transition:opacity 1s ease;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0%,rgba(0,0,0,.7) 28%,transparent 62%);mask-image:radial-gradient(circle at 50% 50%,#000 0%,rgba(0,0,0,.7) 28%,transparent 62%)}
+body.glow-on .glow{display:block}
+.plaat .glow{left:calc(50% + 70px);width:640px;height:640px}
+.knob-wrap .glow{width:175%;height:175%}
+.glow-c{position:absolute;inset:0;border-radius:50%;transition:background 1s ease}
+.glow img{position:absolute;left:22%;top:22%;width:56%;height:56%;object-fit:cover;border-radius:50%;filter:blur(60px) saturate(1.8) brightness(1.15);transform:scale(1.5);animation:zhFade 1.2s ease-out both}
+.knob-wrap .glow img{left:25%;top:25%;width:50%;height:50%;filter:blur(80px) saturate(1.8) brightness(1.15);transform:scale(1.6)}
+body.fs-sfeer .knob-wrap .glow{display:none}
+/* sfeer: de hoes kleurt de radio (gewoon) of het hele scherm (volledig), de titel staat als pil in de bovenbalk */
+.sfeer-bg{display:none;position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+body.look-sfeer #lcdMain .sfeer-bg,body.fs-sfeer #lcdFs .sfeer-bg{display:block}
+.sfeer-bg img{position:absolute;left:-80px;top:-80px;width:calc(100% + 160px);height:calc(100% + 160px);object-fit:cover;filter:blur(60px) saturate(1.6);opacity:.75;animation:zhFade 1.2s ease-out both}
+.sfeer-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,15,.25) 0%,rgba(10,12,15,.55) 55%,rgba(10,12,15,.8) 100%)}
+#lcdFs .sfeer-bg img{left:-100px;top:-100px;width:calc(100% + 200px);height:calc(100% + 200px);filter:blur(70px) saturate(1.6);opacity:.8;animation-duration:1.4s}
+#lcdFs .sfeer-bg::after{background:radial-gradient(120% 90% at 30% 30%,rgba(10,12,15,.15),rgba(10,12,15,.7) 70%),linear-gradient(180deg,rgba(10,12,15,0) 50%,rgba(10,12,15,.6))}
+.sfeer-pill{display:none;flex:1 1 200px;max-width:440px;min-width:0;height:44px;padding:0 16px 0 6px;border-radius:999px;align-items:center;gap:10px;background:rgba(0,0,0,.38);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);font:14px var(--f-body);letter-spacing:0;text-transform:none;color:var(--lcd-ink)}
+body.look-sfeer #lcdMain .sfeer-pill,body.fs-sfeer #lcdFs .sfeer-pill{display:flex}
+#lcdFs .sfeer-pill{flex:1 1 280px;max-width:620px;height:48px;padding:0 20px 0 6px;gap:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.sfeer-pill-c{position:relative;width:32px;height:32px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;color:rgba(255,255,255,.8);background:var(--lb,#2A3038);box-shadow:0 4px 10px -4px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.12);transition:background .5s}
+#lcdFs .sfeer-pill-c{width:36px;height:36px}
+.sfeer-pill-c svg{width:42%;height:42%}
+.np-cover.loading::before,.sfeer-pill-c.loading::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.1);animation:zhSkel 1.4s ease-in-out infinite}
+.sfeer-pill-t{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+#lcdFs .sfeer-pill-t{font-size:17px}
+.sfeer-pill-t b{font-weight:600}
+.sfeer-pill-t span{color:#C9CED4}
+/* sfeer op het beginscherm: geen plaat en geen titel naast de knoppen, die staan nu in de pil */
+body.look-sfeer .deck .plaat,body.look-sfeer .deck .np-cover,body.look-sfeer .deck .np-now{display:none}
+body.look-sfeer .deck{grid-template-columns:auto;grid-template-areas:"ctl"}
+/* sfeer in volledig scherm: gewone metalen draaiknop, geen onderschrift */
+body.fs-sfeer .knob .disk{background:conic-gradient(from 0deg,#2A2F36,#5E6670,#2A2F36,#565E68,#2A2F36,#5E6670,#2A2F36,#565E68,#2A2F36);box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -8px 20px rgba(0,0,0,.55)}
+body.fs-sfeer .knob-sheen,body.fs-sfeer .fs-cap{display:none}
+body.fs-sfeer .cap-c.spin .cap-in{animation:none}
+body.fs-sfeer .knob-wrap{width:min(470px,44vh,100%);width:min(470px,44vh,100cqw,100cqh)}
+@media (max-width:980px){
+  body.fs-sfeer .knob-wrap{width:min(360px,80vw);width:min(360px,100cqw,100cqh)}
+  body.fs-sfeer .knob-area{min-height:180px}
+  body.fs-sfeer .fs .lcd-top{flex-wrap:wrap}
+  #lcdFs .sfeer-pill{order:9;flex:1 1 100%;max-width:none;height:44px}
+}
+@media (max-width:720px){
+  .np-cover{width:96px;height:96px;border-radius:14px}
+  body.look-kaart .deck{padding:12px;border-radius:20px}
+  body.fs-sfeer .fs .lcd-top{flex-wrap:wrap}
+  .sfeer-pill,#lcdFs .sfeer-pill{order:9;flex:1 1 100%;max-width:none;height:40px}
+  .sfeer-pill-t,#lcdFs .sfeer-pill-t{font-size:15px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  #lcdFs .sfeer-pill{flex:1 1 200px;height:36px}
+  #lcdFs .sfeer-pill-t{font-size:14px}
+  body.fs-sfeer .knob-wrap{width:min(300px,60vh);width:min(470px,100cqw,100cqh)}
+}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -747,6 +812,8 @@ body.fs-on #screenRadio,body.fs-on #screenKiezen,body.fs-on .help-btn{visibility
 
   <section class="device" aria-label="Radio">
     <div class="lcd" id="lcdMain">
+      <!-- sfeer (instelling): de hoes kleurt de radio -->
+      <div class="sfeer-bg" aria-hidden="true"></div>
       <div class="edge r" aria-hidden="true"></div>
       <div class="edge l" aria-hidden="true"></div>
       <div class="lcd-top">
@@ -764,6 +831,11 @@ body.fs-on #screenRadio,body.fs-on #screenKiezen,body.fs-on .help-btn{visibility
           <span class="status" data-role="status" data-s="off"><i></i><span data-role="statusText">Uit</span></span>
           <span class="count" data-role="modeInfo"></span>
           <span class="qbadge" data-role="qbadge" hidden></span>
+        </div>
+        <div class="sfeer-pill" aria-live="polite">
+          <span class="sfeer-pill-c" data-role="pillCover" aria-hidden="true"></span>
+          <span class="zh-eq" data-role="npEq" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="sfeer-pill-t" data-role="pillText"><b data-role="pillTitle"></b><span data-role="pillSub"></span></span>
         </div>
         <div class="lcd-right">
           <div class="loc-wrap">
@@ -840,6 +912,27 @@ body.fs-on #screenRadio,body.fs-on #screenKiezen,body.fs-on .help-btn{visibility
           <button type="button" role="radio" data-src="alles" aria-checked="false">Alle zenders · <span data-role="cntAll"></span></button>
         </div>
         </div>
+        <!-- weergave: welke speler op het beginscherm, welke look in volledig scherm, en gloed om de plaat -->
+        <div class="set-sep" aria-hidden="true"></div>
+        <div class="set-cap">Weergave</div>
+        <div class="set-look">
+          <span id="lookPlayer">Speler op het beginscherm</span>
+          <div class="seg seg-sm" data-seg="player" role="radiogroup" aria-labelledby="lookPlayer">
+            <button type="button" role="radio" data-player="plaat" aria-checked="true">Platenspeler</button>
+            <button type="button" role="radio" data-player="kaart" aria-checked="false">Spelerkaart</button>
+            <button type="button" role="radio" data-player="sfeer" aria-checked="false">Sfeer</button>
+          </div>
+          <span id="lookFs">Volledig scherm</span>
+          <div class="seg seg-sm" data-seg="fslook" role="radiogroup" aria-labelledby="lookFs">
+            <button type="button" role="radio" data-fslook="plaat" aria-checked="true">Platenspeler</button>
+            <button type="button" role="radio" data-fslook="sfeer" aria-checked="false">Sfeer</button>
+          </div>
+          <span id="lookGlow">Gloed om de plaat</span>
+          <div class="seg seg-sm" data-seg="glow" role="radiogroup" aria-labelledby="lookGlow">
+            <button type="button" role="radio" data-glow="aan" aria-checked="false">Aan</button>
+            <button type="button" role="radio" data-glow="uit" aria-checked="true">Uit</button>
+          </div>
+        </div>
         </div>
       </div>
 
@@ -857,10 +950,13 @@ body.fs-on #screenRadio,body.fs-on #screenKiezen,body.fs-on .help-btn{visibility
         <div class="tcol deck">
           <!-- platenspeler: de hoes is het label van de plaat; de plaat draait en de arm ligt erop zolang er muziek speelt -->
           <div class="plaat" aria-hidden="true">
+            <span class="glow" data-role="glow"><span class="glow-c"></span></span>
             <span class="plaat-disc" data-role="plaatDisc"><span class="plaat-label" data-role="plaatLabel"></span><span class="plaat-spindle"></span></span>
             <span class="plaat-sheen"></span>
             <span class="plaat-arm" data-role="plaatArm"><i class="pv"></i><i class="rod"></i><i class="hd"></i></span>
           </div>
+          <!-- spelerkaart (instelling): een vierkante hoes in plaats van de plaat; bij sfeer staan hoes en titel in de pil bovenin -->
+          <span class="np-cover" data-role="npCover" aria-hidden="true"></span>
           <div class="np-now" data-role="npBox" aria-live="polite">
             <div class="np-cap"><span class="zh-eq" data-role="npEq"><i></i><i></i><i></i></span><span data-role="npCap">Nu</span></div>
             <span class="np-skel" aria-hidden="true"></span><span class="np-skel s2" aria-hidden="true"></span>
@@ -1008,6 +1104,8 @@ body.fs-on #screenRadio,body.fs-on #screenKiezen,body.fs-on .help-btn{visibility
 <!-- ============ VOLLEDIG SCHERM ============ -->
 <div class="fs" id="screenFs" hidden>
   <section class="lcd" id="lcdFs" aria-label="Radio, volledig scherm">
+    <!-- sfeer (instelling): de hoes kleurt het hele scherm -->
+    <div class="sfeer-bg" aria-hidden="true"></div>
     <div class="edge r" aria-hidden="true"></div>
     <div class="edge l" aria-hidden="true"></div>
     <div class="lcd-top">
@@ -1017,6 +1115,11 @@ body.fs-on #screenRadio,body.fs-on #screenKiezen,body.fs-on .help-btn{visibility
           <button type="button" role="radio" data-mode="shuffle" aria-checked="true"><span class="lbl">Shuffle</span></button>
         </div>
         <span class="status" data-role="status" data-s="off"><i></i><span data-role="statusText">Uit</span></span>
+      </div>
+      <div class="sfeer-pill" aria-live="polite">
+        <span class="sfeer-pill-c" data-role="pillCover" aria-hidden="true"></span>
+        <span class="zh-eq" data-role="npEq" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="sfeer-pill-t" data-role="pillText"><b data-role="pillTitle"></b><span data-role="pillSub"></span></span>
       </div>
       <span class="fs-time tab" id="fsTime"></span>
       <div class="lcd-right">
@@ -1064,12 +1167,13 @@ body.fs-on #screenRadio,body.fs-on #screenKiezen,body.fs-on .help-btn{visibility
       </div>
       <div class="knob-area">
         <div class="knob-wrap" id="knobWrap">
+          <span class="glow" data-role="glow" aria-hidden="true"><span class="glow-c"></span></span>
           <div class="skirt" aria-hidden="true"></div>
           <button class="knob" type="button" id="knob" aria-label="Afstemknop: sleep rond om af te stemmen, of gebruik de pijltjestoetsen">
             <span class="disk" aria-hidden="true"><span class="rim"></span><span class="ind"></span></span>
           </button>
           <span class="knob-sheen" aria-hidden="true"></span>
-          <!-- midden van de plaat: bij wisselen eerst de zender, na een paar seconden de hoes als label -->
+          <!-- midden van de plaat: de hoes als label zodra er een nummer is; tijdens het afstemmen de zender -->
           <div class="cap-c" aria-hidden="true"><div class="cap-in"><small>AFSTEMMEN</small><b data-role="capMono">—</b><span class="cap-art"><i></i></span></div></div>
         </div>
         <div class="fs-cap" aria-live="polite">
@@ -1384,7 +1488,11 @@ const settings = {
   asked: old.asked === true,
   /* geluidskwaliteit: 'hoog' = beste stream, 'zuinig' = lichtste stream (data sparen); standaard volgt de bespaarstand van de browser */
   quality: old.quality === 'zuinig' || old.quality === 'hoog' ? old.quality : (navigator.connection && navigator.connection.saveData ? 'zuinig' : 'hoog'),
-  region: old.region === 'int' ? 'int' : 'nl'
+  region: old.region === 'int' ? 'int' : 'nl',
+  /* weergave: speler op het beginscherm (plaat of kaart), look in volledig scherm (plaat of sfeer), gloed om de plaat */
+  player: old.player === 'kaart' || old.player === 'sfeer' ? old.player : 'plaat',
+  fsLook: old.fsLook === 'sfeer' ? 'sfeer' : 'plaat',
+  glow: old.glow === true
 };
 if (settings.region === 'int') list = listInt;
 if (settings.myLoc) settings.asked = true;
@@ -1725,10 +1833,9 @@ const NP_SRC = {
   'veronica-beste-90s': 'triton:DAB02_AAC', 'veronica-rock-radio': 'triton:VERONICAAAC', 'veronica-top-3000': 'triton:WEB06_AAC',
   'i-kexp': 'kexp'
 };
-const NP_WAIT = 3500;   /* zo lang staat na het wisselen de zender in het midden van de plaat, daarna de hoes */
 const npMap = {}, npCov = {};
 let npBusy = null, npAc = null, npPeekBusy = null, npLastKey = '', npFlip = false;
-let hubAt = 0, hubKey = '', hubCur = '', mediaKey = '';
+let hubCur = '', mediaKey = '';
 function npSrc(st) {
   if (!st) return null;
   if (NP_SRC[st.id]) return NP_SRC[st.id];
@@ -1903,6 +2010,25 @@ const NP_ICON = {
   mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
   wave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 000 7M15.5 8.5a5 5 0 010 7M5.6 5.6a9 9 0 000 12.8M18.4 5.6a9 9 0 010 12.8"/></svg>'
 };
+/* een vakje met de hoes, of zonder hoes de kleur van de zender met een icoon; skel = tijdens het laden een knipperend vlak */
+function setCoverBox(el, v, st, skel) {
+  const load = skel && v.st === 'laden';
+  const k = (load ? 'l' : v.cover || 'i:' + v.icon) + '|' + (st ? st.color : '');
+  if (el.dataset.k === k) return;
+  el.dataset.k = k;
+  el.style.setProperty('--lb', st ? 'linear-gradient(140deg,' + (st.color || '#2A3038') + ',' + shade(st.color || '#2A3038', .55) + ')' : '#2A3038');
+  el.classList.toggle('loading', load);
+  el.innerHTML = v.cover ? '<img src="' + esc(v.cover) + '" alt="">' : load ? '' : NP_ICON[v.icon];
+}
+/* nieuwe wazige hoes over de oude heen laten opkomen; zonder hoes verdwijnt hij */
+function fadeImg(box, src) {
+  const old = box.querySelectorAll('img');
+  if (!src) { old.forEach(i => i.remove()); return; }
+  if (old.length && old[old.length - 1].getAttribute('src') === src) return;
+  const img = new Image(); img.alt = ''; img.src = src;
+  box.appendChild(img);
+  if (old.length > 1) old[0].remove();
+}
 /* zet titel, hoes, plaat en het midden van de draaiknop goed; licht genoeg om elke seconde te draaien */
 function renderNp() {
   const dragging = dragF != null || dragP != null;
@@ -1929,20 +2055,43 @@ function renderNp() {
   }
   qa('[data-role="npEq"]').forEach(el => el.classList.toggle('on', playingSong));
   $$('.np-now, .fs-cap').forEach(el => el.classList.toggle('dim', dragging));
-  /* label van de plaat: de hoes, of de kleur van de zender met een icoon */
+  /* label van de plaat, hoes van de spelerkaart en rondje in de pil: de hoes, of de kleur van de zender met een icoon */
   const lb = $('[data-role="plaatLabel"]');
-  const lk = v.cover || ('i:' + v.icon + '|' + (st ? st.color : ''));
-  if (lb && lb.dataset.k !== lk) {
-    lb.dataset.k = lk;
-    lb.style.setProperty('--lb', st ? 'linear-gradient(140deg,' + (st.color || '#2A3038') + ',' + shade(st.color || '#2A3038', .55) + ')' : '#2A3038');
-    lb.innerHTML = v.cover ? '<img src="' + esc(v.cover) + '" alt="">' : NP_ICON[v.icon];
+  if (lb) setCoverBox(lb, v, st, false);
+  const nc = $('[data-role="npCover"]');
+  if (nc) setCoverBox(nc, v, st, true);
+  $$('[data-role="pillCover"]').forEach(el => setCoverBox(el, v, st, true));
+  /* pil (sfeer): titel en artiest op één regel */
+  const pk = v.st + '|' + v.title + '|' + v.artist;
+  $$('.sfeer-pill').forEach(el => {
+    if (el.dataset.k === pk) return;
+    el.dataset.k = pk;
+    el.style.visibility = v.st === 'none' ? 'hidden' : '';
+    el.title = v.title && v.artist ? v.title + ' — ' + v.artist : v.title;
+    el.querySelector('[data-role="pillTitle"]').textContent = v.st === 'laden' ? '· · ·' : v.title;
+    el.querySelector('[data-role="pillSub"]').textContent = v.song ? '  ·  ' + v.artist : v.prog ? '  ·  programma' : '';
+  });
+  /* gloed (instelling): kleur van de zender met de wazige hoes erover; vol als hij speelt, half op pauze, bijna weg bij afstemmen */
+  if (settings.glow) {
+    const col = st ? st.color || '#2A3038' : '#2A3038';
+    const gk = col + '|' + v.cover, gop = dragging || tuningTo ? '.2' : intent ? '1' : '.5';
+    $$('[data-role="glow"]').forEach(el => {
+      if (el.style.opacity !== gop) el.style.opacity = gop;
+      if (el.dataset.k === gk) return;
+      el.dataset.k = gk;
+      el.firstElementChild.style.background = 'radial-gradient(circle at 50% 50%,' + rgba(col, .8) + ' 0%,' + rgba(col, .3) + ' 40%,transparent 70%)';
+      fadeImg(el, v.cover);
+    });
+  }
+  /* sfeer (instelling): de hoes van het nummer dat nu speelt kleurt de radio en het volle scherm */
+  if (settings.player === 'sfeer' || settings.fsLook === 'sfeer') {
+    const sc = v.song && !v.past ? v.cover : '';
+    $$('.sfeer-bg').forEach(el => { if (el.dataset.k !== sc) { el.dataset.k = sc; fadeImg(el, sc); } });
   }
   $$('[data-role="plaatDisc"]').forEach(el => el.classList.toggle('spin', playingSong && v.song));
   $$('[data-role="plaatArm"]').forEach(el => el.classList.toggle('on', intent && !tuningTo));
-  /* midden van de draaiknop: eerst de zender, na NP_WAIT de hoes; zonder muziek weer de zender */
-  const hk = (st ? st.id : '') + '|' + view;
-  if (hk !== hubKey || dragging || tuningTo) { hubKey = hk; hubAt = Date.now(); }
-  const show = view === 'fs' && !dragging && !tuningTo && Date.now() - hubAt >= NP_WAIT && v.song && !v.past && !!v.cover;
+  /* midden van de draaiknop: meteen de hoes zodra er een nummer is; bij afstemmen en zonder muziek de zender */
+  const show = view === 'fs' && !dragging && !tuningTo && v.song && !v.past && !!v.cover;
   const cap = $('#lcdFs .cap-c');
   if (cap) {
     cap.classList.toggle('cover', show);
@@ -2308,6 +2457,13 @@ function renderStatic() {
   $$('[data-src]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.src === settings.source)));
   $$('[data-quality]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.quality === settings.quality)));
   $$('[data-region]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.region === settings.region)));
+  document.body.classList.toggle('look-kaart', settings.player === 'kaart');
+  document.body.classList.toggle('look-sfeer', settings.player === 'sfeer');
+  document.body.classList.toggle('fs-sfeer', settings.fsLook === 'sfeer');
+  document.body.classList.toggle('glow-on', settings.glow);
+  $$('[data-player]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.player === settings.player)));
+  $$('[data-fslook]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.fslook === settings.fsLook)));
+  $$('[data-glow]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.glow === 'aan') === settings.glow)));
   $$('[data-role="srcSection"]').forEach(el => el.hidden = settings.region === 'int');
   $$('[data-role="cntFm"]').forEach(el => el.textContent = CATALOG.filter(c => c.set === 'fm').length);
   $$('[data-role="cntAll"]').forEach(el => el.textContent = CATALOG.length);
@@ -2420,6 +2576,16 @@ function setQuality(q) {
   }
   toast(q === 'zuinig' ? 'Data sparen: waar het kan een lichtere stream.' : 'Hoge kwaliteit: per zender de best klinkende stream.');
 }
+/* weergave-instellingen: speler op het beginscherm, look in volledig scherm, gloed om de plaat */
+function setLook(k, v) {
+  if (settings[k] === v) return;
+  settings[k] = v; saveSettings();
+  render();
+  placeSeg(true, k === 'fsLook' ? 'fslook' : k);
+  if (k === 'player') toast(v === 'kaart' ? 'Spelerkaart: hoes, titel en knoppen rechts op de radio.' : v === 'sfeer' ? 'Sfeer: de hoes kleurt de radio, de titel staat bovenin.' : 'Platenspeler: de hoes draait als label op de plaat.');
+  else if (k === 'fsLook') toast(v === 'sfeer' ? 'Sfeer: in volledig scherm kleurt de hoes het hele scherm.' : 'Platenspeler: in volledig scherm is de draaiknop een plaat.');
+  else toast(v ? 'Gloed aan: de kleuren van de hoes gloeien rond de plaat.' : 'Gloed uit.');
+}
 /* zet het glijdende blokje onder de gekozen knop; met animate glijdt het en tikt de tekst daarna aan */
 function placeSeg(animate, which) {
   $$('.seg').forEach(seg => {
@@ -2460,6 +2626,7 @@ function openLocPop() {
   $('#locPop').hidden = false; $('#locBtn').setAttribute('aria-expanded', 'true');
   declinedShown = false; hideLocErr(); renderLocUi();
   placeSeg(false, 'quality'); placeSeg(false, 'source');
+  placeSeg(false, 'player'); placeSeg(false, 'fslook'); placeSeg(false, 'glow');
   setTimeout(() => $('#locInput').focus(), 30);
 }
 function closeLocPop() { $('#locPop').hidden = true; $('#locBtn').setAttribute('aria-expanded', 'false'); renderLocUi(); }
@@ -2865,6 +3032,9 @@ document.addEventListener('click', e => {
   const qb = e.target.closest('[data-quality]'); if (qb) { setQuality(qb.dataset.quality); return; }
   const rg = e.target.closest('[data-region]'); if (rg) { setRegion(rg.dataset.region); return; }
   const sr = e.target.closest('[data-src]'); if (sr) { setSource(sr.dataset.src); return; }
+  const pl = e.target.closest('[data-player]'); if (pl) { setLook('player', pl.dataset.player); return; }
+  const fl = e.target.closest('[data-fslook]'); if (fl) { setLook('fsLook', fl.dataset.fslook); return; }
+  const gl = e.target.closest('[data-glow]'); if (gl) { setLook('glow', gl.dataset.glow === 'aan'); return; }
   const a = e.target.closest('button[data-act]'); if (!a) return;
   if (a.closest('#list') || a.closest('.tile')) return;
   const act = a.dataset.act;
