@@ -91,6 +91,11 @@ export default {
     if (url.pathname !== '/hoes' || request.method !== 'GET') return new Response('Niet gevonden', { status: 404, headers: CORS });
     const a = (url.searchParams.get('a') || '').trim().slice(0, 120), t = (url.searchParams.get('t') || '').trim().slice(0, 160);
     if (!a || !t) return reply({ url: '', src: '', fout: 'artiest en titel nodig' }, 0);
+    /* diagnose: elke bron los, met tijd en eventuele fout; wordt niet bewaard */
+    if (url.searchParams.has('diagnose')) {
+      const run = async (naam, f) => { const t0 = Date.now(); try { const u = await f(a, t); return { naam, ms: Date.now() - t0, url: u || '' }; } catch (e) { return { naam, ms: Date.now() - t0, fout: String(e && e.message || e).slice(0, 160) }; } };
+      return reply({ bronnen: await Promise.all([run('iTunes', itunes), run('Deezer', deezer), run('MusicBrainz', musicbrainz)]) }, 0);
+    }
     try {
       const r = await findCover(a, t);
       return reply(r, r.url ? WEEK : DAG);
