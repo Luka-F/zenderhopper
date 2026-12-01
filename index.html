@@ -353,6 +353,10 @@ body.mode-shuffle .row.off .row-name{color:var(--muted)}
 .ringchip{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font:600 9px var(--f-mono);border:1px solid rgba(255,255,255,.26);background:rgba(12,15,18,.88);color:#E8E4DA;transition:background .3s,color .3s}
 .ringchip.air{width:34px;height:34px;background:var(--amber);border-color:var(--amber);color:var(--amber-dark);box-shadow:0 0 18px rgba(244,162,30,.6)}
 .fs .dial{margin:0 4px}
+/* volledig scherm: de zenders bij de schaal en rond de plaat staan er alleen als je de schaal of de plaat als zenderkiezer
+   gebruikt (class picking, zie fsPick); daarna vervagen ze weer */
+.fs .dial .lbl,.fs .dial .stem,.fs .ringchip{transition:opacity .35s ease,background .3s,color .3s,border-color .3s}
+.fs:not(.picking) .dial .lbl,.fs:not(.picking) .dial .stem,.fs:not(.picking) .ringchip{opacity:0;pointer-events:none}
 @media (max-height:820px){ .fs .dial{--lab:4px} .fs .dial .lbl,.fs .dial .stem{display:none} }
 /* past het niet, dan wordt het scherm langer en kun je scrollen in plaats van dat dingen over elkaar vallen */
 .fs{align-items:flex-start}
@@ -2381,8 +2385,10 @@ function npFetch(st, src) {
 /* gemeten (december 2026), plus ~2 s buffer in de browser:
    - Qmusic en JOE (DPG): het nummer zit 24 s na de begintijd in de stream (3 metingen, 24,0 tot 24,4 s)
    - Talpa e.a. (Triton): 7 tot 8 s na de begintijd (8 metingen bij 538, Sky, Veronica en Radio 10); hun API meldt een
-     nummer zelf pas 6 tot 17 s na de begintijd, dus daar is de titel zelden te vroeg */
-const NP_LAG = { triton: 10000, dpg: 26000 };
+     nummer zelf pas 6 tot 17 s na de begintijd, dus daar is de titel zelden te vroeg
+   VOOR NU UIT (0): titel en hoes wisselen zodra de zender het nieuwe nummer meldt. Terugzetten met de gemeten waarden:
+   { triton: 10000, dpg: 26000 } */
+const NP_LAG = { triton: 0, dpg: 0 };
 function npAudible(r, src, now) {
   const lag = NP_LAG[src.slice(0, src.indexOf(':'))] || 0;
   const entry = x => Object.assign({ kind: 'song', lag }, x, { prev: undefined, at: now });
@@ -2814,12 +2820,14 @@ function buildDial(d) {
   d.el.setAttribute('aria-label', 'Terug naar de ' + ds.fm.length + ' FM-zenders');
 }
 function beginDrag(f, p) {
+  fsPick();
   if (f != null) dragF = clamp(f, LO, EDGE);
   if (p != null) dragP = clamp(p, 2, 98);
   dials.forEach(d => d.host.classList.add('dragging'));
   renderNow();
 }
 function snap() {
+  fsPickLater();
   knobCenter = null;
   $('#knob').classList.remove('dragging');
   dials.forEach(d => d.host.classList.remove('dragging'));
@@ -2937,6 +2945,31 @@ function buildRing() {
     wrap.appendChild(b);
   }
 }
+/* volledig scherm: de zenders bij de schaal en rond de plaat staan er alleen als je die als zenderkiezer gebruikt. Ze komen
+   tevoorschijn zodra je met de muis op de schaal of de plaat wijst, ze vastpakt, sleept of erover scrollt, of er met Tab
+   of de pijltjes op komt; 2 s nadat je klaar bent vervagen ze weer. Op een aanraakscherm: zolang je de schaal of de plaat
+   aanraakt, en nog 2 s daarna (tijd genoeg om een zender aan te tikken). PICK_LINGER is die wachttijd, in ms. */
+const PICK_LINGER = 2000;
+const fsScreen = $('#screenFs');
+const pickHover = new Set();
+let pickHideT = null, pickHoverT = null, pickFocus = false, pickPointerAt = 0;
+function fsPick() { clearTimeout(pickHideT); fsScreen.classList.add('picking'); }
+function fsPickLater(ms) {
+  clearTimeout(pickHideT);
+  pickHideT = setTimeout(() => {
+    if (dragF != null || dragP != null || pickHover.size || pickFocus) return;
+    fsScreen.classList.remove('picking');
+  }, ms == null ? PICK_LINGER : ms);
+}
+[$('#dialFs'), $('#knobWrap')].forEach(el => {
+  el.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; pickHover.add(el); clearTimeout(pickHoverT); pickHoverT = setTimeout(fsPick, 120); });
+  el.addEventListener('pointerleave', e => { if (e.pointerType !== 'mouse') return; pickHover.delete(el); clearTimeout(pickHoverT); fsPickLater(); });
+  /* focus telt alleen via het toetsenbord: na klikken of slepen blijft de focus op de knop staan, en dan moeten ze toch weg */
+  el.addEventListener('pointerdown', () => { pickPointerAt = Date.now(); }, true);
+  el.addEventListener('focusin', () => { if (Date.now() - pickPointerAt < 600) return; pickFocus = true; fsPick(); });
+  el.addEventListener('focusout', () => { pickFocus = false; fsPickLater(); });
+  el.addEventListener('keydown', () => { fsPick(); fsPickLater(); });
+});
 
 /* ---------- weergave ---------- */
 /* waar staat de naald, wat is er te zien */
@@ -3340,6 +3373,7 @@ function enterFs() {
   view = 'fs';
   document.body.classList.add('fs-on');
   $('#screenFs').hidden = false;
+  $('#screenFs').classList.remove('picking');
   closeModal();
   dials.forEach(d => d.key = '');
   render();
