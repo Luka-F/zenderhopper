@@ -640,6 +640,11 @@ body.fs-on #screenRadio,body.fs-on #screenKiezen,body.fs-on .help-btn{visibility
 .plaat-label{--lb:#2A3038;position:absolute;inset:31%;border-radius:50%;overflow:hidden;display:grid;place-items:center;color:rgba(255,255,255,.8);background:var(--lb);box-shadow:0 0 0 3px #0E0E0E;transition:background .5s}
 .plaat-label img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:zhFade .6s ease-out both}
 .plaat-label svg{width:34%;height:34%}
+/* geen hoes: het logo van de zender (de korte naam) groot op het label; de maat volgt het vakje */
+.plaat-label,.np-cover,.sfeer-pill-c{container-type:size}
+.cq-eigen{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--lcd-soft)}
+.cq-eigen input{width:84px;height:30px;padding:0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.06);color:var(--lcd-ink);font:14px var(--f-body)}
+.cv-mono{font:800 27cqw/1 var(--f-display);letter-spacing:-.02em;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);white-space:nowrap}
 .plaat-spindle{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#0C0F12;box-shadow:0 0 0 2px rgba(242,239,231,.3)}
 .plaat-sheen,.knob-sheen{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 20deg,transparent 0 30deg,rgba(255,255,255,.08) 50deg,transparent 75deg 200deg,rgba(255,255,255,.06) 222deg,transparent 245deg)}
 .plaat-arm{position:absolute;right:-8px;top:-6px;width:16px;height:128px;transform-origin:8px 8px;transform:rotate(3deg);transition:transform .9s cubic-bezier(.3,1.2,.5,1)}
@@ -972,6 +977,37 @@ body.lite .tune-in,body.lite .logo.swap-in{animation:none}
             <button type="button" role="radio" data-viz="uit" aria-checked="false">Animatie</button>
           </div>
         </div>
+        <!-- hoezen: iTunes zoekt altijd vanuit je browser; als iTunes niets heeft via je eigen Cloudflare Worker of in de
+             browser. De regel onderaan laat zien hoe snel het ging -->
+        <div class="set-sep" aria-hidden="true"></div>
+        <div class="set-cap">Hoezen</div>
+        <div class="set-look">
+          <span id="covRoute">Als iTunes niets heeft (iTunes zelf zoekt altijd vanuit je browser)</span>
+          <div class="seg seg-sm" data-seg="covers" role="radiogroup" aria-labelledby="covRoute">
+            <button type="button" role="radio" data-covers="cloudflare" aria-checked="true">Via Cloudflare</button>
+            <button type="button" role="radio" data-covers="browser" aria-checked="false">In de browser</button>
+          </div>
+          <span id="cqG">Hoeskwaliteit, gewoon scherm</span>
+          <div class="seg seg-sm" data-seg="cqG" role="radiogroup" aria-labelledby="cqG">
+            <button type="button" role="radio" data-cq="gewoon:slim" aria-checked="true">Slim</button>
+            <button type="button" role="radio" data-cq="gewoon:laag" aria-checked="false">Laag</button>
+            <button type="button" role="radio" data-cq="gewoon:midden" aria-checked="false">Midden</button>
+            <button type="button" role="radio" data-cq="gewoon:max" aria-checked="false">Max</button>
+            <button type="button" role="radio" data-cq="gewoon:eigen" aria-checked="false">Eigen</button>
+          </div>
+          <label class="cq-eigen" data-role="cqEigen" data-scr="gewoon" hidden>Eigen maat <input type="number" inputmode="numeric" min="100" max="3000" step="50" data-cqpx="gewoon"> px</label>
+          <span id="cqF">Hoeskwaliteit, volledig scherm</span>
+          <div class="seg seg-sm" data-seg="cqF" role="radiogroup" aria-labelledby="cqF">
+            <button type="button" role="radio" data-cq="fs:slim" aria-checked="true">Slim</button>
+            <button type="button" role="radio" data-cq="fs:laag" aria-checked="false">Laag</button>
+            <button type="button" role="radio" data-cq="fs:midden" aria-checked="false">Midden</button>
+            <button type="button" role="radio" data-cq="fs:max" aria-checked="false">Max</button>
+            <button type="button" role="radio" data-cq="fs:eigen" aria-checked="false">Eigen</button>
+          </div>
+          <label class="cq-eigen" data-role="cqEigen" data-scr="fs" hidden>Eigen maat <input type="number" inputmode="numeric" min="100" max="3000" step="50" data-cqpx="fs"> px</label>
+        </div>
+        <p data-role="cqNote"></p>
+        <p data-role="coverStat" aria-live="polite">Nog geen hoes opgezocht.</p>
         </div>
       </div>
 
@@ -1535,7 +1571,15 @@ const settings = {
   /* licht: voor een tragere computer staan de draaiende plaat en andere doorlopende beweging stil */
   lite: old.lite === true,
   /* balkjes op de muziek (echte geluidsmeting) of als animatie; animatie gebruikt geen Web Audio, precies zoals vroeger */
-  viz: old.viz !== false
+  viz: old.viz !== false,
+  /* hoezen opzoeken via de eigen Cloudflare Worker (standaard) of helemaal in de browser */
+  covers: old.covers === 'browser' ? 'browser' : 'cloudflare',
+  /* hoeskwaliteit per scherm: slim (standaard: zo groot als op het scherm), laag, midden, max of eigen (vrij aantal px) */
+  coverQ: {
+    gewoon: ['slim', 'laag', 'midden', 'max', 'eigen'].includes((old.coverQ || {}).gewoon) ? old.coverQ.gewoon : 'slim',
+    fs: ['slim', 'laag', 'midden', 'max', 'eigen'].includes((old.coverQ || {}).fs) ? old.coverQ.fs : 'slim'
+  },
+  coverPx: { gewoon: +((old.coverPx || {}).gewoon) || 600, fs: +((old.coverPx || {}).fs) || 1000 }
 };
 if (settings.region === 'int') list = listInt;
 if (settings.myLoc) settings.asked = true;
@@ -1886,7 +1930,7 @@ function updateMedia() {
     if (current) {
       const e = npMap[current.id];
       const song = !!(e && e.kind === 'song' && !npPast(e));
-      const art = song && e.cover ? [{ src: e.cover, sizes: '600x600', type: 'image/jpeg' }] : (isWeb(current.favicon) ? [{ src: current.favicon }] : []);
+      const art = song && e.cover ? [{ src: e.cover, sizes: (e.coverW || 600) + 'x' + (e.coverW || 600), type: 'image/jpeg' }] : (isWeb(current.favicon) ? [{ src: current.favicon }] : []);
       const md = song
         ? { title: e.title, artist: e.artist + ' · ' + current.name, album: 'Zenderhopper', artwork: art }
         : { title: current.name, artist: (e && e.kind === 'prog' ? e.title + ' · ' : '') + 'Live radio · Zenderhopper', album: current.genre || '', artwork: art };
@@ -1960,8 +2004,8 @@ function npParse(raw, url, sname) {
   if (p.length < 2 || /^npo\b/.test(head) || head === String(sname || '').toLowerCase()) {
     return { kind: 'prog', title: npTidy(p.length < 2 ? p[0] : p[1]), artist: p.slice(2).join(' · ').replace(/,\s*/g, ', ') };
   }
-  const cover = /^https?:\/\/\S+\.(jpe?g|png|webp)$/i.test(url || '') ? url.replace(/^http:/, 'https:') : '';
-  return { artist: npTidy(p[0]), title: npTidy(p.slice(1).join(' - ')), cover };
+  const ownCover = /^https?:\/\/\S+\.(jpe?g|png|webp)$/i.test(url || '') ? url.replace(/^http:/, 'https:') : '';
+  return { artist: npTidy(p[0]), title: npTidy(p.slice(1).join(' - ')), ownCover };
 }
 /* titel uit de stream: lees tot het eerste metadatablok (icy-metaint bytes audio) en stop dan */
 async function npIcy(url, signal, sname) {
@@ -1991,60 +2035,331 @@ async function npRead(src, signal, st) {
   const i = src.indexOf(':'), kind = i < 0 ? src : src.slice(0, i), arg = i < 0 ? '' : src.slice(i + 1);
   if (kind === 'icy') return npIcy(arg, signal, st.name);
   if (kind === 'triton') {
-    const x = await (await fetch('https://np.tritondigital.com/public/nowplaying?mountName=' + arg + '&numberToFetch=1&eventType=track', { signal })).text();
+    /* het nieuwste en het vorige nummer: zo kunnen we het vorige laten staan tot het nieuwe te horen is */
+    const x = await (await fetch('https://np.tritondigital.com/public/nowplaying?mountName=' + arg + '&numberToFetch=2&eventType=track', { signal })).text();
     const doc = new DOMParser().parseFromString(x, 'text/xml');
-    const p = n => { const el = doc.querySelector('property[name="' + n + '"]'); return el ? el.textContent.trim() : ''; };
-    if (!p('cue_title')) return null;
-    return { artist: npTidy(p('track_artist_name')), title: npTidy(p('cue_title')), start: +p('cue_time_start') || 0, dur: +p('cue_time_duration') || 0 };
+    const list = [...doc.querySelectorAll('nowplaying-info')].map(info => {
+      const p = n => { const el = info.querySelector('property[name="' + n + '"]'); return el ? el.textContent.trim() : ''; };
+      return p('cue_title') ? { artist: npTidy(p('track_artist_name')), title: npTidy(p('cue_title')), start: +p('cue_time_start') || 0, dur: +p('cue_time_duration') || 0 } : null;
+    }).filter(Boolean).sort((a, b) => b.start - a.start);
+    if (!list.length) return null;
+    return Object.assign(list[0], { prev: list[1] || null });
   }
   if (kind === 'dpg') {
     const [host, sid] = arg.split('/');
-    const j = await (await fetch('https://' + host + '/2.4/tracks/plays?limit=1&next=true&_station_id=' + sid, { signal })).json();
-    const t = j.played_tracks && j.played_tracks[0];
-    if (!t) return null;
-    return { artist: npTidy(t.artist && t.artist.name), title: npTidy(t.title), start: Date.parse(t.played_at) || 0, dur: (t.duration || 0) * 1000 };
+    const j = await (await fetch('https://' + host + '/2.4/tracks/plays?limit=2&next=true&_station_id=' + sid, { signal })).json();
+    /* Qmusic en JOE sturen hun eigen hoes mee, plus een Apple Music-link met het nummer van het lied bij Apple */
+    const one = t => t ? {
+      artist: npTidy(t.artist && t.artist.name), title: npTidy(t.title), start: Date.parse(t.played_at) || 0, dur: (t.duration || 0) * 1000,
+      appleId: (/[?&]i=(\d+)/.exec(t.apple_music_url || '') || [])[1] || '',
+      ownCover: t.thumbnail ? (/^https:\/\//.test(t.thumbnail) ? t.thumbnail : 'https://' + host + t.thumbnail) : ''
+    } : null;
+    const pl = j.played_tracks || [];
+    if (!pl[0]) return null;
+    return Object.assign(one(pl[0]), { prev: one(pl[1]) });
   }
   if (kind === 'kexp') {
     const j = await (await fetch('https://api.kexp.org/v2/plays/?limit=5', { signal })).json();
     const res = j.results || [], t = res.find(x => x.play_type === 'trackplay');
     if (!t) return null;
-    return { artist: t.artist || '', title: t.song || '', cover: t.thumbnail_uri || '', past: res[0] !== t };
+    return { artist: t.artist || '', title: t.song || '', ownCover: t.image_uri || t.thumbnail_uri || '', past: res[0] !== t };
   }
   return null;
 }
-/* hoes via de zoekdienst van Apple; alleen als de artiest klopt, liever geen hoes dan een verkeerde */
-function npCoverFor(id, e) {
-  const key = (e.artist + '|' + e.title).toLowerCase();
-  const done = url => {
-    npCov[key] = url;
-    if (!url) return;
-    /* snelheid: de hoes eerst helemaal uitpakken (decode) en pas dan tonen; anders gebeurt dat midden in het
-       tekenen en hapert de draaiende plaat even op een trage computer */
-    const img = new Image();
-    img.src = url;
-    const show = () => {
-      const cur = npMap[id];
-      if (cur && cur.title === e.title && cur.artist === e.artist && !cur.cover) { npMap[id] = Object.assign({}, cur, { cover: url }); renderNp(); updateMedia(); }
-    };
-    if (img.decode) img.decode().then(show, () => {});
-    else img.onload = show;
-  };
-  if (key in npCov) { done(npCov[key]); return; }
-  const a0 = String(e.artist).split(/\s+(?:feat\.?|ft\.?|featuring|&|x|met|en|and)\s+|,\s*/i)[0];
-  const term = (a0 + ' ' + String(e.title).replace(/\s*[([].*?[)\]]\s*/g, ' ')).trim();
-  npCov[key] = '';
-  fetch('https://itunes.apple.com/search?media=music&entity=song&limit=6&country=NL&term=' + encodeURIComponent(term)).then(r => r.json()).then(j => {
-    const A = npNorm(a0);
-    const hit = (j.results || []).find(x => x.artworkUrl100 && (!A || npNorm(x.artistName).includes(A) || A.includes(npNorm(x.artistName))));
-    done(hit ? hit.artworkUrl100.replace(/\/\d+x\d+bb\./, '/600x600bb.') : '');
-  }).catch(() => {});
+/* ---------- hoezen: eerst van de zender zelf, dan opzoeken via de Cloudflare Worker of in de browser ---------- */
+/* een plaatje dat klaar is om te tonen: eerst geladen, dan uitpakken (decode) zodat de draaiende plaat niet hapert.
+   Uitpakken mag nooit blokkeren: soms komt de browser er niet mee terug (gezien bij hoezen die via een omweg komen),
+   dus na anderhalve seconde tonen we het hoe dan ook. */
+function imgReady(img) {
+  return new Promise((res, rej) => {
+    let done = false;
+    const ok = () => { if (!done) { done = true; res(); } };
+    const fail = () => { if (!done) { done = true; rej(); } };
+    const loaded = () => { if (img.decode && !document.hidden) { img.decode().then(ok, ok); setTimeout(ok, 600); } else ok(); };
+    if (img.complete && img.naturalWidth) loaded();
+    else { img.addEventListener('load', loaded, { once: true }); img.addEventListener('error', fail, { once: true }); }
+  });
 }
+/* een vraag die nooit langer duurt dan ms milliseconden */
+function timeoutSignal(ms) {
+  if (window.AbortSignal && AbortSignal.timeout) return AbortSignal.timeout(ms);
+  const ac = new AbortController(); setTimeout(() => ac.abort(), ms); return ac.signal;
+}
+/* ---------- hoeskwaliteit: hoe groot de hoes moet zijn (Instellingen › Hoezen) ---------- */
+/* Laag, Midden en Max: [gewoon scherm, volledig scherm]; Infinity = het grootste wat de bron heeft */
+const Q_PRESET = { laag: [300, 600], midden: [600, 1000], max: [1000, Infinity] };
+const coverScreen = () => view === 'fs' ? 'fs' : 'gewoon';
+/* Slim: zo groot als de hoes op het scherm staat, keer de scherpte van het scherm (devicePixelRatio), afgerond op 100 */
+function coverSlim(scr) {
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  let css;
+  if (scr === 'fs') {
+    const k = document.getElementById('knobWrap');
+    css = (k && k.offsetWidth ? k.offsetWidth : 470) * .74 * .42;   /* het midden van de draaiknop, met hoes */
+  } else if (settings.player === 'kaart') {
+    const c = document.querySelector('.np-cover');
+    css = c && c.offsetWidth ? c.offsetWidth : 164;
+  } else if (settings.player === 'sfeer') {
+    css = 64;   /* pil van 32 px en een wazige achtergrond: klein is genoeg */
+  } else {
+    const p = document.querySelector('.plaat');
+    css = (p && p.offsetWidth ? p.offsetWidth : 196) * .38;   /* het label op de plaat */
+  }
+  return Math.max(200, Math.ceil(css * dpr / 100) * 100);
+}
+/* de gevraagde maat voor een scherm. Slim: een stapje kleiner met Data sparen of Licht; Data sparen: hooguit Laag */
+function coverTarget(scr) {
+  scr = scr || coverScreen();
+  const i = scr === 'fs' ? 1 : 0, q = settings.coverQ[scr];
+  const zuinig = settings.quality === 'zuinig';
+  let px;
+  if (q === 'eigen') px = Math.max(100, Math.min(3000, +settings.coverPx[scr] || (i ? 1000 : 600)));
+  else if (Q_PRESET[q]) px = Q_PRESET[q][i];
+  else { px = coverSlim(scr); if (zuinig || settings.lite) px = Math.max(200, Math.ceil(px * .75 / 100) * 100); }
+  return zuinig ? Math.min(px, Q_PRESET.laag[i]) : px;
+}
+/* soorten hoes-links: Apple (elke maat tot het origineel), Deezer (tot 1000), Cover Art Archive (250, 500, 1200) of een vaste foto */
+const coverKind = u => /\.mzstatic\.com\//.test(u) ? 'itunes' : /\.dzcdn\.net\//.test(u) ? 'deezer' : /coverartarchive\.org\//.test(u) ? 'caa' : 'vast';
+function coverAt(u, kind, px) {
+  if (kind === 'itunes') { const s = px === Infinity ? 3000 : px; return { url: u.replace(/\/\d+x\d+bb\.(jpg|png|webp)$/, '/' + s + 'x' + s + 'bb.jpg'), ask: s, max: 3000 }; }
+  if (kind === 'deezer') { const s = Math.min(px, 1000); return { url: u.replace(/\/\d+x\d+-000000-80-0-0\.jpg$/, '/' + s + 'x' + s + '-000000-80-0-0.jpg'), ask: s, max: 1000 }; }
+  if (kind === 'caa') { const s = px <= 250 ? 250 : px <= 500 ? 500 : 1200; return { url: u.replace(/front-\d+$/, 'front-' + s).replace(/-(?:250|500|1200)\.jpg$/, '-' + s + '.jpg'), ask: s, max: 1200 }; }
+  return { url: u, ask: 0, max: 0 };
+}
+/* een hoes laden in de gevraagde maat en meten hoe groot hij echt is (naturalWidth) */
+async function loadCover(base, src, px) {
+  const kind = coverKind(base), a = coverAt(base, kind, px);
+  const img = new Image(); img.src = a.url;
+  try { await imgReady(img); } catch (err) { return null; }
+  const w = img.naturalWidth || 0;
+  if (!w) return null;
+  /* op zijn grootst: we vroegen het maximum van de bron, of kregen minder dan gevraagd (het origineel is kleiner) */
+  const atMax = kind === 'vast' || a.ask >= a.max || w < a.ask;
+  return { url: a.url, w, src, kind, atMax, it: kind === 'itunes' };
+}
+/* past een hoes bij de gevraagde maat? Bij Max (Infinity) telt de grootste die de bron heeft */
+const coverMeets = (c, T) => c.w >= T || (T === Infinity && c.atMax);
+/* welke hoes tonen: de eerste die de maat haalt; anders de grootste iTunes-hoes; anders de grootste die er is */
+function coverPick(cands, T) {
+  const met = cands.find(c => coverMeets(c, T));
+  if (met) return met;
+  const it = cands.filter(c => c.it).sort((a, b) => b.w - a.w)[0];
+  return it || cands.slice().sort((a, b) => b.w - a.w)[0] || null;
+}
+/* alle artiesten bij een nummer ("Annie Lennox & Al Green"): de hoes telt als een van hen klopt */
+const artistsOf = a => String(a).split(/\s+(?:feat\.?|ft\.?|featuring|&|x|met|en|and|vs\.?)\s+|,\s*/i).map(x => x.trim()).filter(Boolean);
+const artistOk = (P, name) => { const n = npNorm(name); return !P.length || (!!n && P.some(A => n.includes(A) || A.includes(n))); };
+const imgLoads = url => new Promise(res => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = url; setTimeout(() => res(false), 8000); });
+
+/* waar de hoezen vandaan komen: via je eigen Cloudflare Worker (standaard) of helemaal in de browser.
+   Een link met ?hoezen=browser of ?hoezen=cloudflare kiest de route voor dit bezoek, zonder je instelling te wijzigen. */
+const WORKER_URL = 'https://zenderhopper-hoezen.luka-f.workers.dev';   /* de map worker/ in deze repo */
+let coverOverride = (/[?&]hoezen=(browser|cloudflare)\b/.exec(location.search) || [])[1] || '';
+const coverRoute = () => coverOverride || settings.covers;
+let coverStat = null;   /* laatste zoektocht van de zender die speelt, voor de regel in Instellingen */
+const fmtPx = p => p === Infinity ? 'het grootste' : p + ' px';
+function renderCoverStat() {
+  let txt = 'Nog geen hoes opgezocht.';
+  const r = coverStat;
+  if (r) {
+    const sec = ms => (ms / 1000).toFixed(1).replace('.', ',') + ' s';
+    const part = x => x.src + ' ' + x.w + ' px';
+    const st = r.steps.length === 1 && r.steps[0].al ? [] : r.steps;   /* opwaarderen: de hoes die er al stond telt als 'eerst' */
+    if (!st.length) txt = r.shown ? 'Laatste hoes: ' + part(r.shown) : 'Laatste zoektocht: geen hoes gevonden';
+    else if (st.length === 1) txt = 'Laatste hoes: ' + part(st[0]) + ' · ' + sec(st[0].ms);
+    else txt = 'Laatste hoes: eerst ' + part(st[0]) + st.slice(1).map(x => ' · daarna ' + part(x)).join('') + ' · ' + sec(st[st.length - 1].ms);
+  }
+  $$('[data-role="coverStat"]').forEach(el => { if (el.textContent !== txt) el.textContent = txt; });
+  const note = 'Nu gevraagd: ' + fmtPx(coverTarget('gewoon')) + ' (gewoon) en ' + fmtPx(coverTarget('fs')) + ' (volledig scherm). Met Data sparen altijd Laag.';
+  $$('[data-role="cqNote"]').forEach(el => { if (el.textContent !== note) el.textContent = note; });
+}
+
+/* 1. de zender zelf: Qmusic en JOE sturen een Apple-link mee (opzoeken op nummer werkt ook op een iPhone, en geeft
+   Apple's hoes in elke maat) en anders hun eigen foto; KEXP stuurt een hoes mee */
+async function coverFromStation(e) {
+  if (e.appleId) {
+    try {
+      const j = await (await fetch('https://itunes.apple.com/lookup?country=NL&id=' + e.appleId, { signal: timeoutSignal(3000) })).json();
+      const x = j.results && j.results[0];
+      if (x && x.artworkUrl100) return { url: x.artworkUrl100, src: 'de zender (iTunes)' };
+    } catch (err) {}
+  }
+  return { url: e.ownCover || '', src: 'de zender' };
+}
+
+/* 2a. via de Cloudflare Worker: één vraag; de Worker zoekt in Deezer en MusicBrainz en onthoudt het antwoord
+   (iTunes kan daar niet: Apple weigert zoekvragen vanaf Cloudflare) */
+async function coverViaWorker(a, t) {
+  if (!WORKER_URL) throw new Error('geen worker');
+  const r = await fetch(WORKER_URL + '/hoes?a=' + encodeURIComponent(a) + '&t=' + encodeURIComponent(t), { signal: timeoutSignal(2500) });
+  if (!r.ok) throw new Error('worker ' + r.status);
+  const j = await r.json();
+  const url = typeof j.url === 'string' && /^https:\/\//.test(j.url) ? j.url : '';
+  return { url, src: url ? String(j.src || '') : '' };
+}
+
+/* 2b. in de browser: iTunes (op elk apparaat), dan Deezer, dan MusicBrainz */
+/* Zonder 'media=music' in de vraag: met dat stukje stuurt Apple een iPhone door naar de Muziek-app (musics://) in plaats
+   van te antwoorden (gemeten: 41 van de 42 keer). Zonder antwoordt Apple gewoon, met dezelfde nummers; 'entity=song'
+   zegt al dat het om nummers gaat. Lukt iTunes toch niet (doorgestuurd, of Apple weigert even: ongeveer 20 vragen per
+   minuut), dan slaan we iTunes 2 minuten over; null betekent 'nu niet, later nog eens'. */
+let itPause = 0;
+async function coverFromITunes(a, t) {
+  if (Date.now() < itPause) return null;
+  try {
+    const r = await fetch('https://itunes.apple.com/search?entity=song&limit=8&country=NL&term=' + encodeURIComponent(((artistsOf(a)[0] || a) + ' ' + t).trim()), { signal: timeoutSignal(4000) });
+    if (!r.ok) throw new Error('iTunes ' + r.status);
+    const j = await r.json();
+    const P = artistsOf(a).map(npNorm), hit = (j.results || []).find(x => x.artworkUrl100 && artistOk(P, x.artistName));
+    return hit ? hit.artworkUrl100.replace(/\/\d+x\d+bb\.(jpg|png|webp)$/, '/600x600bb.jpg') : '';
+  } catch (err) { itPause = Date.now() + 120000; return null; }
+}
+/* Deezer staat browsers niet toe het rechtstreeks te vragen; het kan alleen via een oude omweg (JSONP) waarbij een stukje
+   code van Deezer draait. Dat gebeurt in een afgeschermd, onzichtbaar venstertje (sandbox zonder toegang tot de site,
+   je opslag of je cookies). Het venster geeft alleen titels en hoes-links terug, en we nemen alleen links van Deezer's
+   eigen plaatjesserver aan. */
+const DZ_FRAME = "parent.postMessage({ready:1},'*');addEventListener('message',function(e){var m=e.data||{};if(typeof m.q!=='string')return;var cb='cb'+m.id,s=document.createElement('script');window[cb]=function(d){parent.postMessage({id:m.id,d:((d&&d.data)||[]).slice(0,10).map(function(x){return{a:x.artist&&x.artist.name,t:x.title,c:x.album&&x.album.cover_xl}})},'*');delete window[cb];s.remove()};s.onerror=function(){parent.postMessage({id:m.id,d:[]},'*')};s.src='https://api.deezer.com/search?limit=10&output=jsonp&callback='+cb+'&q='+encodeURIComponent(m.q);document.head.appendChild(s)})";
+let dzFrame = null, dzReady = null, dzSeq = 0;
+const dzWait = new Map();
+function deezerFrame() {
+  if (dzReady) return dzReady;
+  dzReady = new Promise(res => {
+    const f = document.createElement('iframe');
+    f.setAttribute('sandbox', 'allow-scripts');
+    f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.title = 'Deezer';
+    f.style.cssText = 'position:absolute;width:0;height:0;border:0;visibility:hidden';
+    window.addEventListener('message', ev => {
+      if (!dzFrame || ev.source !== dzFrame.contentWindow || !ev.data) return;
+      if (ev.data.ready) { res(true); return; }
+      const w = dzWait.get(ev.data.id);
+      if (w) { dzWait.delete(ev.data.id); w(Array.isArray(ev.data.d) ? ev.data.d : []); }
+    });
+    f.srcdoc = '<!doctype html><meta charset="utf-8"><script>' + DZ_FRAME + '<\/script>';
+    dzFrame = f; document.body.appendChild(f);
+    setTimeout(() => res(false), 5000);
+  });
+  return dzReady;
+}
+async function deezerSearch(q) {
+  if (!(await deezerFrame())) return [];
+  const id = ++dzSeq;
+  return new Promise(res => {
+    dzWait.set(id, res);
+    dzFrame.contentWindow.postMessage({ id, q }, '*');
+    setTimeout(() => { if (dzWait.delete(id)) res([]); }, 4000);
+  });
+}
+async function coverFromDeezer(a, t) {
+  const P = artistsOf(a).map(npNorm), T = npNorm(t), a0 = artistsOf(a)[0] || a;
+  for (const q of ['artist:"' + a0 + '" track:"' + t + '"', a + ' ' + t]) {
+    const list = (await deezerSearch(q)).filter(x => x && typeof x.c === 'string' && /^https:\/\/cdn-images\.dzcdn\.net\/images\/cover\//.test(x.c) && artistOk(P, x.a));
+    const hit = list.find(x => { const n = npNorm(x.t); return n && (n.includes(T) || T.includes(n)); }) || list[0];
+    if (hit) return hit.c;
+  }
+  return '';
+}
+/* MusicBrainz (open muziekdatabase) en de Cover Art Archive: de hoes van de single of het album waar het nummer op staat.
+   Geeft null bij 'te druk' (later opnieuw proberen). */
+let mbNext = 0;   /* MusicBrainz wil hooguit ongeveer één vraag per seconde: netjes in de rij */
+const mbSlot = () => { const now = Date.now(), t = Math.max(now, mbNext); mbNext = t + 1100; return new Promise(r => setTimeout(r, t - now)); };
+async function coverFromMB(artist, title) {
+  const clean = s => String(s).replace(/["\\:()[\]{}^~*?!+\-&|/]/g, ' ').replace(/\s+/g, ' ').trim();
+  const q = 'recording:"' + clean(title) + '" AND artist:"' + clean(artistsOf(artist)[0] || artist) + '"';
+  try {
+    let r = null;
+    for (let i = 0; i < 3; i++) {   /* 'te druk' (503): even wachten en nog eens, hooguit drie keer */
+      await mbSlot();
+      r = await fetch('https://musicbrainz.org/ws/2/recording?fmt=json&limit=10&query=' + encodeURIComponent(q), { signal: timeoutSignal(6000) });
+      if (r.status !== 503) break;
+      mbNext = Math.max(mbNext, Date.now() + 2000);
+    }
+    if (r.status === 503) return null;
+    const j = r.ok ? await r.json() : {};
+    const P = artistsOf(artist).map(npNorm), groups = [];
+    for (const rec of j.recordings || []) {
+      const names = (rec['artist-credit'] || []).map(c => c.name || (c.artist && c.artist.name) || '');
+      if (P.length && !names.some(n => artistOk(P, n))) continue;
+      for (const rel of rec.releases || []) {
+        const g = rel['release-group'];
+        if (!g || !g.id || groups.some(x => x.id === g.id)) continue;
+        /* eerst singles, dan albums; verzamelalbums hebben vaak geen foto in het archief */
+        const sec = g['secondary-types'] || [];
+        groups.push({ id: g.id, p: (g['primary-type'] === 'Single' ? 0 : g['primary-type'] === 'Album' || g['primary-type'] === 'EP' ? 1 : 2) + (sec.length ? 2 : 0) });
+      }
+    }
+    groups.sort((x, y) => x.p - y.p);
+    /* kijken of er een foto is met de kleine versie (snel); tonen gebeurt in de gekozen maat */
+    for (const g of groups.slice(0, 6)) { const u = 'https://coverartarchive.org/release-group/' + g.id + '/front-250'; if (await imgLoads(u)) return u; }
+    return '';
+  } catch (e) { return ''; }
+}
+/* de hoes voor een nummer zoeken. Eerst tonen wat binnenkomt (ook als die kleiner is dan gevraagd), dan in de achtergrond
+   verder zoeken (zender, iTunes, Deezer, MusicBrainz) tot een bron de gevraagde maat heeft, en dan wisselen zonder leeg
+   vlak: de nieuwe hoes is dan al geladen en uitgepakt. Stoppen na ~3 s of bij een volgend nummer. Wordt de gevraagde maat
+   later groter (volledig scherm, andere instelling), dan zoekt hij verder vanaf wat hij al weet.
+   Liever geen hoes dan een verkeerde: de artiest moet kloppen. */
+const coverKey = e => (e.artist + '|' + e.title).toLowerCase();
+function coverBest(e) { const r = npCov[coverKey(e)]; return r && r.shown ? r.shown : null; }
+async function coverHunt(id, e, T) {
+  const key = coverKey(e);
+  const rec = npCov[key] || (npCov[key] = { cands: [], bases: {}, shown: null, hunted: 0, busy: false, steps: [], t0: 0, retryAt: 0 });
+  const playing = () => (current && current.id === id) || (tuningTo && tuningTo.id === id);
+  const show = c => {
+    if (!c || rec.shown === c) return;
+    rec.shown = c;
+    if (playing()) { rec.steps.push({ src: c.src, w: c.w, ms: performance.now() - rec.t0 }); coverStat = rec; renderCoverStat(); }
+    const cur = npMap[id];
+    if (cur && cur.title === e.title && cur.artist === e.artist && cur.cover !== c.url) { npMap[id] = Object.assign({}, cur, { cover: c.url, coverW: c.w }); renderNp(); updateMedia(); }
+  };
+  if (rec.busy) return;
+  if (rec.hunted >= T && !(rec.retryAt && Date.now() > rec.retryAt)) { show(coverPick(rec.cands, T)); return; }
+  const route = coverRoute();
+  rec.busy = true; rec.hunted = T; rec.retryAt = 0; rec.t0 = performance.now();
+  rec.steps = rec.shown ? [{ src: rec.shown.src, w: rec.shown.w, ms: 0, al: true }] : [];
+  const a = String(e.artist).replace(/\s+/g, ' ').trim(), t = String(e.title).replace(/\s*[([].*?[)\]]\s*/g, ' ').trim();
+  const alive = () => { const cur = npMap[id]; return !!cur && ((cur.title === e.title && cur.artist === e.artist) || (!!cur.upcoming && cur.upcoming.title === e.title && cur.upcoming.artist === e.artist)); };
+  const enough = () => !alive() || rec.cands.some(c => coverMeets(c, T)) || (!!rec.shown && performance.now() - rec.t0 > 3000);
+  let retry = false;
+  /* één bron: zoek de link (per nummer onthouden), laad hem in de gevraagde maat en kies opnieuw wat we tonen */
+  const tryBase = async (name, find) => {
+    if (enough()) return;
+    if (!(name in rec.bases)) { const r = await find(); if (r === null) { retry = true; return; } rec.bases[name] = r; }
+    const b = rec.bases[name];
+    if (!b || !b.url || enough() || rec.cands.some(c => c.base === b.url && c.forT === T)) return;
+    const c = await loadCover(b.url, b.src || name, T);
+    if (!c) return;
+    c.base = b.url; c.forT = T;
+    rec.cands.push(c);
+    show(coverPick(rec.cands, T));
+  };
+  try {
+    await tryBase('zender', () => coverFromStation(e));
+    /* iTunes rechtstreeks vanuit je browser, ook op een iPhone (Apple weigert zoekvragen vanaf Cloudflare) */
+    await tryBase('iTunes', async () => { const u = await coverFromITunes(a, t); return u === null ? null : { url: u, src: 'iTunes' }; });
+    if (route === 'cloudflare') await tryBase('worker', async () => {
+      try { const w = await coverViaWorker(a, t); return { url: w.url, src: w.src ? w.src + ' via Cloudflare' : '' }; }
+      catch (err) { return { url: '', src: '' }; }   /* niet bereikbaar: dan in de browser verder */
+    });
+    const wk = rec.bases.worker;
+    /* Deezer vanuit de browser: bij de browserroute, of als Cloudflare niets vond of niet bereikbaar was */
+    if (route !== 'cloudflare' || !wk || !wk.url || coverKind(wk.url) !== 'deezer') await tryBase('Deezer', async () => ({ url: await coverFromDeezer(a, t), src: 'Deezer' }));
+    if (!(wk && wk.url && coverKind(wk.url) === 'caa')) await tryBase('MusicBrainz', async () => { const m = await coverFromMB(a, t); return m === null ? null : { url: m, src: 'MusicBrainz' }; });
+  } catch (err) {
+  } finally {
+    rec.busy = false;
+    if (retry && !rec.shown) rec.retryAt = Date.now() + 20000;   /* MusicBrainz was te druk: over 20 s nog eens */
+    if (!rec.shown && playing()) { coverStat = rec; renderCoverStat(); }
+  }
+}
+/* bij elk nieuw nummer en elke seconde voor de zender die speelt: past de hoes nog bij de gevraagde maat? */
+function coverEnsure(id, e) { if (e && e.kind === 'song') coverHunt(id, e, coverTarget()); }
 function npStore(id, e) {
   const prev = npMap[id];
-  if (prev && prev.cover && !e.cover && prev.title === e.title && prev.artist === e.artist) e.cover = prev.cover;
+  if (prev && prev.cover && !e.cover && prev.title === e.title && prev.artist === e.artist) { e.cover = prev.cover; e.coverW = prev.coverW; }
   npMap[id] = e;
   renderNp(); updateMedia();
-  if (e.kind === 'song' && !e.cover) npCoverFor(id, e);
+  coverEnsure(id, e);
+  if (e.upcoming) coverEnsure(id, e.upcoming);   /* onzichtbaar: alleen vooraf laden */
 }
 function npFetch(st, src) {
   if (npAc) { npAc.switched = true; npAc.abort(); }
@@ -2057,8 +2372,24 @@ function npFetch(st, src) {
     if (!res) return;
     const now = Date.now(), prev = npMap[id];
     if (res.fout) { npStore(id, prev ? Object.assign({}, prev, { at: now }) : { kind: 'leeg', at: now }); return; }
-    npStore(id, res.r ? Object.assign({ kind: 'song' }, res.r, { at: now }) : { kind: 'leeg', at: now });
+    npStore(id, res.r ? npAudible(res.r, src, now) : { kind: 'leeg', at: now });
   });
+}
+/* titel en hoes gelijk met het geluid. De API's van Talpa (Triton) en Qmusic/JOE (DPG) melden een nummer zodra het
+   bij de zender begint; wat je hoort loopt een vaste tijd achter (NP_LAG, gemeten). Is het nieuwste nummer nog niet te
+   horen, dan blijft het vorige staan en komt het nieuwe er op tijd achteraan (npCheck); de hoes ligt dan al klaar. */
+/* gemeten (december 2026), plus ~2 s buffer in de browser:
+   - Qmusic en JOE (DPG): het nummer zit 24 s na de begintijd in de stream (3 metingen, 24,0 tot 24,4 s)
+   - Talpa e.a. (Triton): 7 tot 8 s na de begintijd (8 metingen bij 538, Sky, Veronica en Radio 10); hun API meldt een
+     nummer zelf pas 6 tot 17 s na de begintijd, dus daar is de titel zelden te vroeg */
+const NP_LAG = { triton: 10000, dpg: 26000 };
+function npAudible(r, src, now) {
+  const lag = NP_LAG[src.slice(0, src.indexOf(':'))] || 0;
+  const entry = x => Object.assign({ kind: 'song', lag }, x, { prev: undefined, at: now });
+  if (!lag || !r.start || now >= r.start + lag || !r.prev) return entry(r);
+  const cur = entry(r.prev);
+  cur.upcoming = entry(r);
+  return cur;
 }
 /* de zender die hierna komt: wat speelt daar nu? los van de huidige zender */
 function npPeek(st, src) {
@@ -2068,11 +2399,16 @@ function npPeek(st, src) {
     clearTimeout(to); npPeekBusy = null;
     if (!res) return;
     const now = Date.now();
-    npStore(st.id, res.r ? Object.assign({ kind: 'song' }, res.r, { at: now }) : { kind: 'leeg', at: now });
+    npStore(st.id, res.r ? npAudible(res.r, src, now) : { kind: 'leeg', at: now });
   });
 }
 /* elke seconde: is een titel aan vernieuwing toe? spelend om de 25 s (met Data sparen 60 s), gepauzeerd om de 3 min */
 function npCheck() {
+  /* is het volgende nummer nu te horen? dan doorschuiven (de hoes ligt al klaar) */
+  for (const id in npMap) {
+    const e = npMap[id], up = e && e.upcoming;
+    if (up && Date.now() >= up.start + (up.lag || 0)) { const b = coverBest(up); npStore(id, Object.assign({}, up, { at: e.at, cover: b ? b.url : '', coverW: b ? b.w : 0 })); }
+  }
   if (dragF != null || dragP != null) return;
   const st = tuningTo || current, src = npSrc(st);
   if (document.hidden && !intent) return;
@@ -2087,7 +2423,7 @@ function npCheck() {
   const ne = npMap[nx.id];
   if (!ne || Date.now() - ne.at >= (slow ? 180000 : 60000)) npPeek(nx, nsrc);
 }
-const npPast = e => !!(e && e.kind === 'song' && (e.past || (e.start && e.dur && Date.now() > e.start + e.dur + 45000)));
+const npPast = e => !!(e && e.kind === 'song' && (e.past || (e.start && e.dur && Date.now() > e.start + (e.lag || 0) + e.dur + 45000)));
 /* wat de weergave nodig heeft: laden, nummer, programma, even niets (leeg) of geen bron (geen) */
 function npView(st) {
   if (!st) return { st: 'none', title: '', artist: '', label: 'Nu', cover: '', past: false, icon: 'note' };
@@ -2120,12 +2456,14 @@ const NP_ICON = {
 /* een vakje met de hoes, of zonder hoes de kleur van de zender met een icoon; skel = tijdens het laden een knipperend vlak */
 function setCoverBox(el, v, st, skel) {
   const load = skel && v.st === 'laden';
-  const k = (load ? 'l' : v.cover || 'i:' + v.icon) + '|' + (st ? st.color : '');
+  const mono = st ? st.mono || initials(st.name) : '';
+  const k = (load ? 'l' : v.cover || 'logo:' + mono) + '|' + (st ? st.color : '');
   if (el.dataset.k === k) return;
   el.dataset.k = k;
   el.style.setProperty('--lb', st ? 'linear-gradient(140deg,' + (st.color || '#2A3038') + ',' + shade(st.color || '#2A3038', .55) + ')' : '#2A3038');
   el.classList.toggle('loading', load);
-  el.innerHTML = v.cover ? '<img src="' + esc(v.cover) + '" alt="">' : load ? '' : NP_ICON[v.icon];
+  /* geen hoes: het logo van de zender (de korte naam) groot op het label, in de kleur van de zender */
+  el.innerHTML = v.cover ? '<img src="' + esc(v.cover) + '" alt="">' : load ? '' : mono ? '<b class="cv-mono">' + esc(mono) + '</b>' : NP_ICON[v.icon];
 }
 /* nieuwe wazige hoes over de oude heen laten opkomen; zonder hoes verdwijnt hij */
 function fadeImg(box, src) {
@@ -2160,7 +2498,7 @@ function drawBlur(box, src, fade) {
   if (fade && old.length && old[old.length - 1]._src === src) return;
   if (!box.offsetWidth || !box.offsetHeight) return;   /* nog niet te zien: de ResizeObserver tekent zodra er maten zijn */
   const img = new Image(); img.src = src;
-  img.decode().then(() => {
+  imgReady(img).then(() => {
     if (box._src !== src) return;
     const w = box.offsetWidth, h = box.offsetHeight;
     if (!w || !h) return;
@@ -2298,6 +2636,8 @@ function renderNp() {
   const dragging = dragF != null || dragP != null;
   const st = tuningTo || current;
   const v = npView(st);
+  /* past de hoes nog bij de gevraagde maat (ander scherm of andere instelling)? anders verder zoeken */
+  if (st && npMap[st.id]) coverEnsure(st.id, npMap[st.id]);
   const playingSong = intent && !tuningTo && (v.song || v.prog) && !v.past;
   /* teksten: plaat (gewoon), onderschrift (volledig scherm) */
   const key = (st ? st.id : '') + '|' + v.st + '|' + v.title + '|' + v.artist + '|' + v.label;
@@ -2734,6 +3074,10 @@ function renderStatic() {
   document.body.classList.toggle('lite', settings.lite);
   $$('[data-lite]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.lite === 'licht') === settings.lite)));
   $$('[data-viz]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.viz === 'aan') === settings.viz)));
+  $$('[data-covers]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.covers === coverRoute())));
+  $$('[data-cq]').forEach(b => { const p = b.dataset.cq.split(':'); b.setAttribute('aria-checked', String(settings.coverQ[p[0]] === p[1])); });
+  $$('[data-role="cqEigen"]').forEach(l => { const scr = l.dataset.scr, i = l.querySelector('input'); l.hidden = settings.coverQ[scr] !== 'eigen'; if (document.activeElement !== i) i.value = settings.coverPx[scr]; });
+  renderCoverStat();
   $$('[data-role="vizRow"]').forEach(el => { el.hidden = !VIZ_OK; });   /* op telefoons en in Safari altijd animatie: dan ook geen keuze */
   $$('[data-role="srcSection"]').forEach(el => el.hidden = settings.region === 'int');
   $$('[data-role="cntFm"]').forEach(el => el.textContent = CATALOG.filter(c => c.set === 'fm').length);
@@ -2864,6 +3208,32 @@ function setLook(k, v) {
     if (a && current && intent && !tuningTo && !!a._viz !== vizFor(current, current.nowUrl || current.url)) retuneSame();
   }
 }
+/* hoeskwaliteit per scherm; bij Eigen een vrij aantal pixels (100 tot 3000, in stapjes van 50) */
+function setCoverQ(scr, v) {
+  if (settings.coverQ[scr] === v) return;
+  settings.coverQ[scr] = v; saveSettings();
+  render();
+  placeSeg(true, scr === 'fs' ? 'cqF' : 'cqG');
+  const naam = { slim: 'Slim, zo groot als de hoes op je scherm staat', laag: 'Laag', midden: 'Midden', max: 'Max, zo groot als de bron heeft', eigen: 'Eigen maat' }[v];
+  toast('Hoeskwaliteit ' + (scr === 'fs' ? 'volledig scherm' : 'gewoon scherm') + ': ' + naam + '.');
+}
+document.addEventListener('change', ev => {
+  const i = ev.target && ev.target.closest && ev.target.closest('[data-cqpx]');
+  if (!i) return;
+  const v = Math.max(100, Math.min(3000, Math.round((+i.value || 0) / 50) * 50));
+  settings.coverPx[i.dataset.cqpx] = v; i.value = v; saveSettings();
+  render();
+});
+/* hoezen ophalen: via Cloudflare of in de browser. Een ?hoezen= in de link geldt tot je hier zelf kiest. */
+function setCovers(v) {
+  const was = coverRoute();
+  coverOverride = '';
+  if (settings.covers !== v) { settings.covers = v; saveSettings(); }
+  render();
+  if (was === v) return;
+  placeSeg(true, 'covers');
+  toast(v === 'browser' ? 'Als iTunes niets heeft: Deezer en MusicBrainz vanuit je browser, zonder server.' : 'Als iTunes niets heeft: je eigen Worker op Cloudflare zoekt verder en onthoudt het.');
+}
 /* zet het glijdende blokje onder de gekozen knop; met animate glijdt het en tikt de tekst daarna aan */
 function placeSeg(animate, which) {
   $$('.seg').forEach(seg => {
@@ -2904,7 +3274,7 @@ function openLocPop() {
   $('#locPop').hidden = false; $('#locBtn').setAttribute('aria-expanded', 'true');
   declinedShown = false; hideLocErr(); renderLocUi();
   placeSeg(false, 'quality'); placeSeg(false, 'source');
-  placeSeg(false, 'player'); placeSeg(false, 'fslook'); placeSeg(false, 'glow'); placeSeg(false, 'lite'); placeSeg(false, 'viz');
+  placeSeg(false, 'player'); placeSeg(false, 'fslook'); placeSeg(false, 'glow'); placeSeg(false, 'lite'); placeSeg(false, 'viz'); placeSeg(false, 'covers'); placeSeg(false, 'cqG'); placeSeg(false, 'cqF');
   setTimeout(() => $('#locInput').focus(), 30);
 }
 function closeLocPop() { $('#locPop').hidden = true; $('#locBtn').setAttribute('aria-expanded', 'false'); renderLocUi(); }
@@ -3315,6 +3685,8 @@ document.addEventListener('click', e => {
   const gl = e.target.closest('[data-glow]'); if (gl) { setLook('glow', gl.dataset.glow === 'aan'); return; }
   const li = e.target.closest('[data-lite]'); if (li) { setLook('lite', li.dataset.lite === 'licht'); return; }
   const vz = e.target.closest('[data-viz]'); if (vz) { setLook('viz', vz.dataset.viz === 'aan'); return; }
+  const cv = e.target.closest('[data-covers]'); if (cv) { setCovers(cv.dataset.covers); return; }
+  const cq = e.target.closest('[data-cq]'); if (cq) { const p = cq.dataset.cq.split(':'); setCoverQ(p[0], p[1]); return; }
   const a = e.target.closest('button[data-act]'); if (!a) return;
   if (a.closest('#list') || a.closest('.tile')) return;
   const act = a.dataset.act;
