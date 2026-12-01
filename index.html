@@ -610,13 +610,24 @@ body.fs-on #screenRadio,body.fs-on #screenKiezen,body.fs-on .help-btn{visibility
 @keyframes zhSkel{0%,100%{opacity:.5}50%{opacity:1}}
 .np-in{animation:zhNp .45s cubic-bezier(.2,.8,.2,1) both}
 /* streepjes die bewegen zolang er muziek speelt */
-.zh-eq{display:inline-flex;align-items:flex-end;gap:2px;height:11px;flex:none}
-.zh-eq i{display:block;width:3px;height:100%;border-radius:1px;background:#6B737C;transform-origin:50% 100%;transform:scaleY(.4)}
-.zh-eq i:nth-child(2){transform:scaleY(.75)}
-.zh-eq.on i{background:var(--amber);animation:wave .9s ease-in-out infinite}
-.zh-eq.on i:nth-child(2){animation-duration:1.1s;animation-delay:-.35s}
-.zh-eq.on i:nth-child(3){animation-duration:.8s;animation-delay:-.6s}
-.zh-eq-l{height:14px;gap:3px}.zh-eq-l i{width:4px;border-radius:2px}
+/* opgebouwd zoals de balkjes van Apple Music: vier smalle balkjes (ruim twee keer zo breed als de tussenruimte) met
+   bijna rechte kopjes, die van onderaf oprijzen. Stil of gepauzeerd: vier korte stompjes. Muziek zonder meting: elk
+   balkje veert tussen het stompje en zijn eigen hoogte, met een eigen tempo; met meting bewegen ze op het geluid. */
+@keyframes zhBar1{from{transform:scaleY(.18)}to{transform:scaleY(.48)}}
+@keyframes zhBar2{from{transform:scaleY(.18)}to{transform:scaleY(.84)}}
+@keyframes zhBar3{from{transform:scaleY(.18)}to{transform:scaleY(.66)}}
+@keyframes zhBar4{from{transform:scaleY(.18)}to{transform:scaleY(.82)}}
+.zh-eq{display:inline-flex;align-items:flex-end;gap:1px;height:11px;flex:none}
+.zh-eq i{display:block;width:2px;height:100%;border-radius:.5px;background:#6B737C;transform-origin:50% 100%;transform:scaleY(.36)}
+/* gepauzeerd: het bekende equalizer-plaatje in grijs, goed zichtbaar (vier stompjes van twee pixels lijken op puntjes) */
+.zh-eq i:nth-child(2){transform:scaleY(.91)}
+.zh-eq i:nth-child(3){transform:scaleY(.73)}
+.zh-eq i:nth-child(4){transform:scaleY(.45)}
+.zh-eq.on i{background:var(--amber);animation:zhBar1 .6s ease-in -.25s infinite alternate}
+.zh-eq.on i:nth-child(2){animation:zhBar2 .4s ease-in -.6s infinite alternate}
+.zh-eq.on i:nth-child(3){animation:zhBar3 .4s ease-in -.45s infinite alternate}
+.zh-eq.on i:nth-child(4){animation:zhBar4 .4s ease-in -.05s infinite alternate}
+.zh-eq-l{height:14px}.zh-eq-l i{width:3px}
 /* rechterkant van de radio: plaat, titel en bediening */
 .deck{display:grid;grid-template-columns:auto auto;grid-template-areas:"plaat now" "plaat ctl";column-gap:22px;row-gap:14px;align-items:center;justify-content:end}
 .deck .plaat{grid-area:plaat}
@@ -791,12 +802,16 @@ body.fs-sfeer .knob-wrap{width:min(470px,44vh,100%);width:min(470px,44vh,100cqw,
 .glow canvas{position:absolute;inset:0;width:100%;height:100%;animation:zhFade 1.2s ease-out both}
 .sfeer-bg canvas{position:absolute;left:-80px;top:-80px;width:calc(100% + 160px);height:calc(100% + 160px);opacity:.75;animation:zhFade 1.2s ease-out both}
 #lcdFs .sfeer-bg canvas{left:-100px;top:-100px;width:calc(100% + 200px);height:calc(100% + 200px);opacity:.8;animation-duration:1.4s}
+/* echte balkjes: bewegen op het geluid (JavaScript zet de hoogte), dus zonder de vaste animatie */
+.zh-eq.live i{animation:none!important}
 /* licht (instelling): voor een tragere computer staat doorlopende beweging stil; de plaat, hoes en titels blijven */
 body.lite .plaat-disc.spin,body.lite .cap-c.spin .cap-in,body.lite .knob .disk.spin{animation:none}
-body.lite .zh-eq.on i{animation:none}
-body.lite .zh-eq.on i:nth-child(1){transform:scaleY(.55)}
-body.lite .zh-eq.on i:nth-child(2){transform:scaleY(1)}
-body.lite .zh-eq.on i:nth-child(3){transform:scaleY(.7)}
+/* vaste stand (Licht, of het venster heeft geen focus): het bekende equalizer-plaatje */
+body.lite .zh-eq.on i,body.unfocused .zh-eq.on i{animation:none}
+body.lite .zh-eq.on i:nth-child(1),body.unfocused .zh-eq.on i:nth-child(1){transform:scaleY(.36)}
+body.lite .zh-eq.on i:nth-child(2),body.unfocused .zh-eq.on i:nth-child(2){transform:scaleY(.91)}
+body.lite .zh-eq.on i:nth-child(3),body.unfocused .zh-eq.on i:nth-child(3){transform:scaleY(.73)}
+body.lite .zh-eq.on i:nth-child(4),body.unfocused .zh-eq.on i:nth-child(4){transform:scaleY(.45)}
 body.lite .play.breath::after{animation:none;opacity:.6}
 body.lite .status[data-s="live"] i,body.lite .np-skel,body.lite .np-cover.loading::before,body.lite .sfeer-pill-c.loading::before{animation:none}
 body.lite .tune-in,body.lite .logo.swap-in{animation:none}
@@ -848,7 +863,7 @@ body.lite .tune-in,body.lite .logo.swap-in{animation:none}
         </div>
         <div class="sfeer-pill" aria-live="polite">
           <span class="sfeer-pill-c" data-role="pillCover" aria-hidden="true"></span>
-          <span class="zh-eq" data-role="npEq" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="zh-eq" data-role="npEq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <span class="sfeer-pill-t" data-role="pillText"><b data-role="pillTitle"></b><span data-role="pillSub"></span></span>
         </div>
         <div class="lcd-right">
@@ -951,6 +966,11 @@ body.lite .tune-in,body.lite .logo.swap-in{animation:none}
             <button type="button" role="radio" data-lite="vol" aria-checked="true">Vol</button>
             <button type="button" role="radio" data-lite="licht" aria-checked="false">Licht</button>
           </div>
+          <span id="lookViz" data-role="vizRow">Balkjes naast de titel</span>
+          <div class="seg seg-sm" data-seg="viz" data-role="vizRow" role="radiogroup" aria-labelledby="lookViz">
+            <button type="button" role="radio" data-viz="aan" aria-checked="true">Op de muziek</button>
+            <button type="button" role="radio" data-viz="uit" aria-checked="false">Animatie</button>
+          </div>
         </div>
         </div>
       </div>
@@ -977,7 +997,7 @@ body.lite .tune-in,body.lite .logo.swap-in{animation:none}
           <!-- spelerkaart (instelling): een vierkante hoes in plaats van de plaat; bij sfeer staan hoes en titel in de pil bovenin -->
           <span class="np-cover" data-role="npCover" aria-hidden="true"></span>
           <div class="np-now" data-role="npBox" aria-live="polite">
-            <div class="np-cap"><span class="zh-eq" data-role="npEq"><i></i><i></i><i></i></span><span data-role="npCap">Nu</span></div>
+            <div class="np-cap"><span class="zh-eq" data-role="npEq"><i></i><i></i><i></i><i></i></span><span data-role="npCap">Nu</span></div>
             <span class="np-skel" aria-hidden="true"></span><span class="np-skel s2" aria-hidden="true"></span>
             <div class="np-t" data-role="npTitle"></div>
             <div class="np-a" data-role="npArtist"></div>
@@ -1137,7 +1157,7 @@ body.lite .tune-in,body.lite .logo.swap-in{animation:none}
       </div>
       <div class="sfeer-pill" aria-live="polite">
         <span class="sfeer-pill-c" data-role="pillCover" aria-hidden="true"></span>
-        <span class="zh-eq" data-role="npEq" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="zh-eq" data-role="npEq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="sfeer-pill-t" data-role="pillText"><b data-role="pillTitle"></b><span data-role="pillSub"></span></span>
       </div>
       <span class="fs-time tab" id="fsTime"></span>
@@ -1196,7 +1216,7 @@ body.lite .tune-in,body.lite .logo.swap-in{animation:none}
           <div class="cap-c" aria-hidden="true"><div class="cap-in"><small>AFSTEMMEN</small><b data-role="capMono">—</b><span class="cap-art"><i></i></span></div></div>
         </div>
         <div class="fs-cap" aria-live="polite">
-          <div class="fs-cap-l"><span class="zh-eq zh-eq-l" data-role="npEq"><i></i><i></i><i></i></span><span data-role="npCap">Nu</span></div>
+          <div class="fs-cap-l"><span class="zh-eq zh-eq-l" data-role="npEq"><i></i><i></i><i></i><i></i></span><span data-role="npCap">Nu</span></div>
           <div class="fs-cap-t" data-role="npTitle"></div>
           <div class="fs-cap-a" data-role="npArtist"></div>
         </div>
@@ -1263,7 +1283,7 @@ body.lite .tune-in,body.lite .logo.swap-in{animation:none}
         <div style="min-width:0;flex:1">
           <div class="mini-st" data-role="miniStatus">Uit</div>
           <div class="mini-name" data-role="name"></div>
-          <div class="mini-np" data-role="miniNp" hidden><span class="zh-eq" data-role="npEq"><i></i><i></i><i></i></span><span data-role="miniNpText"></span></div>
+          <div class="mini-np" data-role="miniNp" hidden><span class="zh-eq" data-role="npEq"><i></i><i></i><i></i><i></i></span><span data-role="miniNpText"></span></div>
         </div>
       </div>
       <div class="strip" data-role="strip" aria-hidden="true"></div>
@@ -1513,7 +1533,9 @@ const settings = {
   fsLook: old.fsLook === 'sfeer' ? 'sfeer' : 'plaat',
   glow: old.glow === true,
   /* licht: voor een tragere computer staan de draaiende plaat en andere doorlopende beweging stil */
-  lite: old.lite === true
+  lite: old.lite === true,
+  /* balkjes op de muziek (echte geluidsmeting) of als animatie; animatie gebruikt geen Web Audio, precies zoals vroeger */
+  viz: old.viz !== false
 };
 if (settings.region === 'int') list = listInt;
 if (settings.myLoc) settings.asked = true;
@@ -1570,7 +1592,47 @@ function takeNext() { const s = peekNext(); if (s) bag.shift(); return s; }
 function addToBag(id) { if (!bag.includes(id)) bag.splice(Math.floor(Math.random() * (bag.length + 1)), 0, id); }
 
 /* ---------- speler: twee decks voor naadloos overvloeien ---------- */
-const decks = [new Audio(), new Audio()];
+/* echte balkjes: de browser mag het geluid alleen meten als de stream dat toestaat (CORS, gemeten per zender).
+   Zulke streams spelen op een 'meet'-deck: geladen met crossOrigin en via Web Audio naar de luidspreker, met een
+   analyser ernaast. Andere streams spelen zoals altijd op een gewoon deck, met de bewegende balkjes als animatie.
+   Niet op telefoons en in Safari: daar kan geluid via Web Audio stoppen bij een vergrendeld scherm. */
+const VIZ_SUFFIX = ['streamtheworld.com', 'omroep.nl', 'qmusic.nl', 'joe.nl'];
+const VIZ_HOSTS = new Set(['av.omroepbrabant.nl', 'cdn.rtvdrenthe.nl', 'd18rwjdhpr8dcw.cloudfront.net', 'd2e9xgjjdd9cr5.cloudfront.net', 'd2od87akyl46nm.cloudfront.net', 'd34pj260kw1xmk.cloudfront.net', 'd3isaxd2t6q8zm.cloudfront.net', 'd3pvma9xb2775h.cloudfront.net', 'dispatcher.rndfnk.com', 'icecast.radiofrance.fr', 'icecdn-19d24861e90342cc8decb03c24c8a419.msvdn.net', 'kexp-mp3-128.streamguys1.com', 'kexp.streamguys1.com', 'liveradio.omroepwest.nl', 'liveradio.swr.de', 'media.rtvnoord.nl', 'mediacdn.rtvoost.nl', 'novazz.ice.infomaniak.ch', 'radiostream.yoursafe.nl', 'rrr.sz.xlcdn.com', 'stream-ar.hellorayo.co.uk', 'stream.classic.nl', 'stream.omroepflevoland.nl', 'stream.player.arrow.nl', 'stream.radionl.fm', 'stream.srg-ssr.ch', 'streams.kcrw.com', 'streams.radio.dpgmedia.cloud', 'wdr-1live-live.icecastssl.wdr.de', 'wdr-wdr2-rheinland.icecast.wdr.de']);
+const VIZ_OK = !!(window.AudioContext || window.webkitAudioContext)
+  && !/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  && !/^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(navigator.userAgent);
+const vizBad = new Set();   /* streams die met meten toch niet wilden; die spelen voortaan gewoon */
+function vizFor(st, url) {
+  if (!VIZ_OK || settings.viz === false || vizBad.has(url)) return false;
+  if (st.hls || /\.m3u8(\?|$)/i.test(url)) return !document.createElement('audio').canPlayType('application/vnd.apple.mpegurl');   /* hls.js speelt via een eigen buffer: altijd te meten */
+  try { const h = new URL(url).host; return VIZ_HOSTS.has(h) || VIZ_SUFFIX.some(s => h === s || h.endsWith('.' + s)); } catch (e) { return false; }
+}
+const decks = [new Audio(), new Audio(), new Audio(), new Audio()];
+decks[2]._viz = decks[3]._viz = true;
+decks[2].crossOrigin = decks[3].crossOrigin = 'anonymous';
+let actx = null;
+/* geluid aanzetten voor de meet-decks; lukt dat niet (geen klik gehad, of de browser weigert), dan gewoon spelen */
+async function vizReady() {
+  if (!VIZ_OK) return false;
+  try {
+    if (!actx) {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      /* valt het geluid weg (bijvoorbeeld een andere koptelefoon), dan meteen weer aanzetten */
+      actx.onstatechange = () => { if (actx.state === 'suspended' && intent) actx.resume().catch(() => {}); };
+    }
+    if (actx.state !== 'running') await Promise.race([actx.resume(), new Promise(r => setTimeout(r, 500))]);
+    if (actx.state !== 'running') return false;
+    for (const d of decks) if (d._viz && !d._an) {
+      const src = actx.createMediaElementSource(d), g = actx.createGain(), an = actx.createAnalyser();
+      an.fftSize = 2048; an.smoothingTimeConstant = .3;   /* vakjes van ongeveer 23 Hz: genoeg voor de bas; weinig eigen demping, die doen we zelf */
+      src.connect(g); g.connect(actx.destination); src.connect(an);
+      d._gain = g; d._an = an; d._bins = new Float32Array(an.frequencyBinCount); d.volume = 1;
+    }
+    return true;
+  } catch (e) { return false; }
+}
+/* volume van een deck: bij een meet-deck via de versterker, zodat de analyser het hele geluid blijft zien */
+function setVol(el, v) { if (el._gain) el._gain.gain.value = v; else el.volume = v; }
 let activeIdx = -1, current = null, intent = false;
 let tuneToken = 0, tuningTo = null, failStreak = 0;
 let nextAt = 0, pausedRemaining = 0, fadeTimer = null, stallTimer = null;
@@ -1676,15 +1738,15 @@ function finishFade() {
   clearInterval(fadeTimer); fadeTimer = null;
   const a = activeDeck();
   decks.forEach(d => { if (d !== a) resetDeck(d); });
-  if (a) a.volume = settings.volume;
+  if (a) setVol(a, settings.volume);
 }
 function crossfade(oldEl, newEl) {
   finishFade();
   const dur = oldEl ? 3500 : 200, t0 = performance.now();
   const step = () => {
     const k = Math.min(1, (performance.now() - t0) / dur);
-    newEl.volume = clamp01(settings.volume * Math.sin(k * Math.PI / 2));
-    if (oldEl) oldEl.volume = clamp01(settings.volume * Math.cos(k * Math.PI / 2));
+    setVol(newEl, clamp01(settings.volume * Math.sin(k * Math.PI / 2)));
+    if (oldEl) setVol(oldEl, clamp01(settings.volume * Math.cos(k * Math.PI / 2)));
     if (k >= 1) { clearInterval(fadeTimer); fadeTimer = null; if (oldEl) resetDeck(oldEl); }
   };
   fadeTimer = setInterval(step, 40); step();
@@ -1708,20 +1770,33 @@ async function tuneTo(st, opts = {}) {
   finishFade(); clearStall();
   tuningTo = st; nextAt = 0; dragF = null; dragP = null;
   setBandFor(st);
-  const idx = activeIdx === -1 ? 0 : 1 - activeIdx;
-  const el = decks[idx];
   render();
   tuneFx();
   const cands = streamCandidates(st);
-  let res = false, usedUrl = st.url;
+  /* een vrij deck van de goede soort: meten (stream staat het toe) of gewoon */
+  const busy = activeDeck();
+  const pick = viz => decks.find(d => d !== busy && !!d._viz === viz);
+  let res = false, usedUrl = st.url, el = null;
   for (let i = 0; i < cands.length; i++) {
-    resetDeck(el); el.volume = 0;
-    await attachSource(el, st, cands[i]);
+    const tries = vizFor(st, cands[i]) && await vizReady() ? [true, false] : [false];
     if (token !== tuneToken) return;
-    res = await waitPlaying(el, i < cands.length - 1 ? 8000 : 15000);
-    if (token !== tuneToken) return;
+    for (const viz of tries) {
+      if (el) resetDeck(el);
+      el = pick(viz);
+      resetDeck(el); setVol(el, 0);
+      await attachSource(el, st, cands[i]);
+      if (token !== tuneToken) return;
+      const t0 = Date.now();
+      res = await waitPlaying(el, i < cands.length - 1 ? 8000 : 15000);
+      if (token !== tuneToken) return;
+      if (res) break;
+      /* snel mislukt met meten: waarschijnlijk staat de stream het toch niet toe; meteen gewoon proberen */
+      if (viz && Date.now() - t0 < 5000) { vizBad.add(cands[i]); continue; }
+      break;
+    }
     if (res) { usedUrl = cands[i]; break; }
   }
+  const idx = decks.indexOf(el);
   tuningTo = null;
   if (res === true && /^http:\/\//i.test(st.url)) {
     if (usedUrl === 'https://' + st.url.slice(7)) st.url = usedUrl;
@@ -1729,12 +1804,13 @@ async function tuneTo(st, opts = {}) {
   }
   if (res === true) { st.now = streamInfo(st, usedUrl); st.nowUrl = usedUrl; }
   if (res === 'blocked') {
-    resetDeck(el); intent = false; render();
+    if (el) resetDeck(el);
+    intent = false; render();
     toast('Je browser wil eerst een klik. Druk op afspelen.');
     return;
   }
   if (res !== true) {
-    resetDeck(el);
+    if (el) resetDeck(el);
     st.fail = Date.now(); saveList();
     failStreak++;
     const hasOld = activeIdx !== -1;
@@ -1760,6 +1836,12 @@ async function tuneTo(st, opts = {}) {
   crossfade(oldIdx === -1 ? null : decks[oldIdx], el);
   store(lastKey(), st.id);
   saveList(); updateMedia(); render();
+}
+/* zelfde zender op een ander deck zetten (meten aan of uit), zonder dat de wisseltijd opnieuw begint */
+function retuneSame() {
+  if (!current || !intent || tuningTo) return;
+  if (nextAt) pausedRemaining = Math.max(0, nextAt - Date.now());
+  tuneTo(current, { resume: true, manual: true });
 }
 function start() {
   if (intent) return;
@@ -2107,6 +2189,110 @@ function drawBlur(box, src, fade) {
     if (fade && now.length > 1) now[0].remove();
   }).catch(() => {});
 }
+/* echte balkjes: vier banden van laag naar hoog (40–160 Hz, 160–650 Hz, 650–2800 Hz, 2,8–12 kHz, elk ongeveer twee
+   octaven) uit het geluid zelf, gemeten in decibel
+   (getFloatFrequencyData: geen plafond zoals bij de 8-bits meting). Elk balkje kijkt naar hoeveel zijn band nu afwijkt
+   van zijn eigen gemiddelde van de laatste anderhalve seconde, gedeeld door hoe sterk die band gewoonlijk schommelt.
+   Zo dansen ze rond het midden op de beat en blijven ze niet tegen het plafond plakken, ook niet bij radio die hard
+   is afgemixt. Een band die veel zachter is dan de luidste blijft lager (spraak heeft weinig bas). Snel omhoog
+   (40 ms), rustig omlaag (180 ms), gerekend in tijd en niet per beeld. Bij stilte zakken ze naar de bodem. */
+const VIZ_HZ = [[40, 160], [160, 650], [650, 2800], [2800, 12000]], VIZ_N = VIZ_HZ.length;
+let vizRaf = 0, vizEls = [], vizOdd = false, vizLast = 0, vizRate = 0, vizBandBins = null, vizFocused = true;
+const vizLvl = [0, 0, 0, 0], vizMean = [null, null, null, null], vizDev = [3, 3, 3, 3];
+const REDUCED = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+function vizMeasure(an, bins, now) {
+  if (vizRate !== an.context.sampleRate || !vizBandBins) {
+    vizRate = an.context.sampleRate;
+    const hz = vizRate / an.fftSize;
+    vizBandBins = VIZ_HZ.map(r => [Math.max(1, Math.round(r[0] / hz)), Math.min(bins.length, Math.round(r[1] / hz))]);
+  }
+  an.getFloatFrequencyData(bins);
+  const dt = vizLast ? Math.min(.2, Math.max(.001, (now - vizLast) / 1000)) : 1 / 30;
+  vizLast = now;
+  /* vermogen per band (optellen in vermogen, niet in decibel), terug naar decibel */
+  const db = [0, 0, 0, 0];
+  for (let b = 0; b < VIZ_N; b++) {
+    const f = vizBandBins[b][0], t = vizBandBins[b][1];
+    let p = 0;
+    for (let k = f; k < t; k++) { const v = bins[k]; if (v > -160) p += Math.exp(v * .23025850929940458); }   /* 10^(v/10), sneller */
+    db[b] = p > 0 ? 4.342944819032518 * Math.log(p) : -160;   /* totale energie van de band: zo zijn laag en hoog eerlijk te vergelijken */
+  }
+  const kMean = 1 - Math.exp(-dt / 1.5);   /* gemiddelde en gewone schommeling over ongeveer anderhalve seconde */
+  let topMean = -160;
+  for (let b = 0; b < VIZ_N; b++) if (vizMean[b] != null && vizMean[b] > topMean) topMean = vizMean[b];
+  for (let b = 0; b < VIZ_N; b++) {
+    let n = 0;
+    if (db[b] > -100) {
+      if (vizMean[b] == null) vizMean[b] = db[b];
+      vizMean[b] += (db[b] - vizMean[b]) * kMean;
+      vizDev[b] += (Math.abs(db[b] - vizMean[b]) - vizDev[b]) * kMean;
+      const z = (db[b] - vizMean[b]) / (2.5 * Math.max(1.5, vizDev[b]));            /* 2,5 keer de gewone schommeling: van bodem tot top */
+      const w = Math.max(.35, Math.min(1, 1 + (vizMean[b] - Math.max(topMean, vizMean[b])) / 24));   /* veel zachter dan de luidste band: lager */
+      n = Math.max(0, Math.min(1, (.5 + z) * w));
+    }
+    const tau = n > vizLvl[b] ? .04 : .18;
+    vizLvl[b] += (n - vizLvl[b]) * (1 - Math.exp(-dt / tau));
+  }
+}
+/* controle tijdens spelen (elke seconde): loopt de stream wel door maar komt er via het meet-deck al 10 seconden
+   helemaal niets binnen (digitale nul), of staat de geluidsverwerking stil, dan is de route kapot: dezelfde zender
+   ongemerkt op een gewoon deck zetten. Stilte in een uitzending is bijna nooit precies nul; buffert de stream, dan
+   telt het niet mee. Ook in een verborgen venster, want dan hoor je het wel. */
+let vizDead = 0, vizT = -1;
+function vizWatch() {
+  const a = activeDeck();
+  if (!a || !a._an || !intent || tuningTo || a.paused) { vizDead = 0; vizT = -1; return; }
+  const t = a.currentTime, moving = vizT >= 0 && t > vizT + .5;
+  vizT = t;
+  if (!moving) return;
+  let dead = !actx || actx.state !== 'running';
+  if (!dead) {
+    a._an.getFloatFrequencyData(a._bins);
+    dead = true;
+    for (let k = 0; k < a._bins.length; k++) if (a._bins[k] > -190) { dead = false; break; }
+  }
+  vizDead = dead ? vizDead + 1 : 0;
+  if (vizDead >= 10) {
+    vizDead = 0;
+    if (current && current.nowUrl) vizBad.add(current.nowUrl);
+    retuneSame();
+  }
+}
+/* zoals Apple Music op het web: heeft het venster geen focus (je werkt in een ander programma), dan staan de balkjes
+   stil in een vaste stand. Dat spaart rekenwerk; met focus bewegen ze weer. */
+function syncFocus() {
+  const pip = mini.ownerDocument !== document ? mini.ownerDocument : null;
+  const f = document.hasFocus() || !!(pip && pip.hasFocus());
+  if (f === vizFocused) return;
+  vizFocused = f;
+  document.body.classList.toggle('unfocused', !f);
+  if (pip) pip.body.classList.toggle('unfocused', !f);
+  renderNp();
+}
+window.addEventListener('focus', syncFocus);
+window.addEventListener('blur', () => setTimeout(syncFocus, 0));
+function vizSync(on) {
+  const a = activeDeck();
+  const live = on && !!(a && a._an) && !settings.lite && !(REDUCED && REDUCED.matches) && !document.hidden && vizFocused;
+  const eqs = qa('[data-role="npEq"]');
+  eqs.forEach(el => el.classList.toggle('live', live));
+  if (!live) {
+    if (vizRaf) { cancelAnimationFrame(vizRaf); vizRaf = 0; }
+    if (vizEls.length) { vizEls.forEach(bars => bars.forEach(i => { i.style.transform = ''; })); vizEls = []; }
+    return;
+  }
+  vizEls = eqs.map(el => Array.from(el.querySelectorAll('i')));
+  if (!vizRaf) vizRaf = requestAnimationFrame(vizTick);
+}
+function vizTick() {
+  vizRaf = requestAnimationFrame(vizTick);
+  vizOdd = !vizOdd; if (vizOdd) return;   /* 30 keer per seconde is genoeg en spaart de processor */
+  const a = activeDeck();
+  if (!a || !a._an) return;
+  vizMeasure(a._an, a._bins, performance.now());
+  const tf = vizLvl.map(l => 'scaleY(' + (.18 + .78 * l).toFixed(3) + ')');   /* van het stompje (18%) tot bijna vol (96%) */
+  for (const bars of vizEls) for (let b = 0; b < bars.length && b < VIZ_N; b++) bars[b].style.transform = tf[b];
+}
 /* zet titel, hoes, plaat en het midden van de draaiknop goed; licht genoeg om elke seconde te draaien */
 function renderNp() {
   const dragging = dragF != null || dragP != null;
@@ -2131,7 +2317,10 @@ function renderNp() {
     qa('[data-role="miniNp"]').forEach(el => el.hidden = !line);
     qa('[data-role="miniNpText"]').forEach(el => el.textContent = line);
   }
-  qa('[data-role="npEq"]').forEach(el => el.classList.toggle('on', playingSong));
+  /* de balkjes volgen het geluid, niet de titel: zolang de radio speelt bewegen ze, ook tijdens reclame of nieuws */
+  const sounding = intent && !tuningTo && !!activeDeck();
+  qa('[data-role="npEq"]').forEach(el => el.classList.toggle('on', sounding));
+  vizSync(sounding);
   $$('.np-now, .fs-cap').forEach(el => el.classList.toggle('dim', dragging));
   /* label van de plaat, hoes van de spelerkaart en rondje in de pil: de hoes, of de kleur van de zender met een icoon */
   const lb = $('[data-role="plaatLabel"]');
@@ -2147,7 +2336,7 @@ function renderNp() {
     el.style.visibility = v.st === 'none' ? 'hidden' : '';
     el.title = v.title && v.artist ? v.title + ' — ' + v.artist : v.title;
     el.querySelector('[data-role="pillTitle"]').textContent = v.st === 'laden' ? '· · ·' : v.title;
-    el.querySelector('[data-role="pillSub"]').textContent = v.song ? '  ·  ' + v.artist : v.prog ? '  ·  programma' : '';
+    el.querySelector('[data-role="pillSub"]').textContent = v.song ? '  ·  ' + v.artist + (v.past ? '  ·  net gedraaid' : '') : v.prog ? '  ·  programma' : '';
   });
   /* gloed (instelling): kleur van de zender met de wazige hoes erover; vol als hij speelt, half op pauze, bijna weg bij afstemmen */
   if (settings.glow) {
@@ -2163,7 +2352,7 @@ function renderNp() {
   }
   /* sfeer (instelling): de hoes van het nummer dat nu speelt kleurt de radio en het volle scherm */
   if (settings.player === 'sfeer' || settings.fsLook === 'sfeer') {
-    const sc = v.song && !v.past ? v.cover : '';
+    const sc = v.song ? v.cover : '';   /* ook net gedraaid: de kleuren blijven tot het volgende nummer, niet even weg tijdens reclame */
     $$('.sfeer-bg').forEach(el => { if (el.dataset.k !== sc) { el.dataset.k = sc; fadeImg(el, sc); } });
   }
   $$('[data-role="plaatDisc"]').forEach(el => el.classList.toggle('spin', playingSong && v.song));
@@ -2544,6 +2733,8 @@ function renderStatic() {
   $$('[data-glow]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.glow === 'aan') === settings.glow)));
   document.body.classList.toggle('lite', settings.lite);
   $$('[data-lite]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.lite === 'licht') === settings.lite)));
+  $$('[data-viz]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.viz === 'aan') === settings.viz)));
+  $$('[data-role="vizRow"]').forEach(el => { el.hidden = !VIZ_OK; });   /* op telefoons en in Safari altijd animatie: dan ook geen keuze */
   $$('[data-role="srcSection"]').forEach(el => el.hidden = settings.region === 'int');
   $$('[data-role="cntFm"]').forEach(el => el.textContent = CATALOG.filter(c => c.set === 'fm').length);
   $$('[data-role="cntAll"]').forEach(el => el.textContent = CATALOG.length);
@@ -2665,7 +2856,13 @@ function setLook(k, v) {
   if (k === 'player') toast(v === 'kaart' ? 'Spelerkaart: hoes, titel en knoppen rechts op de radio.' : v === 'sfeer' ? 'Sfeer: de hoes kleurt de radio, de titel staat bovenin.' : 'Platenspeler: de hoes draait als label op de plaat.');
   else if (k === 'fsLook') toast(v === 'sfeer' ? 'Sfeer: in volledig scherm kleurt de hoes het hele scherm, de titel staat bovenin.' : 'Gewoon: in volledig scherm staat de titel onder de plaat.');
   else if (k === 'glow') toast(v ? 'Gloed aan: de kleuren van de hoes gloeien rond de plaat.' : 'Gloed uit.');
-  else toast(v ? 'Licht: de plaat en andere doorlopende beweging staan stil. Fijn voor een tragere computer.' : 'Vol: alle beweging staat weer aan.');
+  else if (k === 'lite') toast(v ? 'Licht: de plaat en andere doorlopende beweging staan stil. Fijn voor een tragere computer.' : 'Vol: alle beweging staat weer aan.');
+  else {
+    toast(v ? 'Balkjes op de muziek: bij zenders die het toestaan bewegen ze op het geluid zelf.' : 'Balkjes als animatie: de radio speelt zonder geluidsmeting, zoals vroeger.');
+    /* speelt er nu iets op de andere soort deck, dan dezelfde zender overzetten */
+    const a = activeDeck();
+    if (a && current && intent && !tuningTo && !!a._viz !== vizFor(current, current.nowUrl || current.url)) retuneSame();
+  }
 }
 /* zet het glijdende blokje onder de gekozen knop; met animate glijdt het en tikt de tekst daarna aan */
 function placeSeg(animate, which) {
@@ -2707,7 +2904,7 @@ function openLocPop() {
   $('#locPop').hidden = false; $('#locBtn').setAttribute('aria-expanded', 'true');
   declinedShown = false; hideLocErr(); renderLocUi();
   placeSeg(false, 'quality'); placeSeg(false, 'source');
-  placeSeg(false, 'player'); placeSeg(false, 'fslook'); placeSeg(false, 'glow'); placeSeg(false, 'lite');
+  placeSeg(false, 'player'); placeSeg(false, 'fslook'); placeSeg(false, 'glow'); placeSeg(false, 'lite'); placeSeg(false, 'viz');
   setTimeout(() => $('#locInput').focus(), 30);
 }
 function closeLocPop() { $('#locPop').hidden = true; $('#locBtn').setAttribute('aria-expanded', 'false'); renderLocUi(); }
@@ -3117,6 +3314,7 @@ document.addEventListener('click', e => {
   const fl = e.target.closest('[data-fslook]'); if (fl) { setLook('fsLook', fl.dataset.fslook); return; }
   const gl = e.target.closest('[data-glow]'); if (gl) { setLook('glow', gl.dataset.glow === 'aan'); return; }
   const li = e.target.closest('[data-lite]'); if (li) { setLook('lite', li.dataset.lite === 'licht'); return; }
+  const vz = e.target.closest('[data-viz]'); if (vz) { setLook('viz', vz.dataset.viz === 'aan'); return; }
   const a = e.target.closest('button[data-act]'); if (!a) return;
   if (a.closest('#list') || a.closest('.tile')) return;
   const act = a.dataset.act;
@@ -3147,7 +3345,7 @@ $$('[data-role="vol"]').forEach(v => {
   v.addEventListener('input', () => {
     settings.volume = Number(v.value);
     $$('[data-role="vol"]').forEach(o => { if (o !== v) o.value = settings.volume; });
-    const a = activeDeck(); if (a && !fadeTimer) a.volume = settings.volume;
+    const a = activeDeck(); if (a && !fadeTimer) setVol(a, settings.volume);
     saveSettings(); syncVolUI(); volLater();
   });
 });
@@ -3224,7 +3422,7 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     settings.volume = clamp01(Math.round((settings.volume + (e.key === 'ArrowUp' ? .05 : -.05)) * 100) / 100);
     $$('[data-role="vol"]').forEach(v => v.value = settings.volume);
-    const a = activeDeck(); if (a && !fadeTimer) a.volume = settings.volume;
+    const a = activeDeck(); if (a && !fadeTimer) setVol(a, settings.volume);
     saveSettings(); syncVolUI();
   }
 });
@@ -3234,6 +3432,8 @@ window.matchMedia('(max-width: 720px)').addEventListener('change', () => renderL
 setInterval(() => {
   if (settings.mode === 'shuffle' && intent && nextAt && !tuningTo && dragF == null && dragP == null && Date.now() >= nextAt) { nextAt = 0; hop(); }
   npCheck();
+  vizWatch();
+  syncFocus();
   if (!document.hidden) { renderClock(); renderNp(); }
 }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) renderClock(); });
