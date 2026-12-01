@@ -1,0 +1,9 @@
+# Zenderhopper hoezen-Worker (zie src/index.js)
+name = "zenderhopper-hoezen"
+main = "src/index.js"
+compatibility_date = "2026-11-30"
+workers_dev = true
+
+# antwoorden bewaren volgens Cache-Control (een week bij een hoes, een dag zonder hoes)
+[cache]
+enabled = true
