@@ -2659,7 +2659,7 @@ function renderNp() {
       el.hidden = v.st === 'none';
       if (fresh) { el.classList.remove('np-in'); void el.offsetWidth; el.classList.add('np-in'); }
     });
-    const line = v.song ? v.title + ' · ' + v.artist : v.prog ? v.title : '';
+    const line = v.song ? v.title + ' · ' + v.artist + (v.past ? ' · net gedraaid' : '') : v.prog ? v.title : '';   /* zwevende mini-speler; past zit via v.label in de sleutel */
     qa('[data-role="miniNp"]').forEach(el => el.hidden = !line);
     qa('[data-role="miniNpText"]').forEach(el => el.textContent = line);
   }
@@ -2674,8 +2674,9 @@ function renderNp() {
   const nc = $('[data-role="npCover"]');
   if (nc) setCoverBox(nc, v, st, true);
   $$('[data-role="pillCover"]').forEach(el => setCoverBox(el, v, st, true));
-  /* pil (sfeer): titel en artiest op één regel */
-  const pk = v.st + '|' + v.title + '|' + v.artist;
+  /* pil (sfeer): titel en artiest op één regel. 'past' hoort in de sleutel: een nummer raakt voorbij zonder dat titel of
+     artiest verandert (de zender meldt nog niets nieuws), en dan moet er toch 'net gedraaid' bij */
+  const pk = v.st + '|' + v.title + '|' + v.artist + '|' + v.past;
   $$('.sfeer-pill').forEach(el => {
     if (el.dataset.k === pk) return;
     el.dataset.k = pk;
