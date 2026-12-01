@@ -623,7 +623,8 @@ body.fs-on #screenRadio,body.fs-on #screenKiezen,body.fs-on .help-btn{visibility
 .deck .np-now{grid-area:now;align-self:end;min-width:0;max-width:300px;padding-left:4px}
 .deck .trow{grid-area:ctl;align-self:start}
 .plaat{position:relative;width:196px;height:196px;flex:none}
-.plaat-disc{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,#131313 0 2px,#1D1D1D 2px 3px);box-shadow:0 26px 46px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.07),inset 0 0 0 9px #0E0E0E}
+.plaat::before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 26px 46px -22px rgba(0,0,0,.95)}
+.plaat-disc{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,#131313 0 2px,#1D1D1D 2px 3px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 0 0 9px #0E0E0E}
 .plaat-disc.spin{animation:zhSpin 6s linear infinite}
 .plaat-label{--lb:#2A3038;position:absolute;inset:31%;border-radius:50%;overflow:hidden;display:grid;place-items:center;color:rgba(255,255,255,.8);background:var(--lb);box-shadow:0 0 0 3px #0E0E0E;transition:background .5s}
 .plaat-label img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:zhFade .6s ease-out both}
@@ -783,6 +784,22 @@ body.fs-sfeer .knob-wrap{width:min(470px,44vh,100%);width:min(470px,44vh,100cqw,
   #lcdFs .sfeer-pill-t{font-size:14px}
   body.fs-sfeer .knob-wrap{width:min(300px,60vh);width:min(470px,100cqw,100cqh)}
 }
+/* ---------- snelheid: zelfde beeld, minder werk ---------- */
+/* wat draait of meedraait krijgt een vaste eigen laag: de grafische kaart draait het rond, er hoeft niets opnieuw getekend te worden */
+.plaat-disc,.cap-in,.knob,.knob .disk{will-change:transform}
+/* de wazige hoes staat als klein voorgerekend canvas in gloed en sfeer (zie drawBlur); zelfde maten als de img-regels */
+.glow canvas{position:absolute;inset:0;width:100%;height:100%;animation:zhFade 1.2s ease-out both}
+.sfeer-bg canvas{position:absolute;left:-80px;top:-80px;width:calc(100% + 160px);height:calc(100% + 160px);opacity:.75;animation:zhFade 1.2s ease-out both}
+#lcdFs .sfeer-bg canvas{left:-100px;top:-100px;width:calc(100% + 200px);height:calc(100% + 200px);opacity:.8;animation-duration:1.4s}
+/* licht (instelling): voor een tragere computer staat doorlopende beweging stil; de plaat, hoes en titels blijven */
+body.lite .plaat-disc.spin,body.lite .cap-c.spin .cap-in,body.lite .knob .disk.spin{animation:none}
+body.lite .zh-eq.on i{animation:none}
+body.lite .zh-eq.on i:nth-child(1){transform:scaleY(.55)}
+body.lite .zh-eq.on i:nth-child(2){transform:scaleY(1)}
+body.lite .zh-eq.on i:nth-child(3){transform:scaleY(.7)}
+body.lite .play.breath::after{animation:none;opacity:.6}
+body.lite .status[data-s="live"] i,body.lite .np-skel,body.lite .np-cover.loading::before,body.lite .sfeer-pill-c.loading::before{animation:none}
+body.lite .tune-in,body.lite .logo.swap-in{animation:none}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -928,6 +945,11 @@ body.fs-sfeer .knob-wrap{width:min(470px,44vh,100%);width:min(470px,44vh,100cqw,
           <div class="seg seg-sm" data-seg="glow" role="radiogroup" aria-labelledby="lookGlow">
             <button type="button" role="radio" data-glow="aan" aria-checked="false">Aan</button>
             <button type="button" role="radio" data-glow="uit" aria-checked="true">Uit</button>
+          </div>
+          <span id="lookLite">Beweging (Licht voor een tragere computer)</span>
+          <div class="seg seg-sm" data-seg="lite" role="radiogroup" aria-labelledby="lookLite">
+            <button type="button" role="radio" data-lite="vol" aria-checked="true">Vol</button>
+            <button type="button" role="radio" data-lite="licht" aria-checked="false">Licht</button>
           </div>
         </div>
         </div>
@@ -1489,7 +1511,9 @@ const settings = {
   /* weergave: speler op het beginscherm (plaat of kaart), look in volledig scherm (plaat of sfeer), gloed om de plaat */
   player: old.player === 'kaart' || old.player === 'sfeer' ? old.player : 'plaat',
   fsLook: old.fsLook === 'sfeer' ? 'sfeer' : 'plaat',
-  glow: old.glow === true
+  glow: old.glow === true,
+  /* licht: voor een tragere computer staan de draaiende plaat en andere doorlopende beweging stil */
+  lite: old.lite === true
 };
 if (settings.region === 'int') list = listInt;
 if (settings.myLoc) settings.asked = true;
@@ -1912,12 +1936,16 @@ function npCoverFor(id, e) {
   const done = url => {
     npCov[key] = url;
     if (!url) return;
+    /* snelheid: de hoes eerst helemaal uitpakken (decode) en pas dan tonen; anders gebeurt dat midden in het
+       tekenen en hapert de draaiende plaat even op een trage computer */
     const img = new Image();
-    img.onload = () => {
+    img.src = url;
+    const show = () => {
       const cur = npMap[id];
       if (cur && cur.title === e.title && cur.artist === e.artist && !cur.cover) { npMap[id] = Object.assign({}, cur, { cover: url }); renderNp(); updateMedia(); }
     };
-    img.src = url;
+    if (img.decode) img.decode().then(show, () => {});
+    else img.onload = show;
   };
   if (key in npCov) { done(npCov[key]); return; }
   const a0 = String(e.artist).split(/\s+(?:feat\.?|ft\.?|featuring|&|x|met|en|and)\s+|,\s*/i)[0];
@@ -2019,12 +2047,65 @@ function setCoverBox(el, v, st, skel) {
 }
 /* nieuwe wazige hoes over de oude heen laten opkomen; zonder hoes verdwijnt hij */
 function fadeImg(box, src) {
+  box._src = src;
+  if (BLUR_CANVAS) { if (!box._ro) { box._ro = true; blurRO.observe(box); } drawBlur(box, src, true); return; }
   const old = box.querySelectorAll('img');
   if (!src) { old.forEach(i => i.remove()); return; }
   if (old.length && old[old.length - 1].getAttribute('src') === src) return;
   const img = new Image(); img.alt = ''; img.src = src;
   box.appendChild(img);
   if (old.length > 1) old[0].remove();
+}
+/* snelheid: de wazige hoes (gloed en sfeer) wordt één keer klein voorgerekend op een canvas en dan opgerekt.
+   Een groot CSS-filter (blur 60 tot 80 px) moet de browser bij elke verfbeurt erboven opnieuw uitrekenen; dat
+   hapert op een trage computer. Het beeld blijft hetzelfde: dezelfde vervaging, verzadiging en maten. */
+const BLUR_CANVAS = (() => {
+  try { const x = document.createElement('canvas').getContext('2d'); x.filter = 'blur(2px)'; return x.filter === 'blur(2px)' && 'ResizeObserver' in window; } catch (e) { return false; }
+})();
+const blurRO = BLUR_CANVAS ? new ResizeObserver(list => list.forEach(en => {
+  const b = en.target;
+  if (!b._src || !b.offsetWidth) return;
+  clearTimeout(b._rt);
+  b._rt = setTimeout(() => drawBlur(b, b._src, !b.querySelector('canvas')), 150);
+})) : null;
+function coverDraw(x, img, dw, dh) {
+  const iw = img.naturalWidth || 1, ih = img.naturalHeight || 1, s = Math.max(dw / iw, dh / ih), sw = dw / s, sh = dh / s;
+  x.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, dw, dh);
+}
+function drawBlur(box, src, fade) {
+  const old = box.querySelectorAll('canvas');
+  if (!src) { old.forEach(c => c.remove()); return; }
+  if (fade && old.length && old[old.length - 1]._src === src) return;
+  if (!box.offsetWidth || !box.offsetHeight) return;   /* nog niet te zien: de ResizeObserver tekent zodra er maten zijn */
+  const img = new Image(); img.src = src;
+  img.decode().then(() => {
+    if (box._src !== src) return;
+    const w = box.offsetWidth, h = box.offsetHeight;
+    if (!w || !h) return;
+    const c = document.createElement('canvas'), x = c.getContext('2d');
+    c._src = src; c.setAttribute('aria-hidden', 'true');
+    if (box.classList.contains('glow')) {
+      /* zoals .glow img: een rond stuk hoes (56 of 50 procent van het vak), vergroot 1,5 of 1,6 keer, vervaagd */
+      const knob = !!box.closest('.knob-wrap'), N = 160;
+      const d = (knob ? .5 * 1.6 : .56 * 1.5) * N, blur = (knob ? 80 * 1.6 : 60 * 1.5) * N / w;
+      const t = document.createElement('canvas'); t.width = t.height = Math.ceil(d);
+      const tx = t.getContext('2d'); tx.beginPath(); tx.arc(t.width / 2, t.width / 2, t.width / 2, 0, Math.PI * 2); tx.clip(); coverDraw(tx, img, t.width, t.width);
+      c.width = c.height = N;
+      x.filter = 'blur(' + blur.toFixed(2) + 'px) saturate(1.8) brightness(1.15)';
+      x.drawImage(t, (N - d) / 2, (N - d) / 2, d, d);
+    } else {
+      /* zoals .sfeer-bg img: de hoes vult het vak plus een rand van 80 (volledig scherm 100) px, vervaagd */
+      const fs = !!box.closest('#lcdFs'), pad = fs ? 100 : 80, blur = fs ? 70 : 60;
+      const iw = w + 2 * pad, ih = h + 2 * pad, f = 160 / Math.max(iw, ih);
+      c.width = Math.max(1, Math.round(iw * f)); c.height = Math.max(1, Math.round(ih * f));
+      x.filter = 'blur(' + (blur * f).toFixed(2) + 'px) saturate(1.6)';
+      coverDraw(x, img, c.width, c.height);
+    }
+    const now = box.querySelectorAll('canvas');
+    if (!fade) { c.style.animation = 'none'; now.forEach(o => o.remove()); }
+    box.appendChild(c);
+    if (fade && now.length > 1) now[0].remove();
+  }).catch(() => {});
 }
 /* zet titel, hoes, plaat en het midden van de draaiknop goed; licht genoeg om elke seconde te draaien */
 function renderNp() {
@@ -2461,6 +2542,8 @@ function renderStatic() {
   $$('[data-player]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.player === settings.player)));
   $$('[data-fslook]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.fslook === settings.fsLook)));
   $$('[data-glow]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.glow === 'aan') === settings.glow)));
+  document.body.classList.toggle('lite', settings.lite);
+  $$('[data-lite]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.lite === 'licht') === settings.lite)));
   $$('[data-role="srcSection"]').forEach(el => el.hidden = settings.region === 'int');
   $$('[data-role="cntFm"]').forEach(el => el.textContent = CATALOG.filter(c => c.set === 'fm').length);
   $$('[data-role="cntAll"]').forEach(el => el.textContent = CATALOG.length);
@@ -2581,7 +2664,8 @@ function setLook(k, v) {
   placeSeg(true, k === 'fsLook' ? 'fslook' : k);
   if (k === 'player') toast(v === 'kaart' ? 'Spelerkaart: hoes, titel en knoppen rechts op de radio.' : v === 'sfeer' ? 'Sfeer: de hoes kleurt de radio, de titel staat bovenin.' : 'Platenspeler: de hoes draait als label op de plaat.');
   else if (k === 'fsLook') toast(v === 'sfeer' ? 'Sfeer: in volledig scherm kleurt de hoes het hele scherm, de titel staat bovenin.' : 'Gewoon: in volledig scherm staat de titel onder de plaat.');
-  else toast(v ? 'Gloed aan: de kleuren van de hoes gloeien rond de plaat.' : 'Gloed uit.');
+  else if (k === 'glow') toast(v ? 'Gloed aan: de kleuren van de hoes gloeien rond de plaat.' : 'Gloed uit.');
+  else toast(v ? 'Licht: de plaat en andere doorlopende beweging staan stil. Fijn voor een tragere computer.' : 'Vol: alle beweging staat weer aan.');
 }
 /* zet het glijdende blokje onder de gekozen knop; met animate glijdt het en tikt de tekst daarna aan */
 function placeSeg(animate, which) {
@@ -2623,7 +2707,7 @@ function openLocPop() {
   $('#locPop').hidden = false; $('#locBtn').setAttribute('aria-expanded', 'true');
   declinedShown = false; hideLocErr(); renderLocUi();
   placeSeg(false, 'quality'); placeSeg(false, 'source');
-  placeSeg(false, 'player'); placeSeg(false, 'fslook'); placeSeg(false, 'glow');
+  placeSeg(false, 'player'); placeSeg(false, 'fslook'); placeSeg(false, 'glow'); placeSeg(false, 'lite');
   setTimeout(() => $('#locInput').focus(), 30);
 }
 function closeLocPop() { $('#locPop').hidden = true; $('#locBtn').setAttribute('aria-expanded', 'false'); renderLocUi(); }
@@ -3032,6 +3116,7 @@ document.addEventListener('click', e => {
   const pl = e.target.closest('[data-player]'); if (pl) { setLook('player', pl.dataset.player); return; }
   const fl = e.target.closest('[data-fslook]'); if (fl) { setLook('fsLook', fl.dataset.fslook); return; }
   const gl = e.target.closest('[data-glow]'); if (gl) { setLook('glow', gl.dataset.glow === 'aan'); return; }
+  const li = e.target.closest('[data-lite]'); if (li) { setLook('lite', li.dataset.lite === 'licht'); return; }
   const a = e.target.closest('button[data-act]'); if (!a) return;
   if (a.closest('#list') || a.closest('.tile')) return;
   const act = a.dataset.act;
