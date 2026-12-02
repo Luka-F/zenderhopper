@@ -596,6 +596,11 @@ body.mini-floating .help-panel{bottom:314px}
 .knob .disk.spin{animation:zhSpin 12s linear infinite;will-change:transform}
 /* in volledig scherm hoeft wat erachter ligt niet getekend te worden */
 body.fs-on #screenRadio,body.fs-on #screenKiezen,body.fs-on .help-btn{visibility:hidden}
+/* onder het volledige scherm ligt het gewone scherm onzichtbaar; zijn draaiende plaat, ademende knop en knipperende
+   LIVE-stip liepen door en lieten de browser elk beeld voor niets meer werk doen (gemeten: ongeveer 15% van een kern).
+   Gepauzeerd, niet uit: bij terugkeer staat de plaat waar hij was */
+body.fs-on #screenRadio *,body.fs-on #screenRadio *::before,body.fs-on #screenRadio *::after,
+body.fs-on #screenKiezen *,body.fs-on #screenKiezen *::before,body.fs-on #screenKiezen *::after{animation-play-state:paused!important}
 /* display: warmt op bij afspelen, dimt bij pauze, en 'vangt' elke nieuwe zender */
 .readout{transition:opacity .9s ease,text-shadow .9s ease}
 .lcd.dim .readout{opacity:.6;text-shadow:0 0 14px rgba(244,162,30,.1)}
@@ -815,6 +820,11 @@ body.fs-sfeer .knob-wrap{width:min(470px,44vh,100%);width:min(470px,44vh,100cqw,
 .zh-eq.live i{animation:none!important}
 /* licht (instelling): voor een tragere computer staat doorlopende beweging stil; de plaat, hoes en titels blijven */
 body.lite .plaat-disc.spin,body.lite .cap-c.spin .cap-in,body.lite .knob .disk.spin{animation:none}
+/* Beweging: Licht. Plaat, draaiknop en hoes draaien in 30 stapjes per seconde in plaats van vloeiend (60): de browser
+   hoeft dan maar de helft van de beelden opnieuw te tekenen (gemeten: ongeveer 15 tot 20% van een kern minder) */
+body.steps .plaat-disc.spin{animation-timing-function:steps(180)}
+body.steps .knob .disk.spin{animation-timing-function:steps(360)}
+body.steps .cap-c.spin .cap-in{animation-timing-function:steps(240)}
 /* vaste stand (Licht, of het venster heeft geen focus): het bekende equalizer-plaatje */
 body.lite .zh-eq.on i,body.unfocused .zh-eq.on i{animation:none}
 body.lite .zh-eq.on i:nth-child(1),body.unfocused .zh-eq.on i:nth-child(1){transform:scaleY(.36)}
@@ -970,10 +980,11 @@ body.lite .tune-in,body.lite .logo.swap-in{animation:none}
             <button type="button" role="radio" data-glow="aan" aria-checked="false">Aan</button>
             <button type="button" role="radio" data-glow="uit" aria-checked="true">Uit</button>
           </div>
-          <span id="lookLite">Beweging (Licht voor een tragere computer)</span>
+          <span id="lookLite">Beweging (Licht of Uit voor een tragere computer)</span>
           <div class="seg seg-sm" data-seg="lite" role="radiogroup" aria-labelledby="lookLite">
             <button type="button" role="radio" data-lite="vol" aria-checked="true">Vol</button>
             <button type="button" role="radio" data-lite="licht" aria-checked="false">Licht</button>
+            <button type="button" role="radio" data-lite="uit" aria-checked="false">Uit</button>
           </div>
           <span id="lookViz" data-role="vizRow">Balkjes naast de titel</span>
           <div class="seg seg-sm" data-seg="viz" data-role="vizRow" role="radiogroup" aria-labelledby="lookViz">
@@ -1572,8 +1583,9 @@ const settings = {
   player: old.player === 'kaart' || old.player === 'sfeer' ? old.player : 'plaat',
   fsLook: old.fsLook === 'sfeer' ? 'sfeer' : 'plaat',
   glow: old.glow === true,
-  /* licht: voor een tragere computer staan de draaiende plaat en andere doorlopende beweging stil */
-  lite: old.lite === true,
+  /* beweging, voor een tragere computer: vol (alles vloeiend), licht (plaat, knop en hoes draaien in stapjes van 30 per
+     seconde) of uit (alles staat stil). Wie vroeger Licht koos (toen: alles stil), krijgt Uit: dat is hetzelfde */
+  motion: ['vol', 'licht', 'uit'].includes(old.motion) ? old.motion : old.lite === true ? 'uit' : 'vol',
   /* balkjes op de muziek (echte geluidsmeting) of als animatie; animatie gebruikt geen Web Audio, precies zoals vroeger */
   viz: old.viz !== false,
   /* hoezen opzoeken via de eigen Cloudflare Worker (standaard) of helemaal in de browser */
@@ -2120,7 +2132,7 @@ function coverTarget(scr) {
   let px;
   if (q === 'eigen') px = Math.max(100, Math.min(3000, +settings.coverPx[scr] || (i ? 1000 : 600)));
   else if (Q_PRESET[q]) px = Q_PRESET[q][i];
-  else { px = coverSlim(scr); if (zuinig || settings.lite) px = Math.max(200, Math.ceil(px * .75 / 100) * 100); }
+  else { px = coverSlim(scr); if (zuinig || settings.motion !== 'vol') px = Math.max(200, Math.ceil(px * .75 / 100) * 100); }
   return zuinig ? Math.min(px, Q_PRESET.laag[i]) : px;
 }
 /* soorten hoes-links: Apple (elke maat tot het origineel), Deezer (tot 1000), Cover Art Archive (250, 500, 1200) of een vaste foto */
@@ -2641,15 +2653,17 @@ window.addEventListener('focus', syncFocus);
 window.addEventListener('blur', () => setTimeout(syncFocus, 0));
 function vizSync(on) {
   const a = activeDeck();
-  const live = on && !!(a && a._an) && !settings.lite && !(REDUCED && REDUCED.matches) && !document.hidden && vizFocused;
+  const live = on && !!(a && a._an) && settings.motion !== 'uit' && !(REDUCED && REDUCED.matches) && !document.hidden && vizFocused;
   const eqs = qa('[data-role="npEq"]');
   eqs.forEach(el => el.classList.toggle('live', live));
+  /* in volledig scherm alleen de zichtbare balkjes bijwerken: die van het gewone scherm eronder zie je niet */
+  const shown = view === 'fs' ? eqs.filter(el => !el.closest('#screenRadio, #screenKiezen')) : eqs;
   if (!live) {
     if (vizRaf) { cancelAnimationFrame(vizRaf); vizRaf = 0; }
     if (vizEls.length) { vizEls.forEach(bars => bars.forEach(i => { i.style.transform = ''; })); vizEls = []; }
     return;
   }
-  vizEls = eqs.map(el => Array.from(el.querySelectorAll('i')));
+  vizEls = shown.map(el => Array.from(el.querySelectorAll('i')));
   if (!vizRaf) vizRaf = requestAnimationFrame(vizTick);
 }
 function vizTick() {
@@ -3129,8 +3143,12 @@ function renderStatic() {
   $$('[data-player]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.player === settings.player)));
   $$('[data-fslook]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.fslook === settings.fsLook)));
   $$('[data-glow]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.glow === 'aan') === settings.glow)));
-  document.body.classList.toggle('lite', settings.lite);
-  $$('[data-lite]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.lite === 'licht') === settings.lite)));
+  /* beweging: 'lite' = alles stil, 'steps' = draaien in stapjes; ook in het zwevende venster van de mini-speler */
+  for (const b of pipWin ? [document.body, pipWin.document.body] : [document.body]) {
+    b.classList.toggle('lite', settings.motion === 'uit');
+    b.classList.toggle('steps', settings.motion === 'licht');
+  }
+  $$('[data-lite]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.lite === settings.motion)));
   $$('[data-viz]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.viz === 'aan') === settings.viz)));
   $$('[data-covers]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.covers === coverRoute())));
   $$('[data-cq]').forEach(b => { const p = b.dataset.cq.split(':'); b.setAttribute('aria-checked', String(settings.coverQ[p[0]] === p[1])); });
@@ -3254,11 +3272,12 @@ function setLook(k, v) {
   if (settings[k] === v) return;
   settings[k] = v; saveSettings();
   render();
-  placeSeg(true, k === 'fsLook' ? 'fslook' : k);
+  placeSeg(true, k === 'fsLook' ? 'fslook' : k === 'motion' ? 'lite' : k);
   if (k === 'player') toast(v === 'kaart' ? 'Spelerkaart: hoes, titel en knoppen rechts op de radio.' : v === 'sfeer' ? 'Sfeer: de hoes kleurt de radio, de titel staat bovenin.' : 'Platenspeler: de hoes draait als label op de plaat.');
   else if (k === 'fsLook') toast(v === 'sfeer' ? 'Sfeer: in volledig scherm kleurt de hoes het hele scherm, de titel staat bovenin.' : 'Gewoon: in volledig scherm staat de titel onder de plaat.');
   else if (k === 'glow') toast(v ? 'Gloed aan: de kleuren van de hoes gloeien rond de plaat.' : 'Gloed uit.');
-  else if (k === 'lite') toast(v ? 'Licht: de plaat en andere doorlopende beweging staan stil. Fijn voor een tragere computer.' : 'Vol: alle beweging staat weer aan.');
+  else if (k === 'motion') toast(v === 'uit' ? 'Beweging uit: de plaat en andere doorlopende beweging staan stil. Het zuinigst voor een tragere computer.'
+    : v === 'licht' ? 'Licht: de plaat draait in kleine stapjes in plaats van vloeiend. Scheelt de computer veel werk.' : 'Vol: alle beweging vloeiend.');
   else {
     toast(v ? 'Balkjes op de muziek: bij zenders die het toestaan bewegen ze op het geluid zelf.' : 'Balkjes als animatie: de radio speelt zonder geluidsmeting, zoals vroeger.');
     /* speelt er nu iets op de andere soort deck, dan dezelfde zender overzetten */
@@ -3742,7 +3761,7 @@ document.addEventListener('click', e => {
   const pl = e.target.closest('[data-player]'); if (pl) { setLook('player', pl.dataset.player); return; }
   const fl = e.target.closest('[data-fslook]'); if (fl) { setLook('fsLook', fl.dataset.fslook); return; }
   const gl = e.target.closest('[data-glow]'); if (gl) { setLook('glow', gl.dataset.glow === 'aan'); return; }
-  const li = e.target.closest('[data-lite]'); if (li) { setLook('lite', li.dataset.lite === 'licht'); return; }
+  const li = e.target.closest('[data-lite]'); if (li) { setLook('motion', li.dataset.lite); return; }
   const vz = e.target.closest('[data-viz]'); if (vz) { setLook('viz', vz.dataset.viz === 'aan'); return; }
   const cv = e.target.closest('[data-covers]'); if (cv) { setCovers(cv.dataset.covers); return; }
   const cq = e.target.closest('[data-cq]'); if (cq) { const p = cq.dataset.cq.split(':'); setCoverQ(p[0], p[1]); return; }
