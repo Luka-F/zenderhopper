@@ -1878,6 +1878,7 @@ async function tuneTo(st, opts = {}) {
   failStreak = 0; delete st.fail;
   const oldIdx = activeIdx;
   activeIdx = idx; current = st;
+  telOnce('luister');   /* het geluid speelt (de 'playing'-melding van het deck kwam vóór activeIdx, dus telt hier) */
   bag = bag.filter(id => id !== st.id);
   nextAt = Date.now() + (opts.resume && pausedRemaining > 0 ? pausedRemaining : intervalMs());
   pausedRemaining = 0;
