@@ -95,7 +95,8 @@ export async function tel(request, env, url) {
   return new Response(null, { status: 204, headers: CORS });
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-/* overzicht: de laatste 30 dagen per land, en per dag */
+/* overzicht van de laatste 30 dagen, met het land voorop: per land (vlag, aandeel, sinds wanneer) en per dag welke
+   landen er waren */
 export async function tellers(env) {
   const vanaf = new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10);
   const { results: rows } = env.DB
@@ -103,18 +104,47 @@ export async function tellers(env) {
     : { results: [] };
   let naam = c => c;
   try { const dn = new Intl.DisplayNames(['nl'], { type: 'region' }); naam = c => (c === 'XX' ? 'onbekend' : dn.of(c) || c); } catch (e) {}
-  const per = (key) => { const m = new Map(); for (const r of rows) { const k = key(r); const o = m.get(k) || { bezoek: 0, luister: 0, landen: new Set() }; o[r.soort] += r.n; o.landen.add(r.land); m.set(k, o); } return m; };
-  const landen = [...per(r => r.land)].sort((a, b) => b[1].bezoek - a[1].bezoek || b[1].luister - a[1].luister);
-  const dagen = [...per(r => r.dag)].sort((a, b) => (a[0] < b[0] ? 1 : -1));
-  const tot = s => rows.filter(r => r.soort === s).reduce((x, r) => x + r.n, 0);
-  const row = cells => '<tr>' + cells.map((c, i) => (i ? '<td class="n">' : '<td>') + esc(c) + '</td>').join('') + '</tr>';
-  const html = '<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Zenderhopper teller</title>'
-    + '<style>body{font:15px/1.45 system-ui,sans-serif;margin:24px auto;max-width:640px;padding:0 16px;color:#1d2125;background:#f6f4ef}h1{font-size:22px}h2{font-size:17px;margin-top:28px}table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1px solid #ddd;text-align:left}.n{text-align:right;font-variant-numeric:tabular-nums}p.k{color:#666;font-size:13px}@media (prefers-color-scheme:dark){body{background:#14181c;color:#e8e4da}td,th{border-color:#333}p.k{color:#999}}</style></head><body>'
-    + '<h1>Zenderhopper: anonieme teller</h1><p>Laatste 30 dagen: <b>' + tot('bezoek') + '</b> bezoeken en <b>' + tot('luister') + '</b> keer luisteren, uit <b>' + landen.length + '</b> ' + (landen.length === 1 ? 'land' : 'landen') + '.</p>'
-    + '<p class="k">Per browser hooguit één bezoek en één keer luisteren per dag (UTC). Alleen dag, land en aantal; geen IP-adressen of cookies. Je eigen bezoeken tellen mee, tenzij je de site één keer opent met ?tel=uit.</p>'
-    + '<h2>Per land</h2><table><tr><th>Land</th><th class="n">Bezoeken</th><th class="n">Luisteren</th></tr>' + landen.map(([c, o]) => row([naam(c), o.bezoek, o.luister])).join('') + '</table>'
-    + '<h2>Per dag</h2><table><tr><th>Dag</th><th class="n">Bezoeken</th><th class="n">Luisteren</th><th class="n">Landen</th></tr>' + dagen.map(([d, o]) => row([d, o.bezoek, o.luister, o.landen.size])).join('') + '</table>'
-    + (rows.length ? '' : '<p>Nog niets geteld.</p>') + '</body></html>';
+  const vlag = c => /^[A-Z]{2}$/.test(c) && c !== 'XX' ? String.fromCodePoint(...[...c].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65)) + ' ' : '';
+  const land = c => vlag(c) + naam(c);
+  let dagNaam = d => d;
+  try { const f = new Intl.DateTimeFormat('nl', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }); dagNaam = d => f.format(new Date(d + 'T00:00:00Z')); } catch (e) {}
+  /* per land: totalen en de eerste dag; per dag: totalen en de landen van die dag */
+  const L = new Map(), D = new Map();
+  for (const r of rows) {
+    const l = L.get(r.land) || { bezoek: 0, luister: 0, eerst: r.dag };
+    l[r.soort] += r.n; if (r.dag < l.eerst) l.eerst = r.dag; L.set(r.land, l);
+    const d = D.get(r.dag) || { bezoek: 0, luister: 0, landen: new Map() };
+    d[r.soort] += r.n;
+    const dl = d.landen.get(r.land) || { bezoek: 0, luister: 0 }; dl[r.soort] += r.n; d.landen.set(r.land, dl);
+    D.set(r.dag, d);
+  }
+  const byBezoek = (a, b) => b[1].bezoek - a[1].bezoek || b[1].luister - a[1].luister;
+  const landen = [...L].sort(byBezoek);
+  const dagen = [...D].sort((a, b) => (a[0] < b[0] ? 1 : -1));
+  const totB = landen.reduce((x, [, o]) => x + o.bezoek, 0), totL = landen.reduce((x, [, o]) => x + o.luister, 0);
+  const pct = n => (totB ? Math.round(100 * n / totB) : 0);
+  const buiten = landen.filter(([c]) => c !== 'NL');
+  const head = '<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Zenderhopper teller</title>'
+    + '<style>body{font:15px/1.45 system-ui,sans-serif;margin:24px auto;max-width:680px;padding:0 16px;color:#1d2125;background:#f6f4ef}h1{font-size:22px;margin-bottom:6px}h2{font-size:17px;margin-top:30px}'
+    + 'table{border-collapse:collapse;width:100%}td,th{padding:7px 8px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}th{font-size:13px;color:#666;font-weight:600}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}'
+    + '.bar{height:6px;border-radius:3px;background:#F4A21E;margin-top:5px;min-width:2px}.cards{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.card{flex:1 1 140px;padding:12px 14px;border-radius:12px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.06)}'
+    + '.card b{display:block;font-size:26px;line-height:1.1}.card span{font-size:13px;color:#666}.ll{font-size:14px;line-height:1.6}p.k{color:#666;font-size:13px}'
+    + '@media (prefers-color-scheme:dark){body{background:#14181c;color:#e8e4da}td,th{border-color:#333}th,p.k,.card span{color:#9aa}.card{background:#1d2228}}</style></head><body>';
+  const cards = '<div class="cards">'
+    + '<div class="card"><b>' + landen.length + '</b><span>' + (landen.length === 1 ? 'land' : 'landen') + '</span></div>'
+    + '<div class="card"><b>' + buiten.length + '</b><span>buiten Nederland</span></div>'
+    + '<div class="card"><b>' + totB + '</b><span>bezoeken</span></div>'
+    + '<div class="card"><b>' + totL + '</b><span>keer luisteren</span></div></div>';
+  const perLand = '<h2>Per land</h2><table><tr><th>Land</th><th class="n">Bezoeken</th><th class="n">Luisteren</th><th class="n">Aandeel</th><th class="n">Sinds</th></tr>'
+    + landen.map(([c, o]) => '<tr><td>' + esc(land(c)) + '<div class="bar" style="width:' + Math.max(1, pct(o.bezoek)) + '%"></div></td><td class="n">' + o.bezoek + '</td><td class="n">' + o.luister
+      + '</td><td class="n">' + pct(o.bezoek) + '%</td><td class="n">' + esc(dagNaam(o.eerst)) + '</td></tr>').join('') + '</table>';
+  const perDag = '<h2>Per dag</h2><table><tr><th>Dag</th><th class="n">Bezoeken</th><th class="n">Luisteren</th><th>Landen</th></tr>'
+    + dagen.map(([d, o]) => '<tr><td class="n" style="text-align:left">' + esc(dagNaam(d)) + '</td><td class="n">' + o.bezoek + '</td><td class="n">' + o.luister + '</td><td class="ll">'
+      + [...o.landen].sort(byBezoek).map(([c, x]) => esc(land(c)) + ' ' + (x.bezoek || x.luister)).join(' · ') + '</td></tr>').join('') + '</table>';
+  const html = head + '<h1>Zenderhopper: anonieme teller</h1><p class="k" style="margin-top:0">Laatste 30 dagen</p>' + cards
+    + (rows.length ? perLand + perDag : '<p>Nog niets geteld.</p>')
+    + '<p class="k" style="margin-top:26px">Per browser hooguit één bezoek en één keer luisteren per dag (UTC). Alleen dag, land en aantal; geen IP-adressen of cookies. '
+    + 'Je eigen bezoeken tellen mee, tenzij je de site één keer opent met ?tel=uit.</p></body></html>';
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 function reply(body, maxAge) {
