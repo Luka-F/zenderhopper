@@ -818,13 +818,9 @@ body.fs-sfeer .knob-wrap{width:min(470px,44vh,100%);width:min(470px,44vh,100cqw,
 #lcdFs .sfeer-bg canvas{left:-100px;top:-100px;width:calc(100% + 200px);height:calc(100% + 200px);opacity:.8;animation-duration:1.4s}
 /* echte balkjes: bewegen op het geluid (JavaScript zet de hoogte), dus zonder de vaste animatie */
 .zh-eq.live i{animation:none!important}
-/* licht (instelling): voor een tragere computer staat doorlopende beweging stil; de plaat, hoes en titels blijven */
+/* Beweging Uit (body.lite): voor een tragere computer staat doorlopende beweging stil; de plaat, hoes en titels blijven.
+   Beweging Licht doet het met een gedeelde hartslag van 30 per seconde in JavaScript (zie heartTick) */
 body.lite .plaat-disc.spin,body.lite .cap-c.spin .cap-in,body.lite .knob .disk.spin{animation:none}
-/* Beweging: Licht. Plaat, draaiknop en hoes draaien in 30 stapjes per seconde in plaats van vloeiend (60): de browser
-   hoeft dan maar de helft van de beelden opnieuw te tekenen (gemeten: ongeveer 15 tot 20% van een kern minder) */
-body.steps .plaat-disc.spin{animation-timing-function:steps(180)}
-body.steps .knob .disk.spin{animation-timing-function:steps(360)}
-body.steps .cap-c.spin .cap-in{animation-timing-function:steps(240)}
 /* vaste stand (Licht, of het venster heeft geen focus): het bekende equalizer-plaatje */
 body.lite .zh-eq.on i,body.unfocused .zh-eq.on i{animation:none}
 body.lite .zh-eq.on i:nth-child(1),body.unfocused .zh-eq.on i:nth-child(1){transform:scaleY(.36)}
@@ -1583,8 +1579,9 @@ const settings = {
   player: old.player === 'kaart' || old.player === 'sfeer' ? old.player : 'plaat',
   fsLook: old.fsLook === 'sfeer' ? 'sfeer' : 'plaat',
   glow: old.glow === true,
-  /* beweging, voor een tragere computer: vol (alles vloeiend), licht (plaat, knop en hoes draaien in stapjes van 30 per
-     seconde) of uit (alles staat stil). Wie vroeger Licht koos (toen: alles stil), krijgt Uit: dat is hetzelfde */
+  /* beweging, voor een tragere computer: vol (alles vloeiend, 60 per seconde, ook de echte balkjes), licht (alle beweging
+     samen op één hartslag van 30 per seconde) of uit (alles staat stil). Wie vroeger Licht koos (toen: alles stil),
+     krijgt Uit: dat is hetzelfde */
   motion: ['vol', 'licht', 'uit'].includes(old.motion) ? old.motion : old.lite === true ? 'uit' : 'vol',
   /* balkjes op de muziek (echte geluidsmeting) of als animatie; animatie gebruikt geen Web Audio, precies zoals vroeger */
   viz: old.viz !== false,
@@ -2577,7 +2574,7 @@ function drawBlur(box, src, fade) {
    is afgemixt. Een band die veel zachter is dan de luidste blijft lager (spraak heeft weinig bas). Snel omhoog
    (40 ms), rustig omlaag (180 ms), gerekend in tijd en niet per beeld. Bij stilte zakken ze naar de bodem. */
 const VIZ_HZ = [[40, 160], [160, 650], [650, 2800], [2800, 12000]], VIZ_N = VIZ_HZ.length;
-let vizRaf = 0, vizEls = [], vizOdd = false, vizLast = 0, vizRate = 0, vizBandBins = null, vizFocused = true;
+let vizRaf = 0, vizEls = [], vizLast = 0, vizRate = 0, vizBandBins = null, vizFocused = true;
 const vizLvl = [0, 0, 0, 0], vizMean = [null, null, null, null], vizDev = [3, 3, 3, 3];
 const REDUCED = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 function vizMeasure(an, bins, now) {
@@ -2664,17 +2661,64 @@ function vizSync(on) {
     return;
   }
   vizEls = shown.map(el => Array.from(el.querySelectorAll('i')));
-  if (!vizRaf) vizRaf = requestAnimationFrame(vizTick);
+  /* Vol: elk beeld (60 per seconde); Licht: op de gedeelde hartslag (30 per seconde), samen met de rest */
+  if (settings.motion === 'licht') { if (vizRaf) { cancelAnimationFrame(vizRaf); vizRaf = 0; } }
+  else if (!vizRaf) vizRaf = requestAnimationFrame(vizTick);
 }
 function vizTick() {
   vizRaf = requestAnimationFrame(vizTick);
-  vizOdd = !vizOdd; if (vizOdd) return;   /* 30 keer per seconde is genoeg en spaart de processor */
+  vizStep(performance.now());
+}
+function vizStep(now) {
   const a = activeDeck();
-  if (!a || !a._an) return;
-  vizMeasure(a._an, a._bins, performance.now());
+  if (!a || !a._an || !vizEls.length) return;
+  vizMeasure(a._an, a._bins, now);   /* rekent met de echte tijd tussen twee metingen, dus klopt bij 60 en bij 30 per seconde */
   const tf = vizLvl.map(l => 'scaleY(' + (.18 + .78 * l).toFixed(3) + ')');   /* van het stompje (18%) tot bijna vol (96%) */
   for (const bars of vizEls) for (let b = 0; b < bars.length && b < VIZ_N; b++) bars[b].style.transform = tf[b];
 }
+
+/* ---------- Beweging Licht: één gedeelde hartslag van 30 per seconde ----------
+   Gemeten: zolang er ook maar iets doorlopend beweegt, maakt de browser 60 beelden per seconde, en elk beeld kost vast
+   werk (in volledig scherm veel: ongeveer 22 lagen). Bij Licht staan alle CSS-animaties (plaat, hoes, LIVE-bolletje,
+   ademknop, balkjes) stil en zet één klok ze 30 keer per seconde tegelijk een stukje verder; de echte balkjes meten op
+   dezelfde tik. Tussen twee tikken verandert er niets, dus maakt de browser maar 30 beelden per seconde. */
+const HEART_HZ = 30;
+let heartT = 0, heartLast = 0;
+const heartTouched = new WeakSet();   /* animaties die wij (ooit) zelf stil hebben gezet */
+const heartDocs = () => pipWin ? [document, pipWin.document] : [document];
+/* zou de stylesheet deze animatie laten lopen? (bijvoorbeeld niet voor het gewone scherm onder volledig scherm) */
+function cssRuns(a) {
+  const t = a.effect && a.effect.target;
+  if (!t) return false;
+  try { return getComputedStyle(t, a.effect.pseudoElement || null).animationPlayState.split(',')[0].trim() !== 'paused'; } catch (e) { return true; }
+}
+function heartTick() {
+  const now = performance.now(), dt = now - heartLast;
+  heartLast = now;
+  for (const d of heartDocs()) for (const a of d.getAnimations()) {
+    if (!a.animationName) continue;   /* alleen CSS-animaties; korte overgangen lopen gewoon */
+    if (a.playState === 'running') { a.pause(); heartTouched.add(a); }
+    if (heartTouched.has(a) && a.playState === 'paused' && cssRuns(a)) a.currentTime = (a.currentTime || 0) + dt;
+  }
+  if (vizEls.length && !vizRaf) vizStep(now);
+}
+/* animaties die wij hebben aangeraakt weer laten volgen wat de stylesheet zegt (na Licht, of na in- en uitgaan van
+   volledig scherm); zo gaan ze verder waar ze waren, zonder terug te springen */
+function cssPlaySync() {
+  for (const d of heartDocs()) for (const a of d.getAnimations()) {
+    if (!heartTouched.has(a)) continue;
+    const runs = cssRuns(a);
+    if (runs && a.playState === 'paused') a.play();
+    else if (!runs && a.playState === 'running') a.pause();
+  }
+}
+function heartSync() {
+  const on = settings.motion === 'licht' && !document.hidden;
+  if (on && !heartT) { heartLast = performance.now(); heartT = setInterval(heartTick, Math.round(1000 / HEART_HZ)); }
+  else if (!on && heartT) { clearInterval(heartT); heartT = 0; }
+  if (!heartT) cssPlaySync();
+}
+document.addEventListener('visibilitychange', heartSync);
 /* zet titel, hoes, plaat en het midden van de draaiknop goed; licht genoeg om elke seconde te draaien */
 function renderNp() {
   const dragging = dragF != null || dragP != null;
@@ -3143,11 +3187,9 @@ function renderStatic() {
   $$('[data-player]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.player === settings.player)));
   $$('[data-fslook]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.fslook === settings.fsLook)));
   $$('[data-glow]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.glow === 'aan') === settings.glow)));
-  /* beweging: 'lite' = alles stil, 'steps' = draaien in stapjes; ook in het zwevende venster van de mini-speler */
-  for (const b of pipWin ? [document.body, pipWin.document.body] : [document.body]) {
-    b.classList.toggle('lite', settings.motion === 'uit');
-    b.classList.toggle('steps', settings.motion === 'licht');
-  }
+  /* beweging: 'lite' = alles stil (Uit), ook in het zwevende venster van de mini-speler; Licht = de gedeelde hartslag */
+  for (const b of pipWin ? [document.body, pipWin.document.body] : [document.body]) b.classList.toggle('lite', settings.motion === 'uit');
+  heartSync();
   $$('[data-lite]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.lite === settings.motion)));
   $$('[data-viz]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.viz === 'aan') === settings.viz)));
   $$('[data-covers]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.covers === coverRoute())));
@@ -3277,7 +3319,7 @@ function setLook(k, v) {
   else if (k === 'fsLook') toast(v === 'sfeer' ? 'Sfeer: in volledig scherm kleurt de hoes het hele scherm, de titel staat bovenin.' : 'Gewoon: in volledig scherm staat de titel onder de plaat.');
   else if (k === 'glow') toast(v ? 'Gloed aan: de kleuren van de hoes gloeien rond de plaat.' : 'Gloed uit.');
   else if (k === 'motion') toast(v === 'uit' ? 'Beweging uit: de plaat en andere doorlopende beweging staan stil. Het zuinigst voor een tragere computer.'
-    : v === 'licht' ? 'Licht: de plaat draait in kleine stapjes in plaats van vloeiend. Scheelt de computer veel werk.' : 'Vol: alle beweging vloeiend.');
+    : v === 'licht' ? 'Licht: alle beweging gaat 30 keer per seconde in plaats van 60. Scheelt de computer ongeveer de helft.' : 'Vol: alle beweging vloeiend, 60 keer per seconde.');
   else {
     toast(v ? 'Balkjes op de muziek: bij zenders die het toestaan bewegen ze op het geluid zelf.' : 'Balkjes als animatie: de radio speelt zonder geluidsmeting, zoals vroeger.');
     /* speelt er nu iets op de andere soort deck, dan dezelfde zender overzetten */
