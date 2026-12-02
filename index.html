@@ -1365,7 +1365,7 @@ body.lite .tune-in,body.lite .logo.swap-in{animation:none}
       <dt>Frequenties</dt><dd><span data-role="helpMasts">83</span> zendmasten uit het Antenneregister van de RDI. Per zender kiest de site de mast die jij het best ontvangt.</dd>
       <dt>Locatie</dt><dd>Woonplaatsen en postcodes via PDOK (Kadaster). Standaard Amsterdam.</dd>
       <dt>Zenders</dt><dd>Lijsten van nederland.fm en radio.nl, plus de open database van radio-browser.info.</dd>
-      <dt>Privacy</dt><dd>Je lijst en instellingen blijven in je eigen browser. Geen account, geen tracking.</dd>
+      <dt>Privacy</dt><dd>Je lijst en instellingen blijven in je eigen browser. Geen account, geen tracking. We tellen alleen anoniem hoeveel mensen per land de site openen en luisteren: zonder cookies en zonder je IP-adres te bewaren.</dd>
       <dt>Gebouwd met</dt><dd>HTML, CSS en JavaScript zonder framework, op GitHub Pages.</dd>
     </dl>
     <div class="help-foot">
@@ -1697,7 +1697,7 @@ const pageIsSecure = location.protocol === 'https:';
 decks.forEach(el => {
   el.preload = 'none';
   el.addEventListener('waiting', () => onWaiting(el));
-  el.addEventListener('playing', () => { if (el === activeDeck()) clearStall(); });
+  el.addEventListener('playing', () => { if (el === activeDeck()) { clearStall(); telOnce('luister'); } });
   el.addEventListener('error', () => onLost(el));
   el.addEventListener('ended', () => onLost(el));
 });
@@ -2158,6 +2158,29 @@ const imgLoads = url => new Promise(res => { const i = new Image(); i.onload = (
 /* waar de hoezen vandaan komen: via je eigen Cloudflare Worker (standaard) of helemaal in de browser.
    Een link met ?hoezen=browser of ?hoezen=cloudflare kiest de route voor dit bezoek, zonder je instelling te wijzigen. */
 const WORKER_URL = 'https://zenderhopper-hoezen.luka-f.workers.dev';   /* de map worker/ in deze repo */
+/* anonieme teller: per browser hooguit één keer per dag 'bezoek' (de site geopend) en 'luister' (de eerste keer dat
+   er iets speelt). We sturen alleen het soort; de Worker weet het land van Cloudflare en bewaart alleen dag, land en
+   aantal. Geen cookies, geen IP-adres. Alleen op de echte site, niet bij testen. Zelf niet meetellen: open de site één
+   keer met ?tel=uit (?tel=aan zet het terug). Overzicht: WORKER_URL + '/tellers'. */
+const telSent = new Set();
+const telOff = (() => {
+  try {
+    const m = /[?&]tel=(uit|aan)\b/.exec(location.search);
+    if (m) { if (m[1] === 'uit') localStorage.setItem('zh-tel-uit', '1'); else localStorage.removeItem('zh-tel-uit'); }
+    return localStorage.getItem('zh-tel-uit') === '1';
+  } catch (e) { return false; }
+})();
+function telOnce(soort) {
+  if (telOff || telSent.has(soort) || location.hostname !== 'luka-f.github.io' || !navigator.sendBeacon) return;
+  telSent.add(soort);
+  const dag = new Date().toISOString().slice(0, 10);
+  let seen = {};
+  try { seen = JSON.parse(localStorage.getItem('zh-tel') || '{}') || {}; } catch (e) {}
+  if (seen[soort] === dag) return;
+  seen[soort] = dag;
+  try { localStorage.setItem('zh-tel', JSON.stringify(seen)); } catch (e) {}
+  try { navigator.sendBeacon(WORKER_URL + '/tel?w=' + soort); } catch (e) {}
+}
 let coverOverride = (/[?&]hoezen=(browser|cloudflare)\b/.exec(location.search) || [])[1] || '';
 const coverRoute = () => coverOverride || settings.covers;
 let coverStat = null;   /* laatste zoektocht van de zender die speelt, voor de regel in Instellingen */
@@ -3850,6 +3873,7 @@ makeDial($('#dialFs'));
 $$('.seg').forEach(s => s.insertAdjacentHTML('afterbegin', '<span class="seg-thumb" aria-hidden="true"></span>'));
 render();
 placeSeg(false);
+telOnce('bezoek');   /* anonieme teller, zie bij WORKER_URL */
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeSeg(false));
 })();
 </script>

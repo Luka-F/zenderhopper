@@ -7,3 +7,9 @@ workers_dev = true
 # antwoorden bewaren volgens Cache-Control (een week bij een hoes, een dag zonder hoes)
 [cache]
 enabled = true
+
+# anonieme teller: per dag, land en soort een aantal (tabel in schema.sql)
+[[d1_databases]]
+binding = "DB"
+database_name = "zenderhopper-tellers"
+database_id = "26401146-ff52-47e4-8081-58cc532106e7"

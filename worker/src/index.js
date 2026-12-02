@@ -1,5 +1,7 @@
 /* Zenderhopper hoezen-Worker: zoekt de hoes bij een nummer op en onthoudt het antwoord.
    GET /hoes?a=<artiest>&t=<titel>  geeft { url, src }  (url leeg als er geen hoes is)
+   POST /tel?w=bezoek|luister        anonieme teller (zie onderaan)
+   GET /tellers                      overzicht van de teller: bezoeken en luisteraars per land en per dag
 
    Volgorde: Deezer, dan MusicBrainz met de Cover Art Archive. Weigert een dienst even (403, 429, 503), dan nog een
    keer na een korte pauze. Antwoorden worden een week bewaard (Workers Caching), "geen hoes" een dag.
@@ -12,7 +14,7 @@ const WEEK = 7 * 24 * 3600, DAG = 24 * 3600;
 
 const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
 /* alle artiesten bij een nummer ("Annie Lennox & Al Green"): de hoes telt als een van hen klopt */
-const artists = a => String(a).split(/s+(?:feat.?|ft.?|featuring|&|x|met|en|and|vs.?)s+|,s*/i).map(s => s.trim()).filter(Boolean);
+const artists = a => String(a).split(/\s+(?:feat\.?|ft\.?|featuring|&|x|met|en|and|vs\.?)\s+|,\s*/i).map(s => s.trim()).filter(Boolean);
 const artistOk = (P, name) => { const n = norm(name); return !P.length || (!!n && P.some(A => n.includes(A) || A.includes(n))); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function json(url, headers, ms) {
@@ -73,7 +75,48 @@ export async function findCover(a, t) {
   return mb ? { url: mb, src: 'MusicBrainz' } : { url: '', src: '' };
 }
 
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS' };
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
+
+/* ---------- anonieme teller ----------
+   De site meldt per browser hooguit één keer per dag 'bezoek' (de site geopend) en 'luister' (de eerste keer dat er
+   iets speelt). De Worker bewaart alleen dag (UTC), land (dat weet Cloudflare al) en soort, met een aantal: geen
+   IP-adres, geen cookies, geen browsergegevens. Alleen meldingen vanaf de site zelf tellen mee, zodat robots en
+   scanners de cijfers niet vervuilen. Tabel: zie schema.sql. */
+const SITE = ['https://luka-f.github.io'];
+const SOORTEN = ['bezoek', 'luister'];
+export async function tel(request, env, url) {
+  const soort = url.searchParams.get('w') || '';
+  if (env.DB && SITE.includes(request.headers.get('Origin') || '') && SOORTEN.includes(soort)) {
+    const land = /^[A-Z]{2}$/.test(String(request.cf && request.cf.country || '')) ? request.cf.country : 'XX';
+    const dag = new Date().toISOString().slice(0, 10);
+    await env.DB.prepare('INSERT INTO tellers (dag, land, soort, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT (dag, land, soort) DO UPDATE SET n = n + 1')
+      .bind(dag, land, soort).run();
+  }
+  return new Response(null, { status: 204, headers: CORS });
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* overzicht: de laatste 30 dagen per land, en per dag */
+export async function tellers(env) {
+  const vanaf = new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10);
+  const { results: rows } = env.DB
+    ? await env.DB.prepare('SELECT dag, land, soort, n FROM tellers WHERE dag >= ?1').bind(vanaf).all()
+    : { results: [] };
+  let naam = c => c;
+  try { const dn = new Intl.DisplayNames(['nl'], { type: 'region' }); naam = c => (c === 'XX' ? 'onbekend' : dn.of(c) || c); } catch (e) {}
+  const per = (key) => { const m = new Map(); for (const r of rows) { const k = key(r); const o = m.get(k) || { bezoek: 0, luister: 0, landen: new Set() }; o[r.soort] += r.n; o.landen.add(r.land); m.set(k, o); } return m; };
+  const landen = [...per(r => r.land)].sort((a, b) => b[1].bezoek - a[1].bezoek || b[1].luister - a[1].luister);
+  const dagen = [...per(r => r.dag)].sort((a, b) => (a[0] < b[0] ? 1 : -1));
+  const tot = s => rows.filter(r => r.soort === s).reduce((x, r) => x + r.n, 0);
+  const row = cells => '<tr>' + cells.map((c, i) => (i ? '<td class="n">' : '<td>') + esc(c) + '</td>').join('') + '</tr>';
+  const html = '<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Zenderhopper teller</title>'
+    + '<style>body{font:15px/1.45 system-ui,sans-serif;margin:24px auto;max-width:640px;padding:0 16px;color:#1d2125;background:#f6f4ef}h1{font-size:22px}h2{font-size:17px;margin-top:28px}table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1px solid #ddd;text-align:left}.n{text-align:right;font-variant-numeric:tabular-nums}p.k{color:#666;font-size:13px}@media (prefers-color-scheme:dark){body{background:#14181c;color:#e8e4da}td,th{border-color:#333}p.k{color:#999}}</style></head><body>'
+    + '<h1>Zenderhopper: anonieme teller</h1><p>Laatste 30 dagen: <b>' + tot('bezoek') + '</b> bezoeken en <b>' + tot('luister') + '</b> keer luisteren, uit <b>' + landen.length + '</b> ' + (landen.length === 1 ? 'land' : 'landen') + '.</p>'
+    + '<p class="k">Per browser hooguit één bezoek en één keer luisteren per dag (UTC). Alleen dag, land en aantal; geen IP-adressen of cookies. Je eigen bezoeken tellen mee, tenzij je de site één keer opent met ?tel=uit.</p>'
+    + '<h2>Per land</h2><table><tr><th>Land</th><th class="n">Bezoeken</th><th class="n">Luisteren</th></tr>' + landen.map(([c, o]) => row([naam(c), o.bezoek, o.luister])).join('') + '</table>'
+    + '<h2>Per dag</h2><table><tr><th>Dag</th><th class="n">Bezoeken</th><th class="n">Luisteren</th><th class="n">Landen</th></tr>' + dagen.map(([d, o]) => row([d, o.bezoek, o.luister, o.landen.size])).join('') + '</table>'
+    + (rows.length ? '' : '<p>Nog niets geteld.</p>') + '</body></html>';
+  return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
 function reply(body, maxAge) {
   return new Response(JSON.stringify(body), {
     headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': maxAge ? 'public, max-age=' + maxAge : 'no-store' }, CORS)
@@ -81,10 +124,14 @@ function reply(body, maxAge) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(request.url);
     if (url.pathname === '/') return reply({ ok: true, gebruik: '/hoes?a=<artiest>&t=<titel>' }, 3600);
+    if (url.pathname === '/tel' && request.method === 'POST') {
+      try { return await tel(request, env || {}, url); } catch (e) { return new Response(null, { status: 204, headers: CORS }); }
+    }
+    if (url.pathname === '/tellers' && request.method === 'GET') return tellers(env || {});
     if (url.pathname !== '/hoes' || request.method !== 'GET') return new Response('Niet gevonden', { status: 404, headers: CORS });
     const a = (url.searchParams.get('a') || '').trim().slice(0, 120), t = (url.searchParams.get('t') || '').trim().slice(0, 160);
     if (!a || !t) return reply({ url: '', src: '', fout: 'artiest en titel nodig' }, 0);
