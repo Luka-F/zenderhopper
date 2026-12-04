@@ -7,6 +7,10 @@
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- om Zenderhopper als app te installeren (tv-stand); er is bewust geen service worker: Chrome op de computer
+     installeert sinds versie 112 ook zonder, en zo kan er nooit een oude versie blijven hangen -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0C0F12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -843,6 +847,53 @@ body.lite .zh-eq.on i:nth-child(4),body.unfocused .zh-eq.on i:nth-child(4){trans
 body.lite .play.breath::after{animation:none;opacity:.6}
 body.lite .status[data-s="live"] i,body.lite .np-skel,body.lite .np-cover.loading::before,body.lite .sfeer-pill-c.loading::before{animation:none}
 body.lite .tune-in,body.lite .logo.swap-in{animation:none}
+
+/* ---------- tv-stand (instelling): op een tv of een computer die aan blijft ---------- */
+.tv-btns{display:flex;flex-wrap:wrap;gap:8px}
+.tv-btn{height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#E8E4DA;font-size:13px;font-weight:500}
+.tv-btn[aria-expanded="true"]{border-color:rgba(244,162,30,.6);color:var(--amber)}
+.tv-keytest{min-height:64px;padding:12px 14px;border-radius:12px;text-align:left;border:1px dashed rgba(244,162,30,.55);background:rgba(244,162,30,.06);color:#F2EFE7;font-size:13px;line-height:1.45}
+.tv-keytest b{font-weight:600;color:var(--amber)}
+/* uitlegbalk (boven de schaal) en volumebalk (onder de bovenbalk); de plek rekent het script uit */
+.tv-hint,.tv-vol{position:fixed;left:0;right:0;z-index:45;display:flex;justify-content:center;pointer-events:none}
+.tv-hint-in{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 24px;max-width:calc(100% - 48px);padding:12px 24px;border-radius:18px;background:rgba(7,9,11,.86);box-shadow:0 20px 50px -16px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.12);color:#E8E4DA;font-size:17px;animation:zhFade .4s ease-out both}
+.tv-hint-in > span{display:inline-flex;align-items:center;gap:8px}
+.tv-hint kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 9px;box-sizing:border-box;border-radius:8px;font:14px var(--f-mono);color:#F2EFE7;background:rgba(255,255,255,.1);box-shadow:inset 0 -2px 0 rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.14)}
+.tv-vol-in{display:flex;align-items:center;gap:14px;padding:14px 22px;border-radius:999px;background:rgba(7,9,11,.88);box-shadow:0 20px 50px -16px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.12);color:#F2EFE7;font:18px var(--f-mono)}
+.tv-vol-bar{position:relative;width:280px;max-width:40vw;height:8px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+.tv-vol-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--amber);transition:width .2s}
+/* rustige stand: donker, met klok, hoes en titel; het blok schuift elke minuut langzaam naar een andere plek zodat er
+   niet urenlang hetzelfde beeld op de tv staat. Wat eronder ligt wordt niet getekend en staat stil */
+.tv-rest{position:fixed;inset:0;z-index:48;overflow:hidden;background:#050607;cursor:none;animation:zhFade .8s ease-out both}
+.tv-rest-wake{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:none}
+.tv-rest-wake:focus-visible{outline:none}
+.rest-b{position:absolute;left:0;top:0;display:flex;flex-direction:column;gap:26px;opacity:.88;pointer-events:none;transition:transform 6s ease-in-out}
+.rest-b.instant{transition:none}
+.rest-time{font:600 clamp(56px,7.6vh,96px)/1 var(--f-display);letter-spacing:-.02em;color:#F2EFE7}
+.rest-row{display:flex;align-items:center;gap:28px}
+.rest-cov{position:relative;flex:none;width:clamp(140px,20vh,240px);height:clamp(140px,20vh,240px);border-radius:18px;overflow:hidden;display:grid;place-items:center;color:rgba(255,255,255,.8);background:var(--lb,#2A3038);container-type:size;box-shadow:0 30px 60px -24px rgba(0,0,0,.9)}
+.rest-cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rest-cov svg{width:36%;height:36%}
+.rest-txt{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;max-width:min(560px,55vw)}
+.rest-txt .np-tag{font-size:12px;padding:4px 10px}
+.rest-title{font:600 clamp(30px,4.2vh,52px)/1.1 var(--f-display);color:#F2EFE7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rest-title.past{opacity:.55}
+.rest-artist{font-size:clamp(17px,2.1vh,26px);line-height:1.3;color:#A6AEB7}
+.rest-st{margin-top:6px;font:13px var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:#8C959F}
+/* de regel onderaan staat stil op dezelfde plek, dus die verdwijnt na een halve minuut (het script zet .gone) */
+.rest-foot{position:absolute;left:0;right:0;bottom:28px;text-align:center;font:12px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:#8C959F;pointer-events:none;transition:opacity 1.5s}
+.rest-foot.gone{opacity:0}
+body.tv-rest #screenFs{visibility:hidden}
+body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs *::after{animation-play-state:paused!important}
+/* de vraag na 2 uur luisteren */
+.tv-ask{position:fixed;left:50%;bottom:28px;z-index:56;width:min(540px,calc(100vw - 32px));box-sizing:border-box;padding:18px 18px 16px 20px;border-radius:18px;background:#F2EFE7;color:#14181D;box-shadow:0 30px 60px -20px rgba(0,0,0,.75);display:flex;flex-direction:column;gap:10px;font:400 14px/1.5 var(--f-body);transform:translateX(-50%);animation:tvAskIn .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tvAskIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+.tv-ask-cap{font:600 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:#8A5000}
+.tv-ask b{font-weight:600;font-size:17px;line-height:1.35}
+.tv-ask p{margin:0;color:#3B424A}
+.tv-ask .note-btns{align-items:center;margin-top:4px}
+.tv-ask .note-link{align-self:center;margin-left:6px}
+.tv-ask button:focus-visible{outline:3px solid #14181D;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1033,6 +1084,40 @@ body.lite .tune-in,body.lite .logo.swap-in{animation:none}
         </div>
         <p data-role="cqNote"></p>
         <p data-role="coverStat" aria-live="polite">Nog geen hoes opgezocht.</p>
+        <!-- tv-stand: bedienen met de afstandsbediening, uitlegbalk en volumebalk in volledig scherm, rustige stand na een
+             tijd zonder bediening, en wat er bij het openen gebeurt. De keuzes eronder staan er alleen als hij aan staat -->
+        <div class="set-sep" aria-hidden="true"></div>
+        <div class="set-cap">Op de tv</div>
+        <div class="set-look">
+          <span id="tvL">Tv-stand (afstandsbediening en rustige stand)</span>
+          <div class="seg seg-sm" data-seg="tv" role="radiogroup" aria-labelledby="tvL">
+            <button type="button" role="radio" data-tv="uit" aria-checked="true">Uit</button>
+            <button type="button" role="radio" data-tv="aan" aria-checked="false">Aan</button>
+          </div>
+          <span id="tvStartL" data-role="tvSub" hidden>Bij het openen</span>
+          <div class="seg seg-sm" data-seg="tvStart" data-role="tvSub" role="radiogroup" aria-labelledby="tvStartL" hidden>
+            <button type="button" role="radio" data-tvstart="wacht" aria-checked="false">Wachten</button>
+            <button type="button" role="radio" data-tvstart="speel" aria-checked="true">Meteen spelen</button>
+          </div>
+          <span id="tvSchermL" data-role="tvSub" hidden>Scherm bij het openen</span>
+          <div class="seg seg-sm" data-seg="tvScherm" data-role="tvSub" role="radiogroup" aria-labelledby="tvSchermL" hidden>
+            <button type="button" role="radio" data-tvscherm="gewoon" aria-checked="false">Gewoon</button>
+            <button type="button" role="radio" data-tvscherm="vol" aria-checked="true">Volledig scherm</button>
+          </div>
+          <span id="tvRustL" data-role="tvSub" hidden>Rustige stand na een tijd zonder bediening</span>
+          <div class="seg seg-sm" data-seg="tvRust" data-role="tvSub" role="radiogroup" aria-labelledby="tvRustL" hidden>
+            <button type="button" role="radio" data-tvrust="uit" aria-checked="false">Uit</button>
+            <button type="button" role="radio" data-tvrust="15" aria-checked="true">15 min</button>
+            <button type="button" role="radio" data-tvrust="60" aria-checked="false">1 uur</button>
+          </div>
+        </div>
+        <div class="tv-btns" data-role="tvSub" hidden>
+          <button type="button" class="tv-btn" data-act="tvRest">Rustige stand bekijken</button>
+          <button type="button" class="tv-btn" data-act="tvKeys" aria-expanded="false">Toetsen testen</button>
+          <button type="button" class="tv-btn" data-act="tvInstall">Als app installeren</button>
+        </div>
+        <button type="button" class="tv-keytest" id="tvKeyBox" aria-live="polite" hidden></button>
+        <p data-role="tvNote"></p>
         </div>
       </div>
 
@@ -1286,6 +1371,53 @@ body.lite .tune-in,body.lite .logo.swap-in{animation:none}
     </div>
     <div class="dial" id="dialFs"></div>
   </section>
+</div>
+
+<!-- ============ TV-STAND ============ -->
+<!-- uitlegbalk: bij het openen van volledig scherm en na elke knop even in beeld -->
+<div class="tv-hint" id="tvHint" hidden>
+  <div class="tv-hint-in" role="note" aria-label="Bediening met de afstandsbediening">
+    <span><kbd>←</kbd><kbd>→</kbd> Zender</span>
+    <span><kbd>↑</kbd><kbd>↓</kbd> Volume</span>
+    <span><kbd>OK</kbd> Spelen of pauze</span>
+    <span><kbd>Terug</kbd> Gewoon scherm</span>
+  </div>
+</div>
+<!-- grote volumebalk bij ↑ ↓ -->
+<div class="tv-vol" id="tvVol" role="status" hidden>
+  <div class="tv-vol-in">
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg>
+    <span class="tv-vol-bar" aria-hidden="true"><i></i></span>
+    <span data-role="tvVolTxt"></span>
+  </div>
+</div>
+<!-- rustige stand: elke knop, klik of flinke muisbeweging maakt wakker -->
+<div class="tv-rest" id="tvRest" role="dialog" aria-label="Rustige stand" hidden>
+  <button class="tv-rest-wake" type="button" data-act="tvWake" aria-label="Terug uit de rustige stand"></button>
+  <div class="rest-b" aria-hidden="true">
+    <div class="rest-time tab" data-role="restTime"></div>
+    <div class="rest-row">
+      <span class="rest-cov" data-role="restCover"></span>
+      <div class="rest-txt">
+        <span class="np-tag" data-role="restTag" hidden></span>
+        <div class="rest-title" data-role="restTitle"></div>
+        <div class="rest-artist" data-role="restArtist"></div>
+        <div class="rest-st" data-role="restSt"></div>
+      </div>
+    </div>
+  </div>
+  <div class="rest-foot" aria-hidden="true">Rustige stand · druk op een knop om terug te gaan</div>
+</div>
+<!-- de vraag na 2 uur luisteren, zolang de tv-stand uit staat -->
+<div class="tv-ask" id="tvAsk" role="dialog" aria-labelledby="tvAskT" aria-describedby="tvAskD" hidden>
+  <div class="tv-ask-cap">Je luistert al 2 uur</div>
+  <b id="tvAskT">Het lijkt erop dat de radio hier lang aanstaat. Wil je de tv-stand aanzetten?</b>
+  <p id="tvAskD">Handig op een tv of een computer die aan blijft: bedienen met de afstandsbediening, na een kwartier zonder bediening een rustig scherm met klok en titel, en bij het openen meteen spelen in volledig scherm. Terugzetten kan altijd onder Instellingen.</p>
+  <div class="note-btns">
+    <button class="note-primary" type="button" data-tvask="ja">Ja, aanzetten</button>
+    <button class="note-secondary" type="button" data-tvask="nee">Nee</button>
+    <button class="note-link" type="button" data-tvask="nooit">Vraag het niet meer</button>
+  </div>
 </div>
 
 <!-- ============ ZENDERPAGINA ============ -->
@@ -1607,8 +1739,20 @@ const settings = {
     gewoon: ['slim', 'laag', 'midden', 'max', 'eigen'].includes((old.coverQ || {}).gewoon) ? old.coverQ.gewoon : 'slim',
     fs: ['slim', 'laag', 'midden', 'max', 'eigen'].includes((old.coverQ || {}).fs) ? old.coverQ.fs : 'slim'
   },
-  coverPx: { gewoon: +((old.coverPx || {}).gewoon) || 600, fs: +((old.coverPx || {}).fs) || 1000 }
+  coverPx: { gewoon: +((old.coverPx || {}).gewoon) || 600, fs: +((old.coverPx || {}).fs) || 1000 },
+  /* tv-stand: aan of uit; bij het openen wachten of meteen spelen, gewoon of volledig scherm; rustige stand na 15 of 60
+     minuten zonder bediening (of nooit) */
+  tv: {
+    on: !!(old.tv && old.tv.on === true),
+    start: (old.tv || {}).start === 'wacht' ? 'wacht' : 'speel',
+    scherm: (old.tv || {}).scherm === 'gewoon' ? 'gewoon' : 'vol',
+    rust: ['uit', '15', '60'].includes((old.tv || {}).rust) ? old.tv.rust : '15'
+  },
+  /* de vraag na 2 uur luisteren: 'nooit' = niet meer vragen, een getal = niet vóór dat moment (na Nee: een week) */
+  tvAsk: old.tvAsk === 'nooit' ? 'nooit' : (Number(old.tvAsk) || 0)
 };
+/* rustige stand van de tv-stand aan; hier al, want het tekenen (balkjes, hartslag) kijkt ernaar */
+let tvRest = false;
 if (settings.region === 'int') list = listInt;
 if (settings.myLoc) settings.asked = true;
 delete old.loc;
@@ -1878,7 +2022,9 @@ async function tuneTo(st, opts = {}) {
   if (res === 'blocked') {
     if (el) resetDeck(el);
     intent = false; render();
-    toast('Je browser wil eerst een klik. Druk op afspelen.');
+    /* tv-stand: meteen spelen mag pas na een knop of klik (behalve als app); elke knop telt, dus OK is genoeg */
+    if (settings.tv.on) { toast('Je browser wil eerst een knop of klik. Druk op OK om te spelen.'); tvHint(true, 12000); }
+    else toast('Je browser wil eerst een klik. Druk op afspelen.');
     return;
   }
   if (res !== true) {
@@ -2675,7 +2821,7 @@ eqPixels(document);
 window.addEventListener('resize', () => { eqPixels(document); if (pipWin) eqPixels(pipWin.document); });   /* ander scherm of zoom */
 function vizSync(on) {
   const a = activeDeck();
-  const live = on && !!(a && a._an) && settings.motion !== 'uit' && !(REDUCED && REDUCED.matches) && !document.hidden && vizFocused;
+  const live = on && !!(a && a._an) && settings.motion !== 'uit' && !(REDUCED && REDUCED.matches) && !document.hidden && vizFocused && !tvRest;
   const eqs = qa('[data-role="npEq"]');
   eqs.forEach(el => el.classList.toggle('live', live));
   /* in volledig scherm alleen de zichtbare balkjes bijwerken: die van het gewone scherm eronder zie je niet */
@@ -2738,7 +2884,7 @@ function cssPlaySync() {
   }
 }
 function heartSync() {
-  const on = settings.motion === 'licht' && !document.hidden;
+  const on = settings.motion === 'licht' && !document.hidden && !tvRest;   /* rustige stand: er beweegt niets */
   if (on && !heartT) { heartLast = performance.now(); heartT = setInterval(heartTick, Math.round(1000 / HEART_HZ)); }
   else if (!on && heartT) { clearInterval(heartT); heartT = 0; }
   if (!heartT) cssPlaySync();
@@ -3225,6 +3371,17 @@ function renderStatic() {
   $$('[data-cq]').forEach(b => { const p = b.dataset.cq.split(':'); b.setAttribute('aria-checked', String(settings.coverQ[p[0]] === p[1])); });
   $$('[data-role="cqEigen"]').forEach(l => { const scr = l.dataset.scr, i = l.querySelector('input'); l.hidden = settings.coverQ[scr] !== 'eigen'; if (document.activeElement !== i) i.value = settings.coverPx[scr]; });
   renderCoverStat();
+  /* tv-stand: de keuzes eronder alleen als hij aan staat */
+  const tv = settings.tv;
+  $$('[data-tv]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.tv === 'aan') === tv.on)));
+  $$('[data-tvstart]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.tvstart === tv.start)));
+  $$('[data-tvscherm]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.tvscherm === tv.scherm)));
+  $$('[data-tvrust]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.tvrust === tv.rust)));
+  $$('[data-role="tvSub"]').forEach(el => { el.hidden = !tv.on; });
+  if (!tv.on) tvKeyTest(false);
+  $$('[data-role="tvNote"]').forEach(el => el.textContent = !tv.on
+    ? 'Voor een tv of een computer die aan blijft: bedienen met de afstandsbediening, en na een tijd zonder bediening een rustig scherm met klok en titel.'
+    : 'Als app geïnstalleerd mag de radio zonder klik met geluid starten. Zet hem daarna in chrome://apps (rechtsklik) op Starten bij inloggen, dan speelt hij zodra de computer aan gaat.');
   $$('[data-role="vizRow"]').forEach(el => { el.hidden = !VIZ_OK; });   /* op telefoons en in Safari altijd animatie: dan ook geen keuze */
   $$('[data-role="srcSection"]').forEach(el => el.hidden = settings.region === 'int');
   $$('[data-role="cntFm"]').forEach(el => el.textContent = CATALOG.filter(c => c.set === 'fm').length);
@@ -3423,6 +3580,7 @@ function openLocPop() {
   declinedShown = false; hideLocErr(); renderLocUi();
   placeSeg(false, 'quality'); placeSeg(false, 'source');
   placeSeg(false, 'player'); placeSeg(false, 'fslook'); placeSeg(false, 'glow'); placeSeg(false, 'lite'); placeSeg(false, 'viz'); placeSeg(false, 'covers'); placeSeg(false, 'cqG'); placeSeg(false, 'cqF');
+  placeSeg(false, 'tv'); placeSeg(false, 'tvStart'); placeSeg(false, 'tvScherm'); placeSeg(false, 'tvRust');
   setTimeout(() => $('#locInput').focus(), 30);
 }
 function closeLocPop() { $('#locPop').hidden = true; $('#locBtn').setAttribute('aria-expanded', 'false'); renderLocUi(); }
@@ -3493,7 +3651,8 @@ function enterFs() {
   dials.forEach(d => d.key = '');
   render();
   requestAnimationFrame(() => { dials.forEach(d => d.key = ''); renderNow(); placeSeg(false); });
-  toast('Volledig scherm · druk op Esc om terug te gaan');
+  if (settings.tv.on) { tvTouch(); tvHint(true, 10000); }   /* tv-stand: de uitlegbalk in plaats van de melding */
+  else toast('Volledig scherm · druk op Esc om terug te gaan');
   const el = document.documentElement;
   if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {});
   keepAwake(true);
@@ -3524,6 +3683,7 @@ function exitFs() {
   closeVol();
   view = 'normaal';
   keepAwake(false);
+  tvRestSet(false); tvHint(false); tvVolHide();
   document.body.classList.remove('fs-on');
   $('#screenFs').hidden = true;
   if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
@@ -3837,6 +3997,11 @@ document.addEventListener('click', e => {
   const vz = e.target.closest('[data-viz]'); if (vz) { setLook('viz', vz.dataset.viz === 'aan'); return; }
   const cv = e.target.closest('[data-covers]'); if (cv) { setCovers(cv.dataset.covers); return; }
   const cq = e.target.closest('[data-cq]'); if (cq) { const p = cq.dataset.cq.split(':'); setCoverQ(p[0], p[1]); return; }
+  const tv = e.target.closest('[data-tv]'); if (tv) { setTv('on', tv.dataset.tv === 'aan'); return; }
+  const ts = e.target.closest('[data-tvstart]'); if (ts) { setTv('start', ts.dataset.tvstart); return; }
+  const tf = e.target.closest('[data-tvscherm]'); if (tf) { setTv('scherm', tf.dataset.tvscherm); return; }
+  const tr = e.target.closest('[data-tvrust]'); if (tr) { setTv('rust', tr.dataset.tvrust); return; }
+  const tq = e.target.closest('[data-tvask]'); if (tq) { tvAskAnswer(tq.dataset.tvask); return; }
   const a = e.target.closest('button[data-act]'); if (!a) return;
   if (a.closest('#list') || a.closest('.tile')) return;
   const act = a.dataset.act;
@@ -3851,6 +4016,10 @@ document.addEventListener('click', e => {
   else if (act === 'geo') useGeo();
   else if (act === 'minLess') stepMinutes(-1);
   else if (act === 'minMore') stepMinutes(1);
+  else if (act === 'tvRest') tvRestNow();
+  else if (act === 'tvKeys') tvKeyTest($('#tvKeyBox').hidden);
+  else if (act === 'tvInstall') tvInstall();
+  else if (act === 'tvWake') tvRestSet(false);
 });
 document.addEventListener('click', e => {
   const pop = $('#locPop');
@@ -3940,15 +4109,257 @@ document.addEventListener('keydown', e => {
   if (e.key === ' ' && !e.target.closest('button, a, summary')) { e.preventDefault(); toggle(); }
   else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); smartNext(); }
   else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); (view === 'fs' ? exitFs : enterFs)(); }
-  else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.target.closest('button')) {
-    e.preventDefault();
-    settings.volume = clamp01(Math.round((settings.volume + (e.key === 'ArrowUp' ? .05 : -.05)) * 100) / 100);
-    $$('[data-role="vol"]').forEach(v => v.value = settings.volume);
-    const a = activeDeck(); if (a && !fadeTimer) setVol(a, settings.volume);
-    saveSettings(); syncVolUI();
-  }
+  else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.target.closest('button')) { e.preventDefault(); volStep(e.key === 'ArrowUp' ? 1 : -1); }
 });
+/* volume in stapjes van 5%; met de tv-stand in volledig scherm ook de grote volumebalk */
+function volStep(dir) {
+  settings.volume = clamp01(Math.round((settings.volume + dir * .05) * 100) / 100);
+  $$('[data-role="vol"]').forEach(v => v.value = settings.volume);
+  const a = activeDeck(); if (a && !fadeTimer) setVol(a, settings.volume);
+  saveSettings(); syncVolUI();
+  tvVolShow();
+}
 window.matchMedia('(max-width: 720px)').addEventListener('change', () => renderList());
+
+/* ---------- tv-stand (instelling): de radio op een tv of een computer die aan blijft ----------
+   Aan: bedienen met de afstandsbediening (← → zender, ↑ ↓ volume, OK spelen of pauze, Terug naar het gewone scherm), in
+   volledig scherm een uitlegbalk en een grote volumebalk, en na een tijd zonder bediening de rustige stand. Bij het
+   openen kan hij meteen spelen en meteen volledig scherm tonen. Wie 2 uur luistert terwijl hij uit staat, krijgt één
+   keer de vraag of hij aan moet (Nee: een week niet meer; Vraag het niet meer: nooit).
+   Afstandsbedieningen sturen niet allemaal dezelfde toetsen; Toetsen testen in Instellingen laat zien wat er binnenkomt.
+   Voor proeven: ?tvsnel in de link = de vraag na 20 s luisteren en de rustige stand na 20 s zonder bediening. */
+const TV_FAST = /[?&]tvsnel\b/.test(location.search);
+const TV_ASK_AFTER = TV_FAST ? 20e3 : 2 * 3600e3;
+const TV_BACK = ['BrowserBack', 'GoBack', 'Backspace'];
+const TV_KEYS = {
+  ArrowLeft: 'vorige zender', ArrowRight: 'volgende zender', ArrowUp: 'harder', ArrowDown: 'zachter',
+  Enter: 'spelen of pauze', ' ': 'spelen of pauze', Escape: 'terug naar het gewone scherm',
+  BrowserBack: 'terug naar het gewone scherm', GoBack: 'terug naar het gewone scherm', Backspace: 'terug naar het gewone scherm',
+  MediaPlayPause: 'spelen of pauze (via de mediaknoppen)', MediaPlay: 'spelen (via de mediaknoppen)', MediaPause: 'pauze (via de mediaknoppen)',
+  MediaStop: 'stoppen (via de mediaknoppen)', MediaTrackNext: 'volgende zender (via de mediaknoppen)', MediaTrackPrevious: 'vorige zender (via de mediaknoppen)',
+  AudioVolumeUp: 'harder (dat regelt Windows zelf)', AudioVolumeDown: 'zachter (dat regelt Windows zelf)', AudioVolumeMute: 'geluid uit (dat regelt Windows zelf)',
+  f: 'volledig scherm aan of uit', F: 'volledig scherm aan of uit', n: 'volgende zender', N: 'volgende zender'
+};
+/* de plekken waar het blok van de rustige stand heen schuift, als deel van de vrije ruimte (0 = links/boven, 1 = rechts/onder) */
+const TV_REST_POS = [[.1, .15], [.8, .75], [.2, .85], [.85, .2], [.5, .45]];
+let tvIdleAt = Date.now(), tvHintT = 0, tvVolT = 0, tvFootT = 0, tvRestPos = 0, tvRestMoveAt = 0;
+let tvListen = 0, tvTickAt = Date.now(), tvAsked = false, tvWantFull = false, tvPx = -1, tvPy = -1, tvInstallEv = null;
+const tvFs = () => settings.tv.on && view === 'fs';
+function tvTouch() { tvIdleAt = Date.now(); }
+
+function setTv(k, v) {
+  if (settings.tv[k] === v) return;
+  settings.tv[k] = v; saveSettings();
+  if (k === 'on' && !v) { tvRestSet(false); tvHint(false); tvVolHide(); }
+  if (k === 'on' && v) { tvTouch(); if (view === 'fs') tvHint(true, 8000); }
+  render();
+  placeSeg(true, { on: 'tv', start: 'tvStart', scherm: 'tvScherm', rust: 'tvRust' }[k]);
+  /* de keuzes eronder stonden verborgen: hun blokje nu op zijn plek zetten */
+  if (k === 'on' && v) { placeSeg(false, 'tvStart'); placeSeg(false, 'tvScherm'); placeSeg(false, 'tvRust'); }
+  toast({
+    on: v ? 'Tv-stand aan: ← → zender, ↑ ↓ volume, OK spelen of pauze, Terug naar het gewone scherm.' : 'Tv-stand uit.',
+    start: v === 'speel' ? 'Bij het openen speelt meteen de zender van de vorige keer.' : 'Bij het openen wacht de radio tot je op afspelen drukt.',
+    scherm: v === 'vol' ? 'Bij het openen meteen volledig scherm. De eerste knop maakt hem echt schermvullend.' : 'Bij het openen: het gewone scherm.',
+    rust: v === 'uit' ? 'Rustige stand uit.' : v === '60' ? 'Rustige stand na een uur zonder bediening.' : 'Rustige stand na 15 minuten zonder bediening.'
+  }[k]);
+}
+
+/* uitlegbalk: net boven de schaal */
+function tvHint(show, ms) {
+  clearTimeout(tvHintT);
+  const el = $('#tvHint'), on = !!show && tvFs() && !tvRest;
+  if (on) { const d = $('#dialFs').getBoundingClientRect(); el.style.bottom = Math.max(16, Math.round(innerHeight - d.top + 16)) + 'px'; }
+  el.hidden = !on;
+  if (on && ms) tvHintT = setTimeout(() => tvHint(false), ms);
+}
+/* volumebalk: net onder de bovenbalk */
+function tvVolShow() {
+  if (!tvFs() || tvRest) return;
+  const el = $('#tvVol'), pct = Math.round(settings.volume * 100);
+  el.style.top = Math.round($('#lcdFs .lcd-top').getBoundingClientRect().bottom + 14) + 'px';
+  el.querySelector('.tv-vol-bar i').style.width = pct + '%';
+  $('[data-role="tvVolTxt"]').textContent = 'Volume ' + pct + '%';
+  el.hidden = false;
+  clearTimeout(tvVolT); tvVolT = setTimeout(tvVolHide, 1600);
+}
+function tvVolHide() { clearTimeout(tvVolT); $('#tvVol').hidden = true; }
+
+/* rustige stand */
+function tvRestSet(on) {
+  if (tvRest === on) return;
+  tvRest = on;
+  document.body.classList.toggle('tv-rest', on);
+  $('#tvRest').hidden = !on;
+  clearTimeout(tvFootT);
+  if (on) {
+    closeVol(); tvHint(false); tvVolHide();
+    const foot = $('#tvRest .rest-foot'); foot.classList.remove('gone');
+    tvFootT = setTimeout(() => foot.classList.add('gone'), 30000);
+    tvRestPos = Math.floor(Math.random() * TV_REST_POS.length); tvRestMoveAt = Date.now();
+    tvRestRender(true);
+    $('#tvRest .tv-rest-wake').focus({ preventScroll: true });
+  } else {
+    tvTouch();
+    if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#tvRest')) document.activeElement.blur();
+    tvHint(true, 4000);
+  }
+  heartSync(); renderNp();   /* balkjes en hartslag stil of weer aan */
+}
+function tvRestNow() { closeLocPop(); if (view !== 'fs') enterFs(); tvRestSet(true); }
+function tvRestRender(place) {
+  if (!tvRest) return;
+  let tn = '';
+  try { tn = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+  const set = (role, txt) => { const el = $('[data-role="' + role + '"]'); if (el.textContent !== txt) el.textContent = txt; return el; };
+  set('restTime', tn);
+  const st = tuningTo || current, v = npView(st);
+  setCoverBox($('[data-role="restCover"]'), v, st, false);
+  const tag = set('restTag', v.past ? 'Net gedraaid' : v.prog ? 'Programma' : '');
+  tag.hidden = !tag.textContent;
+  set('restTitle', v.song || v.prog ? v.title : st ? st.name : 'Zenderhopper').classList.toggle('past', !!v.past);
+  set('restArtist', v.song ? v.artist : '');
+  set('restSt', [v.song || v.prog ? st.name : '', st && fmMap[st.id] ? fmMap[st.id].mhz.toFixed(1) + ' MHz' : '', !intent ? 'gepauzeerd' : ''].filter(Boolean).join(' · '));
+  /* elke minuut naar een andere plek, binnen het scherm */
+  if (!place && Date.now() - tvRestMoveAt < 60000) return;
+  if (!place) { tvRestPos = (tvRestPos + 1) % TV_REST_POS.length; tvRestMoveAt = Date.now(); }
+  const b = $('#tvRest .rest-b'), p = TV_REST_POS[tvRestPos];
+  const x = Math.max(0, innerWidth - b.offsetWidth - 48) * p[0] + 24, y = Math.max(0, innerHeight - b.offsetHeight - 96) * p[1] + 24;
+  if (place) b.classList.add('instant');
+  b.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+  if (place) { void b.offsetWidth; b.classList.remove('instant'); }
+}
+
+/* de vraag na 2 uur luisteren */
+function tvAskShow() {
+  tvAsked = true;
+  const box = $('#tvAsk'); box.hidden = false;
+  /* de focus op Ja, zodat OK op de afstandsbediening meteen antwoordt; niet als je net in een (zichtbaar) veld typt */
+  const ae = document.activeElement;
+  const typing = ae && ae.matches && ae.matches('input, textarea, select, [contenteditable]') && ae.getClientRects().length > 0;
+  if (!typing) $('[data-tvask="ja"]', box).focus({ preventScroll: true });
+}
+function tvAskAnswer(a) {
+  $('#tvAsk').hidden = true;
+  if (a === 'ja') { setTv('on', true); return; }
+  settings.tvAsk = a === 'nooit' ? 'nooit' : Date.now() + 7 * 864e5; saveSettings();
+  toast(a === 'nooit' ? 'Ik vraag het niet meer. De tv-stand staat onder Instellingen, bij Op de tv.' : 'Goed. Je kunt de tv-stand altijd aanzetten onder Instellingen, bij Op de tv.');
+}
+
+/* elke seconde: luistertijd tellen (ook als de computer de klok in de achtergrond trager laat lopen), de vraag, de rustige stand */
+function tvTick() {
+  const now = Date.now(), dt = Math.min(65e3, Math.max(0, now - tvTickAt));
+  tvTickAt = now;
+  if (intent && !tuningTo && activeDeck()) tvListen += dt;
+  if (!settings.tv.on && !tvAsked && tvListen >= TV_ASK_AFTER && settings.tvAsk !== 'nooit' && now >= settings.tvAsk
+    && $('#modal').hidden && $('#locPop').hidden && $('#helpPanel').hidden) tvAskShow();
+  const rustMs = TV_FAST ? 20e3 : Number(settings.tv.rust) * 60e3;
+  if (!tvRest && tvFs() && settings.tv.rust !== 'uit' && !document.hidden && $('#modal').hidden && $('#tvAsk').hidden && now - tvIdleAt >= rustMs) tvRestSet(true);
+  if (tvRest && !document.hidden) tvRestRender(false);
+}
+
+/* toetsentest in Instellingen: laat zien welke knop de computer binnenkrijgt en wat de radio ermee doet */
+function tvKeyTest(on) {
+  const box = $('#tvKeyBox');
+  box.hidden = !on;
+  $$('[data-act="tvKeys"]').forEach(b => b.setAttribute('aria-expanded', String(!!on)));
+  if (!on) return;
+  box.textContent = 'Klik hier en druk dan op een knop van je afstandsbediening. Je ziet welke knop de computer binnenkrijgt en wat de radio ermee doet.';
+  box.focus({ preventScroll: true });
+}
+$('#tvKeyBox').addEventListener('keydown', e => {
+  if (e.key === 'Tab') return;
+  e.preventDefault(); e.stopPropagation();
+  const name = e.key === ' ' ? 'Spatie' : e.key === 'Unidentified' || !e.key ? 'onbekend (code ' + e.keyCode + ')' : e.key;
+  const what = TV_KEYS[e.key] || 'doet nu nog niets. Geef de naam door, dan koppelen we hem.';
+  e.currentTarget.innerHTML = 'Laatste knop: <b>' + esc(name) + '</b> → ' + esc(what);
+});
+
+/* als app installeren: Chrome en Edge op de computer bieden dat aan zodra de site een manifest heeft */
+const tvIsApp = () => !!(window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); tvInstallEv = e; });
+window.addEventListener('appinstalled', () => { tvInstallEv = null; toast('Zenderhopper staat nu als app op deze computer. Zet hem in chrome://apps (rechtsklik) op Starten bij inloggen.'); });
+async function tvInstall() {
+  if (tvIsApp()) { toast('Je gebruikt Zenderhopper al als app.'); return; }
+  if (!tvInstallEv) { toast('Installeren kan in Chrome of Edge op een computer: klik op het installeer-icoontje rechts in de adresbalk, of kies Installeren in het menu.'); return; }
+  const ev = tvInstallEv; tvInstallEv = null;
+  try { ev.prompt(); const r = await ev.userChoice; if (r && r.outcome !== 'accepted') toast('Niet geïnstalleerd. Het kan later nog via deze knop of de adresbalk.'); } catch (err) {}
+}
+
+/* de toetsen van de afstandsbediening; vóór de gewone toetsen (capture), zodat de rustige stand en de vraag voorgaan */
+document.addEventListener('keydown', e => {
+  tvTouch();
+  /* rustige stand: elke knop maakt alleen wakker */
+  if (tvRest) { e.preventDefault(); e.stopImmediatePropagation(); tvRestSet(false); return; }
+  const ask = $('#tvAsk');
+  if (!ask.hidden) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); tvAskAnswer('nee'); return; }
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+      /* met de pijltjes langs de drie knoppen */
+      e.preventDefault(); e.stopImmediatePropagation();
+      const bs = $$('[data-tvask]', ask), i = bs.indexOf(document.activeElement);
+      const d = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
+      bs[i < 0 ? 0 : (i + d + bs.length) % bs.length].focus();
+      return;
+    }
+  }
+  if (!settings.tv.on || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if (t.closest && t.closest('input, select, textarea, [contenteditable], #tvKeyBox, #tvAsk')) return;
+  if (!$('#modal').hidden || !$('#locPop').hidden || !$('#helpPanel').hidden) return;
+  /* de eerste knop maakt het volle scherm echt schermvullend (dat mag de browser pas na een knop of klik) */
+  if (view === 'fs' && tvWantFull && e.key !== 'Escape') {
+    tvWantFull = false;
+    const el = document.documentElement;
+    if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {});
+  }
+  const k = e.key, fs = view === 'fs';
+  if (k === 'ArrowLeft' || k === 'ArrowRight') {
+    if (t.closest && t.closest('#knob, .dial')) return;   /* daar stem je zelf af */
+    e.preventDefault();
+    if (fs) { fsPick(); fsPickLater(); }
+    step(k === 'ArrowLeft' ? -1 : 1);
+    tvHint(true, 4000);
+  } else if (fs && (k === 'ArrowUp' || k === 'ArrowDown')) {
+    /* in volledig scherm altijd volume, ook als de focus op een knop staat */
+    e.preventDefault(); e.stopImmediatePropagation();
+    volStep(k === 'ArrowUp' ? 1 : -1);
+    tvHint(true, 4000);
+  } else if (k === 'Enter' || k === ' ') {
+    /* OK: in volledig scherm altijd spelen of pauze; daarbuiten alleen als er geen knop de focus heeft */
+    if (!fs && t !== document.body) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    toggle();
+    tvHint(true, 4000);
+  } else if (TV_BACK.includes(k) && fs) { e.preventDefault(); exitFs(); }
+}, true);
+/* klikken, scrollen en een flinke muisbeweging tellen als bediening (een muis die stilligt maar 'beweegt' omdat het beeld
+   verandert niet); de eerste klik in volledig scherm maakt hem ook echt schermvullend */
+document.addEventListener('pointerdown', () => {
+  tvTouch();
+  if (view === 'fs' && tvWantFull) {
+    tvWantFull = false;
+    const el = document.documentElement;
+    if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {});
+  }
+}, true);
+document.addEventListener('wheel', () => { tvTouch(); if (tvRest) tvRestSet(false); }, { passive: true, capture: true });
+document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  const first = tvPx < 0, far = Math.abs(e.clientX - tvPx) + Math.abs(e.clientY - tvPy) >= 12;
+  if (!first && !far) return;
+  tvPx = e.clientX; tvPy = e.clientY;
+  if (first) return;
+  tvTouch();
+  if (tvRest) tvRestSet(false);
+}, { passive: true });
+window.addEventListener('resize', () => { if (tvRest) tvRestRender(true); });
+
+/* bij het openen: meteen volledig scherm en/of meteen spelen */
+function tvBoot() {
+  if (!settings.tv.on) return;
+  if (settings.tv.scherm === 'vol') { enterFs(); tvWantFull = !document.fullscreenElement; }
+  if (settings.tv.start === 'speel') start();
+}
 
 /* klok: telt af en wisselt op tijd (alleen in Shuffle) */
 setInterval(() => {
@@ -3957,6 +4368,7 @@ setInterval(() => {
   vizWatch();
   syncFocus();
   if (!document.hidden) { renderClock(); renderNp(); }
+  tvTick();
 }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) renderClock(); });
 
@@ -3965,6 +4377,7 @@ makeDial($('#dialFs'));
 $$('.seg').forEach(s => s.insertAdjacentHTML('afterbegin', '<span class="seg-thumb" aria-hidden="true"></span>'));
 render();
 placeSeg(false);
+tvBoot();   /* tv-stand: meteen volledig scherm en/of meteen spelen */
 telOnce('bezoek');   /* anonieme teller, zie bij WORKER_URL */
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeSeg(false));
 })();

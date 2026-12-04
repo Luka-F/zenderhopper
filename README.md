@@ -13,6 +13,7 @@ Online radio met een grote frequentieschaal. Luister gewoon naar één zender, o
 - **Instellingen:** één knop op de radio met je locatie, de geluidskwaliteit en Nederland.FM / Alle zenders.
 - **Volume:** tik op het luidsprekerknopje naast de afspeelknop en het schuift uit tot een volumebalk. Na een paar seconden, of als je ernaast tikt, gaat hij weer dicht. Op een iPhone regelt een website het volume niet; daar zet het knopje het geluid uit en aan en gebruik je de volumeknoppen van je telefoon.
 - **Volledig scherm** met een draaiknop, en een zwevende mini-speler. In volledig scherm blijft het scherm aan, zodat je tv, monitor of tablet niet op zwart gaat.
+- **Tv-stand:** voor een tv of een computer die aan blijft (Instellingen → Op de tv). Bedienen met de afstandsbediening (← → zender, ↑ ↓ volume, OK spelen of pauze, Terug naar het gewone scherm), bij het openen meteen spelen in volledig scherm, en na een tijd zonder bediening een rustig scherm met klok en titel dat elke minuut iets verschuift. Met *Als app installeren* zet Chrome hem als eigen app neer. Wie twee uur luistert krijgt één keer de vraag of de tv-stand aan moet.
 - **Over deze site:** het vraagteken rechtsonder legt uit waar Zenderhopper voor is en hoe het technisch werkt.
 - Je lijst en instellingen blijven in je eigen browser bewaard; met *Lijst exporteren* maak je een reservekopie.
 
@@ -23,3 +24,5 @@ Bronnen: zenderlijsten van nederland.fm en radio.nl, FM-zendmasten uit het Anten
 De site bestaat uit `index.html` en `zenders-data.js`, zonder server of account. Download je ze allebei naar dezelfde map en open je `index.html` lokaal, dan werken ook zenders die alleen een onbeveiligde http-stream hebben.
 
 **Meettest (voor wie eraan werkt):** `node tools/meet.js` opent een aparte test-Chrome met de site uit deze map en meet per Beweging-stand hoeveel beelden per seconde Chrome tekent (Vol ~60, Licht hooguit 30, Uit bijna 0) en hoeveel processortijd dat kost, plus het eerste bezoek in KB en fouten in de console. Hij vergelijkt met `tools/meet-basis.json`; `--bewaar` maakt een nieuwe basis. Nodig: Node 22+ en Chrome. Laat het scherm aan en sluit andere tabbladen met geluid of animaties tijdens het meten.
+
+**Tv-stand testen:** met `?tvsnel` achter het adres komen de vraag na 2 uur luisteren en de rustige stand al na 20 seconden.
