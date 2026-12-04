@@ -788,6 +788,12 @@ body.look-sfeer #lcdMain .sfeer-pill,body.fs-sfeer #lcdFs .sfeer-pill{display:fl
 #lcdFs .sfeer-pill-t{font-size:17px}
 .sfeer-pill-t b{font-weight:600}
 .sfeer-pill-t span{color:#C9CED4}
+/* net gedraaid of programma: een vast labeltje vóór de titel. Achteraan de regel viel het weg zodra die werd afgekapt
+   (in de pil op het beginscherm is er vaak maar ~200 px voor titel en artiest) */
+.np-tag{flex:none;padding:3px 8px;border-radius:999px;font:600 10px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--amber);background:rgba(244,162,30,.12);box-shadow:inset 0 0 0 1px rgba(244,162,30,.32)}
+#lcdFs .np-tag{font-size:11px;padding:4px 9px}
+.mini-np .np-tag{padding:2px 6px;font-size:9px}
+.sfeer-pill.past .sfeer-pill-t,.mini-np.past span:last-child{opacity:.55;transition:opacity .4s}
 /* sfeer op het beginscherm: geen plaat en geen titel naast de knoppen, die staan nu in de pil */
 body.look-sfeer .deck .plaat,body.look-sfeer .deck .np-cover,body.look-sfeer .deck .np-now{display:none}
 body.look-sfeer .deck{grid-template-columns:auto;grid-template-areas:"ctl"}
@@ -886,6 +892,7 @@ body.lite .tune-in,body.lite .logo.swap-in{animation:none}
         <div class="sfeer-pill" aria-live="polite">
           <span class="sfeer-pill-c" data-role="pillCover" aria-hidden="true"></span>
           <span class="zh-eq" data-role="npEq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="np-tag" data-role="npTag" hidden></span>
           <span class="sfeer-pill-t" data-role="pillText"><b data-role="pillTitle"></b><span data-role="pillSub"></span></span>
         </div>
         <div class="lcd-right">
@@ -1212,6 +1219,7 @@ body.lite .tune-in,body.lite .logo.swap-in{animation:none}
       <div class="sfeer-pill" aria-live="polite">
         <span class="sfeer-pill-c" data-role="pillCover" aria-hidden="true"></span>
         <span class="zh-eq" data-role="npEq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="np-tag" data-role="npTag" hidden></span>
         <span class="sfeer-pill-t" data-role="pillText"><b data-role="pillTitle"></b><span data-role="pillSub"></span></span>
       </div>
       <span class="fs-time tab" id="fsTime"></span>
@@ -1337,7 +1345,7 @@ body.lite .tune-in,body.lite .logo.swap-in{animation:none}
         <div style="min-width:0;flex:1">
           <div class="mini-st" data-role="miniStatus">Uit</div>
           <div class="mini-name" data-role="name"></div>
-          <div class="mini-np" data-role="miniNp" hidden><span class="zh-eq" data-role="npEq"><i></i><i></i><i></i><i></i></span><span data-role="miniNpText"></span></div>
+          <div class="mini-np" data-role="miniNp" hidden><span class="zh-eq" data-role="npEq"><i></i><i></i><i></i><i></i></span><span class="np-tag" data-role="npTag" hidden></span><span data-role="miniNpText"></span></div>
         </div>
       </div>
       <div class="strip" data-role="strip" aria-hidden="true"></div>
@@ -2758,9 +2766,12 @@ function renderNp() {
       el.hidden = v.st === 'none';
       if (fresh) { el.classList.remove('np-in'); void el.offsetWidth; el.classList.add('np-in'); }
     });
-    const line = v.song ? v.title + ' · ' + v.artist + (v.past ? ' · net gedraaid' : '') : v.prog ? v.title : '';   /* zwevende mini-speler; past zit via v.label in de sleutel */
-    qa('[data-role="miniNp"]').forEach(el => el.hidden = !line);
+    const line = v.song ? v.title + ' · ' + v.artist : v.prog ? v.title : '';   /* zwevende mini-speler; past zit via v.label in de sleutel */
+    qa('[data-role="miniNp"]').forEach(el => { el.hidden = !line; el.classList.toggle('past', !!v.past); });
     qa('[data-role="miniNpText"]').forEach(el => el.textContent = line);
+    /* pil en mini-speler: net gedraaid of programma als vast labeltje vóór de titel, niet achteraan waar het wordt afgekapt */
+    const tag = v.past ? 'Net gedraaid' : v.prog ? 'Programma' : '';
+    qa('[data-role="npTag"]').forEach(el => { el.textContent = tag; el.hidden = !tag; });
   }
   /* de balkjes volgen het geluid, niet de titel: zolang de radio speelt bewegen ze, ook tijdens reclame of nieuws */
   const sounding = intent && !tuningTo && !!activeDeck();
@@ -2782,7 +2793,8 @@ function renderNp() {
     el.style.visibility = v.st === 'none' ? 'hidden' : '';
     el.title = v.title && v.artist ? v.title + ' — ' + v.artist : v.title;
     el.querySelector('[data-role="pillTitle"]').textContent = v.st === 'laden' ? '· · ·' : v.title;
-    el.querySelector('[data-role="pillSub"]').textContent = v.song ? '  ·  ' + v.artist + (v.past ? '  ·  net gedraaid' : '') : v.prog ? '  ·  programma' : '';
+    el.querySelector('[data-role="pillSub"]').textContent = v.song ? '  ·  ' + v.artist : '';
+    el.classList.toggle('past', !!v.past);
   });
   /* gloed (instelling): kleur van de zender met de wazige hoes erover; vol als hij speelt, half op pauze, bijna weg bij afstemmen */
   if (settings.glow) {

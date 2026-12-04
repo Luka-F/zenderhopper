@@ -21,3 +21,5 @@ Sneltoetsen: `spatie` afspelen/pauze, `N` volgende zender, `F` volledig scherm, 
 Bronnen: zenderlijsten van nederland.fm en radio.nl, FM-zendmasten uit het Antenneregister van de RDI, plaatsen en postcodes via PDOK.
 
 De site bestaat uit `index.html` en `zenders-data.js`, zonder server of account. Download je ze allebei naar dezelfde map en open je `index.html` lokaal, dan werken ook zenders die alleen een onbeveiligde http-stream hebben.
+
+**Meettest (voor wie eraan werkt):** `node tools/meet.js` opent een aparte test-Chrome met de site uit deze map en meet per Beweging-stand hoeveel beelden per seconde Chrome tekent (Vol ~60, Licht hooguit 30, Uit bijna 0) en hoeveel processortijd dat kost, plus het eerste bezoek in KB en fouten in de console. Hij vergelijkt met `tools/meet-basis.json`; `--bewaar` maakt een nieuwe basis. Nodig: Node 22+ en Chrome. Laat het scherm aan en sluit andere tabbladen met geluid of animaties tijdens het meten.

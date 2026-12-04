@@ -1,0 +1,116 @@
+{
+  "datum": "2026-12-04 15:07",
+  "url": "lokaal",
+  "sec": 6,
+  "venster": "1440x900",
+  "processor": "12th Gen Intel(R) Core(TM) i5-1235U",
+  "eersteBezoek": {
+    "kb": 308,
+    "bestanden": 12,
+    "grootste": [
+      "/s/bricolagegrotesque/v9/3y9K6as8bTXq_nANBjzKo3I 75 KB",
+      "/ 75 KB",
+      "/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932- 45 KB",
+      "/zenders-data.js 43 KB"
+    ]
+  },
+  "metingen": [
+    {
+      "scherm": "gewoon",
+      "beweging": "vol",
+      "beeldenPerSec": 53,
+      "cpu": {
+        "tot": 180.2,
+        "browser": 37.3,
+        "renderer": 69,
+        "gpu": 60.1,
+        "network.mojom.networkservice": 9.7,
+        "storage.mojom.storageservice": 0,
+        "audio.mojom.audioservice": 4.1
+      },
+      "animaties": 2,
+      "echteBalkjes": true
+    },
+    {
+      "scherm": "gewoon",
+      "beweging": "licht",
+      "beeldenPerSec": 27,
+      "cpu": {
+        "tot": 89.7,
+        "browser": 8.6,
+        "renderer": 39.9,
+        "gpu": 34.7,
+        "network.mojom.networkservice": 1.9,
+        "storage.mojom.storageservice": 0.6,
+        "audio.mojom.audioservice": 4
+      },
+      "animaties": 0,
+      "echteBalkjes": true
+    },
+    {
+      "scherm": "gewoon",
+      "beweging": "uit",
+      "beeldenPerSec": 1,
+      "cpu": {
+        "tot": 23.8,
+        "browser": 5.8,
+        "renderer": 10.8,
+        "gpu": 2.3,
+        "network.mojom.networkservice": 0.9,
+        "storage.mojom.storageservice": 0,
+        "audio.mojom.audioservice": 4
+      },
+      "animaties": 0,
+      "echteBalkjes": false
+    },
+    {
+      "scherm": "volledig",
+      "beweging": "vol",
+      "beeldenPerSec": 47,
+      "cpu": {
+        "tot": 159,
+        "browser": 3.9,
+        "renderer": 74.6,
+        "gpu": 74.5,
+        "network.mojom.networkservice": 1.1,
+        "storage.mojom.storageservice": 0,
+        "audio.mojom.audioservice": 4.8
+      },
+      "animaties": 3,
+      "echteBalkjes": true
+    },
+    {
+      "scherm": "volledig",
+      "beweging": "licht",
+      "beeldenPerSec": 31,
+      "cpu": {
+        "tot": 90.5,
+        "browser": 1.5,
+        "renderer": 46.2,
+        "gpu": 36.7,
+        "network.mojom.networkservice": 1.7,
+        "storage.mojom.storageservice": 0.1,
+        "audio.mojom.audioservice": 4.4
+      },
+      "animaties": 0,
+      "echteBalkjes": true
+    },
+    {
+      "scherm": "volledig",
+      "beweging": "uit",
+      "beeldenPerSec": 1,
+      "cpu": {
+        "tot": 19.3,
+        "browser": 2.3,
+        "renderer": 10.5,
+        "gpu": 1.9,
+        "network.mojom.networkservice": 0.9,
+        "storage.mojom.storageservice": 0,
+        "audio.mojom.audioservice": 3.8
+      },
+      "animaties": 0,
+      "echteBalkjes": false
+    }
+  ],
+  "fouten": []
+}
