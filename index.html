@@ -2172,7 +2172,7 @@ async function tuneTo(st, opts = {}) {
 /* zelfde zender op een ander deck zetten (meten aan of uit), zonder dat de wisseltijd opnieuw begint */
 function retuneSame() {
   if (!current || !intent || tuningTo) return;
-  if (nextAt) pausedRemaining = Math.max(0, nextAt - Date.now());
+  if (nextAt) pausedRemaining = Math.max(1, nextAt - Date.now());   /* wachtte hij al op het einde van het nummer, dan blijft dat zo */
   tuneTo(current, { resume: true, manual: true });
 }
 function start() {
@@ -2870,8 +2870,9 @@ function npFetch(st, src) {
    - Qmusic en JOE (DPG): het nummer zit 24 s na de begintijd in de stream (3 metingen, 24,0 tot 24,4 s)
    - Talpa e.a. (Triton): 7 tot 8 s na de begintijd (8 metingen bij 538, Sky, Veronica en Radio 10); hun API meldt een
      nummer zelf pas 6 tot 17 s na de begintijd, dus daar is de titel zelden te vroeg
-   VOOR NU UIT (0): titel en hoes wisselen zodra de zender het nieuwe nummer meldt. Terugzetten met de gemeten waarden:
-   { triton: 10000, dpg: 26000 } */
+   VOOR NU UIT (0): titel en hoes wisselen zodra de zender het nieuwe nummer meldt. Terugzetten: NP_LAG = NP_HEAR.
+   Slim wisselen (shufAt) gebruikt NP_HEAR wel: dat gaat om het geluid, niet om de titel. */
+const NP_HEAR = { triton: 10000, dpg: 26000 };
 const NP_LAG = { triton: 0, dpg: 0 };
 function npAudible(r, src, now) {
   const lag = NP_LAG[src.slice(0, src.indexOf(':'))] || 0;
@@ -2892,7 +2893,15 @@ function npPeek(st, src) {
     npStore(st.id, res.r ? npAudible(res.r, src, now) : { kind: 'leeg', at: now });
   });
 }
-/* elke seconde: is een titel aan vernieuwing toe? spelend om de 25 s (met Data sparen 60 s), gepauzeerd om de 3 min */
+/* elke seconde: is een titel aan vernieuwing toe? spelend om de 25 s (met Data sparen 60 s), gepauzeerd om de 3 min.
+   Slim wisselen: vanaf 10 s voor de wisseltijd, zolang het einde van het nummer niet bekend is, om de 6 s (Data sparen
+   15 s), zodat hij snel ziet dat het nummer voorbij is */
+function npEvery(st, e) {
+  const slow = settings.quality === 'zuinig';
+  if (!intent) return 180000;
+  if (settings.mode === 'shuffle' && nextAt && st === current && Date.now() >= nextAt - 10000 && !(e && e.kind === 'song' && e.start && e.dur)) return slow ? 15000 : 6000;
+  return slow ? 60000 : 25000;
+}
 function npCheck() {
   /* is het volgende nummer nu te horen? dan doorschuiven (de hoes ligt al klaar) */
   for (const id in npMap) {
@@ -2905,7 +2914,7 @@ function npCheck() {
   const slow = settings.quality === 'zuinig';
   if (src && npBusy !== st.id) {
     const e = npMap[st.id];
-    if (!e || Date.now() - e.at >= (intent ? (slow ? 60000 : 25000) : 180000)) { npFetch(st, src); return; }
+    if (!e || Date.now() - e.at >= npEvery(st, e)) { npFetch(st, src); return; }
   }
   if (settings.mode !== 'shuffle' || npBusy || npPeekBusy || document.hidden) return;
   const nx = peekNext(), nsrc = npSrc(nx);
@@ -3625,6 +3634,11 @@ function renderClock() {
   let txt, frac = 0, cap = 'Hierna', left = '', fsTxt;
   if (settings.mode === 'radio') txt = 'blijft op deze zender';
   else if (tuningTo) { txt = 'afstemmen…'; left = '…'; fsTxt = 'afstemmen…'; }
+  else if (shufWaiting() && shufAt(Date.now()) > Date.now()) {
+    /* de wisseltijd is om, maar er speelt nog een nummer (slim wisselen): met de resterende tijd als die bekend is */
+    const at = shufAt(Date.now()), rest = at === Infinity ? '' : fmt(at - Date.now());
+    txt = 'wissel na dit nummer' + (rest ? ' · ' + rest : ''); frac = 1; cap = 'Na dit nummer'; left = rest; fsTxt = 'na dit nummer' + (rest ? ' · ' + rest : '');
+  }
   else if (intent && nextAt) { const ms = Math.max(0, nextAt - Date.now()); txt = 'wissel over ' + fmt(ms); frac = clamp01(1 - ms / intervalMs()); cap = 'Hierna · over'; left = fmt(ms); fsTxt = 'over ' + fmt(ms); }
   else if (!intent && pausedRemaining && current) { txt = 'gepauzeerd · nog ' + fmt(pausedRemaining); left = 'gepauzeerd'; fsTxt = 'gepauzeerd'; }
   else txt = 'wisselt elke ' + fmtMin(settings.minutes) + ' min';
@@ -5238,9 +5252,34 @@ function tvBoot() {
   if (settings.tv.start === 'speel') start();
 }
 
+/* slim wisselen (Shuffle): nooit midden in een nummer. Is de wisseltijd om terwijl er een nummer speelt, dan wacht hij
+   tot het uit is. Meldt de zender begin en lengte (zoals Talpa, Qmusic/JOE, Radioplayer, Classic), dan wisselt hij precies
+   als het nummer in wat je hoort afloopt (NP_HEAR: zo ver loopt het geluid achter op de begintijd); anders zodra de
+   titel wisselt (npEvery kijkt dan om de 6 s). Meteen wisselen bij een programma, reclame, een zender zonder titels, of
+   een nummer dat net begonnen is (hooguit 15 s). Hooguit 8 minuten wachten; duurt het nummer langer, dan meteen. */
+const SHUF_MAX = 8 * 60000, SHUF_NEW = 15000, SHUF_LEAD = 1000;
+let shufW = null;   /* het nummer waarop hij wacht: { due, id, key } */
+const npHear = st => { const s = npSrc(st) || ''; return NP_HEAR[s.slice(0, s.indexOf(':'))] || 0; };
+/* wanneer wisselen, als de wisseltijd om is: 0 = nu, een tijdstip, of Infinity (als de titel wisselt) */
+function shufAt(now) {
+  if (now - nextAt >= SHUF_MAX) return 0;
+  const st = current, e = st && npSrc(st) ? npMap[st.id] : null;
+  if (!e || e.kind !== 'song' || npPast(e)) return 0;
+  const key = coverKey(e);
+  if (!shufW || shufW.due !== nextAt || shufW.id !== st.id) shufW = { due: nextAt, id: st.id, key };
+  /* begin zoals je het hoort; alleen bij zenders die ook de lengte melden (de andere tijden zijn niet precies genoeg) */
+  const s = e.start && e.dur ? e.start + npHear(st) : 0;
+  if (s && now < s) return s - SHUF_LEAD;   /* de zender meldt dit nummer al, maar je hoort nog wat ervoor kwam */
+  if (s && now - s < SHUF_NEW) return 0;
+  if (key !== shufW.key) return 0;   /* het nummer waarop hij wachtte is voorbij */
+  if (s) return s + e.dur > nextAt + SHUF_MAX ? 0 : s + e.dur - SHUF_LEAD;
+  return Infinity;
+}
+const shufWaiting = () => settings.mode === 'shuffle' && intent && !!nextAt && !tuningTo && Date.now() >= nextAt;
+
 /* klok: telt af en wisselt op tijd (alleen in Shuffle) */
 setInterval(() => {
-  if (settings.mode === 'shuffle' && intent && nextAt && !tuningTo && dragF == null && dragP == null && Date.now() >= nextAt) { nextAt = 0; hop(); }
+  if (shufWaiting() && dragF == null && dragP == null && Date.now() >= shufAt(Date.now())) { nextAt = 0; shufW = null; hop(); }
   npCheck();
   vizWatch();
   syncFocus();

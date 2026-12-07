@@ -22,6 +22,15 @@ In de kop van `index.html`:
 
 Het plaatje is gemaakt in de stijl van de site: het icoon, de naam, een regel uitleg en de FM-schaal met de naald. Bij een eigen domein moeten de adressen in canonical en `og:` mee veranderen. `bedien.html` had al `noindex`.
 
+## Slim wisselen: gebouwd
+In Shuffle wisselt hij nooit midden in een nummer. Is de wisseltijd om terwijl er een nummer speelt, dan wacht hij tot het uit is; bij Hierna staat dan *Na dit nummer*, met de resterende tijd als die bekend is (`shufAt` in `index.html`).
+- **Zender meldt begin en lengte** (Talpa, Qmusic/JOE, Radioplayer, Classic): wisselen 1 s voordat het nummer afloopt in wat je hoort. Het geluid loopt achter op de begintijd: Talpa 10 s, Qmusic/JOE 26 s (`NP_HEAR`, gemeten; los van `NP_LAG`, dat voor de titel blijft uitstaan). Bij Radioplayer en Classic is dat niet gemeten en rekent hij met 0: daar kan hij een paar seconden te vroeg wisselen. Meldt de zender het volgende nummer al terwijl je het vorige nog hoort, dan wisselt hij als dat volgende begint.
+- **Alleen een titel** (NPO en andere streams, KEXP, Arrow, onlineradiobox): wisselen zodra de titel verandert. Vanaf 10 s voor de wisseltijd vraagt hij de titel daarvoor om de 6 s op (Data sparen: 15 s), in plaats van om de 25 s.
+- **Meteen wisselen:** bij een programma, reclame, een zender zonder titels, een nummer dat net begonnen is (hooguit 15 s), of een nummer dat nog meer dan 8 minuten duurt. Langer dan 8 minuten wacht hij nooit.
+- Zelf op Volgende drukken wisselt altijd meteen.
+
+Getest met een nagebootste klok en nagebootste titels van 538, Qmusic en NPO Radio 2 (zeven gevallen, ook op 375 px breed).
+
 ## Later
 - **Net gedraaid-lijst:** de laatste nummers per zender, met een link naar Spotify of Apple Music.
 - **Slaaptimer:** na een gekozen tijd zachtjes uit.

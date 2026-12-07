@@ -15,7 +15,7 @@ Meer uitleg staat hieronder bij elk punt.
 ## Wat Zenderhopper kan
 
 - **Nederland of Internationaal:** met de schakelaar bovenin wissel je de hele radio tussen Nederlandse zenders (met echte FM-frequenties) en een set bekende buitenlandse zenders zoals Studio Brussel, BBC Radio 6 Music, FIP en KEXP. Elke kant heeft een eigen Mijn lijst.
-- **Radio of Shuffle:** in Radio kies je zelf een zender en blijft die spelen. In Shuffle wisselt hij tussen de zenders in Mijn lijst die in rotatie staan; je stelt zelf in na hoeveel minuten.
+- **Radio of Shuffle:** in Radio kies je zelf een zender en blijft die spelen. In Shuffle wisselt hij tussen de zenders in Mijn lijst die in rotatie staan; je stelt zelf in na hoeveel minuten. Hij wisselt nooit midden in een nummer: is de tijd om terwijl er een nummer speelt, dan wacht hij tot het uit is (hooguit 8 minuten), en bij "Hierna" staat dan *Na dit nummer*.
 - **Nederland.FM of Alle zenders:** alle zenders van nederland.fm, of daarbovenop ook die van radio.nl, zoals de regionale omroepen.
 - **Echte FM-frequenties:** de schaal toont wat je op jouw plek via FM ontvangt. Bij je eerste bezoek vraagt de site waar je luistert: gebruik je locatie of typ een woonplaats of postcode. Kies je niets, dan is Amsterdam de standaard en staat er een vraagteken achter MHz. Onder de zendernaam zie je via welke zendmast je luistert. Schuif voorbij 108 MHz en je komt bij de zenders die hier geen FM hebben en via internet spelen; helemaal links ga je terug naar FM.
 - **Zenders kiezen:** tegels om zenders in Mijn lijst te zetten, plus zoeken in de open database van [radio-browser.info](https://www.radio-browser.info/) en een eigen stream-adres toevoegen.
