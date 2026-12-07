@@ -214,7 +214,7 @@ function connect() {
       controls(radio);
       if (!radio) status = null;
       show();
-    } else if (m.t === 'status') { status = m; radio = true; conn('Verbonden met de radio', 'on'); controls(true); show(); flush(); }
+    } else if (m.t === 'status') { status = m; skew = m.nu > 0 ? m.nu - Date.now() : 0; radio = true; conn('Verbonden met de radio', 'on'); controls(true); show(); flush(); }
     else if (m.t === 'melding' && typeof m.m === 'string') say(m.m.slice(0, 300), 9000);
   };
   w.onclose = () => {
@@ -266,15 +266,16 @@ window.addEventListener('hashchange', () => {
    geluidje zolang de radio speelt, en geeft hij via de Media Session van de browser door wat er speelt; spelen, pauze,
    vorige en volgende gaan naar de radio. Een keuze, want ander geluid op de telefoon stopt dan, en de volumeknoppen van
    de telefoon regelen het stille geluidje en niet de radio. Het geluidje volgt de radio alleen bij een wissel (speelt,
-   gepauzeerd), zodat een andere app die het geluid heeft overgenomen het niet bij elk nieuw nummer kwijtraakt. */
+   gepauzeerd), zodat een andere app die het geluid heeft overgenomen het niet bij elk nieuw nummer kwijtraakt.
+   De tijdlijn in het mediavenster is die van het echte nummer, als de radio begin en lengte kent (msTijd). */
 const MS = 'mediaSession' in navigator && typeof MediaMetadata === 'function';
 const MS_KEY = 'zenderhopper.bediening.vergrendelscherm';
 const ICON_URL = new URL('apple-touch-icon.png', location.href).href;
 const STIL = 50e3;   /* ping elke 40 s, dus zo lang zonder bericht = verbinding dood */
-let msWant = false, msOn = false, msAudio = null, msWas = null, msKey = '', pend = null;
+let msWant = false, msOn = false, msAudio = null, msWas = null, msKey = '', pend = null, skew = 0;
 try { msWant = MS && localStorage.getItem(MS_KEY) === '1'; } catch (e) {}
 
-/* 20 s stilte als wav (8 kHz, 8 bits); korter dan 5 s laat een telefoon soms geen mediavenster zien */
+/* stilte als wav (8 kHz, 8 bits); korter dan 5 s laat een telefoon soms geen mediavenster zien */
 function stilte(sec) {
   const rate = 8000, n = rate * sec, b = new ArrayBuffer(44 + n), v = new DataView(b);
   const t = (o, x) => { for (let i = 0; i < x.length; i++) v.setUint8(o + i, x.charCodeAt(i)); };
@@ -290,7 +291,9 @@ function msStart() {
   if (!msAudio) {
     msAudio = document.createElement('audio');
     msAudio.loop = true; msAudio.preload = 'auto'; msAudio.hidden = true;
-    msAudio.src = stilte(20);
+    msAudio.src = stilte(60);
+    /* Safari zet de tijdlijn terug op de tijd van het geluidje zodra het opnieuw begint (loop): meteen weer goedzetten */
+    ['seeked', 'play'].forEach(ev => msAudio.addEventListener(ev, msTijd));
     document.body.appendChild(msAudio);
   }
   msOn = true; msWas = null; msKey = '';
@@ -301,13 +304,13 @@ function msStart() {
   ['seekbackward', 'seekforward', 'seekto'].forEach(a => msHandler(a, null));
   /* eerst even spelen, zodat de telefoon Zenderhopper in het mediavenster zet; speelt de radio niet, dan pauzeert msSync weer */
   msAudio.play().then(() => { msWas = true; msSync(); }, () => msSync());
-  try { navigator.mediaSession.setPositionState({ duration: Infinity, position: 0, playbackRate: 1 }); } catch (e) {}
+  msTijd();
   lockUi();
 }
 function msStop() {
   msOn = false;
   ['play', 'pause', 'previoustrack', 'nexttrack'].forEach(a => msHandler(a, null));
-  try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } catch (e) {}
+  try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; navigator.mediaSession.setPositionState(); } catch (e) {}
   if (msAudio) msAudio.pause();
   lockUi();
 }
@@ -333,6 +336,19 @@ function msSync() {
     msWas = playing;
     if (playing) msAudio.play().catch(() => {}); else msAudio.pause();
   }
+  msTijd();
+}
+/* de tijdlijn in het mediavenster: de echte tijd van het nummer als de radio begin en lengte doorgeeft (in de klok van
+   de radio, vandaar skew). Anders geen tijdlijn: lengte oneindig (live), en waar dat niet mag (Safari wil een eindige
+   lengte) lengte 0. Zonder deze tijd toont de telefoon de lengte van het stille geluidje: een balk die vooruit rent */
+function msTijd() {
+  if (!msOn) return;
+  const np = status && status.np, d = np && np.dur > 0 && np.start > 0 ? np.dur / 1000 : 0;
+  const ps = o => navigator.mediaSession.setPositionState(Object.assign({ playbackRate: 1 }, o));
+  try {
+    if (d) ps({ duration: d, position: Math.min(d, Math.max(0, (Date.now() + skew - np.start) / 1000)) });
+    else ps({ duration: Infinity, position: 0 });
+  } catch (e) { try { ps({ duration: 0, position: 0 }); } catch (e2) {} }
 }
 /* een knop uit het mediavenster: de telefoon kan net uit de slaapstand komen, met een verbinding die niet meer leeft.
    Dan eerst opnieuw verbinden; de knop gaat door zodra de radio laat weten hoe het ervoor staat (hooguit 20 s later).

@@ -4777,18 +4777,25 @@ function rmMsg(s) {
 /* wat de telefoon laat zien; hoes en logo alleen via https (de bedienpagina is https) */
 function rmStatus() {
   const st = tuningTo || current, v = npView(st), https = u => /^https:\/\//i.test(u || '') ? u : '';
+  /* begin en lengte van het nummer, als de zender die meldt: dan loopt de tijdlijn in het mediavenster van de telefoon
+     gelijk met het echte nummer (begin zoals de titel wisselt, dus met NP_LAG erbij) */
+  const e = st && v.song && !v.past ? npMap[st.id] : null;
+  const tijd = e && e.start && e.dur ? { start: e.start + (e.lag || 0), dur: e.dur } : {};
   return {
     t: 'status', on: !!intent, tuning: !!tuningTo, vol: Math.round(settings.volume * 100),
     st: st ? { name: st.name, logo: isWeb(st.favicon) ? https(st.favicon) : '', color: st.color || '', mono: st.mono || initials(st.name), mhz: fmMap[st.id] ? fmMap[st.id].mhz.toFixed(1) : '' } : null,
-    np: st && v.st !== 'laden' ? { label: v.label, title: v.title, artist: v.artist, cover: https(v.cover) } : null
+    np: st && v.st !== 'laden' ? Object.assign({ label: v.label, title: v.title, artist: v.artist, cover: https(v.cover) }, tijd) : null
   };
 }
 function rmSend(force) {
   if (!rmWs || rmWs.readyState !== 1 || !rmTel) return;
-  const s = JSON.stringify(rmStatus());
+  const o = rmStatus(), s = JSON.stringify(o);
   if (!force && s === rmLast) return;
   rmLast = s;
-  try { rmWs.send(s); } catch (e) {}
+  /* de klok van de radio erbij (niet in de vergelijking hierboven): zo rekent de telefoon de tijd van het nummer goed,
+     ook als zijn klok anders loopt */
+  o.nu = Date.now();
+  try { rmWs.send(JSON.stringify(o)); } catch (e) {}
 }
 function rmSay(msg) { if (rmWs && rmWs.readyState === 1 && rmTel) try { rmWs.send(JSON.stringify({ t: 'melding', m: msg })); } catch (e) {} }
 function rmUi() {
