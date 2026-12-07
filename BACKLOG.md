@@ -3,8 +3,16 @@
 ## Tv-stand: gebouwd
 Instelling onder Instellingen → Op de tv (standaard uit). Wie 2 uur luistert krijgt één keer de vraag: Ja, aanzetten / Nee (een week niet vragen) / Vraag het niet meer. Aan: afstandsbediening (← → zender, ↑ ↓ volume, OK spelen of pauze, Terug), bij openen meteen spelen en volledig scherm, rustige stand na 15 of 60 minuten (of uit), toetsentest, en Als app installeren via `manifest.webmanifest` (zonder service worker, zodat een tv nooit op een oude versie blijft hangen). Testen met `?tvsnel`: vraag en rustige stand na 20 s. Kost 8 KB extra bij het eerste bezoek.
 
+## Rustige stand stuiteren: gebouwd
+Keuze Beweging in de rustige stand: Elke minuut (standaard) of Stuiteren. Stuiteren: het blok glijdt schuin over het scherm en kaatst terug van de randen, zoals het dvd-logo van vroeger. Net als bij dat logo raakt wat je ziet de schermrand precies: zwart en minimaal, zonder rand: klok, hoes en titel raken zelf de schermrand, zonder ruimte ertussen. Elke baan is één CSS-overgang (geen script per beeld). Eens per 5 tot 15 minuten (gemiddeld 10,5, gemeten met een simulatie van 24 uur op 7 schermmaten) komt hij precies in een hoek: alleen dan verschijnen dunne witte hoekjes die dichtlopen tot een kader over de buitenste 2 px van klok, hoes en titel (klaargezet bij het begin van de baan, zodat het op dezelfde klok loopt als de beweging); daartussen laat een bijna-hoek een duidelijke kier. De hoek is 42 tot 48° in plaats van precies 45°: anders wordt de baan bij sommige scherm- en blokmaten een vaste lus die de hoeken urenlang mist, of juist elke 1 à 2 minuten een hoek raakt. Volgt Beweging: Vol vloeiend (60 beelden/s), Licht 30 stapjes per seconde, Uit (of minder beweging in Windows) toch Elke minuut. Met `?tvsnel` komt de hoek meestal binnen een minuut.
+
+## Zenderlijst via een link: gebouwd
+De knop Delen bij Mijn lijst (naast Zenders toevoegen) zet Mijn lijst in een link (achter `#lijst=`, dus nooit naar een server), om op de mini-pc of een ander apparaat te openen. De kant die je gebruikt gaat altijd mee, de andere kant alleen als die afwijkt van de standaardlijst; locatie en instellingen niet. Wie de link opent kiest Vervangen, Toevoegen of Niet nu, en kan daarna 15 s lang Ongedaan maken. Een ander venster van de radio (bv. de geïnstalleerde app) neemt een gewijzigde lijst vanzelf over. Kost 4 KB extra bij het eerste bezoek.
+
+## Bedienen met je telefoon: gebouwd
+Knop met een telefoon bij de speler (gewoon en volledig scherm). Die opent een kaart met een QR-code (eigen encoder, zonder bibliotheek) en de link naar `bedien.html#k=<code>`. Op de telefoon: spelen of pauze, vorige en volgende zender, volume, en wat er speelt (hoes, titel, zender). Werkt via wifi en 4G: radio en telefoon verbinden allebei met de Worker, die per koppelcode een kamertje heeft (Durable Object `Kamer` in `worker/src/kamer.js`, met de hibernation-API, bewaart niets). De koppelcode (24 tekens) blijft op de radio bewaard, dus de telefoon werkt ook later weer; *Koppeling stoppen* gooit hem weg. Eén radio per code: het venster dat het laatst verbindt is de radio; het andere zegt dat en verbindt pas weer als je daar het koppelvenster opent. De radio stuurt alleen iets als er een telefoon verbonden is en er iets verandert; een ping elke 40 s beantwoordt Cloudflare zelf, zonder de kamer te wekken. Grenzen: alleen vanaf de site of localhost, 8 telefoons per kamer, 40 berichten per 10 s per verbinding. Beperking van browsers: de eerste keer spelen moet op de radio zelf een klik of toets zijn geweest; anders zegt de telefoon dat.
+
 ## Later
-- **Zenderlijst via een link:** je lijst op de laptop als link openen op de mini-pc (idee van Gemini), in plaats van een bestandje exporteren en importeren. Hoorde bij de tv-stand, nog niet gebouwd.
 - **Net gedraaid-lijst:** de laatste nummers per zender, met een link naar Spotify of Apple Music.
 - **Slaaptimer:** na een gekozen tijd zachtjes uit.
 - **Kapotte streams vanzelf melden:** als een stream niet werkt, anoniem een tel per zender naar de bestaande teller in de Worker, zodat zichtbaar wordt welke zender aandacht nodig heeft. (Gemini stelde een knop naar GitHub Issues voor, maar daarvoor heeft de luisteraar een GitHub-account nodig.)
@@ -16,13 +24,17 @@ Instelling onder Instellingen → Op de tv (standaard uit). Wie 2 uur luistert k
 - **Kant-en-klare lijsten** (idee van Gemini), zoals Nieuws en praatradio of Rock. Er is al een standaardlijst en Zenders kiezen.
 
 ## Te beslissen
-- **Eigen domeinnaam** (idee van Gemini, bv. zenderhopper.nl): kost een paar euro per jaar. Let op: lijst en instellingen staan per adres in de browser, dus na een verhuizing is iedereen zijn Mijn lijst kwijt, tenzij we een overstap bouwen. Ook de Worker (welke adressen mogen) en de teller moeten mee.
+- **Eigen domeinnaam** (idee van Gemini, bv. zenderhopper.nl): kost een paar euro per jaar. Let op: lijst en instellingen staan per adres in de browser, dus na een verhuizing is iedereen zijn Mijn lijst kwijt, tenzij we een overstap bouwen (Delen bij Mijn lijst kan daarbij helpen: op het oude adres de link maken, op het nieuwe openen). Ook de Worker (welke adressen mogen) en de teller moeten mee.
 - **Delen op Tweakers, Reddit en dergelijke** (idee van Gemini).
 
 ## Nog te controleren op echte apparaten
 - iTunes-hoezen op een echte iPhone.
 - Het streepje bij de balkjes weg op de mini-pc met de 4K-tv (live sinds caee794).
 - Tv-stand op de mini-pc: welke knoppen de afstandsbediening stuurt (Instellingen → Op de tv → Toetsen testen), welke Windows-schaal, of de geïnstalleerde app na de eerste toets echt schermvullend is, en of hij als app meteen met geluid start (en via `chrome://apps` → Starten bij inloggen).
+- Stuiteren op de mini-pc met de 4K-tv: glijdt het blok soepel en blijft de tekst scherp tijdens het bewegen.
+- Zenderlijst via een link op de mini-pc: de link van de laptop openen, Vervangen kiezen, en kijken of de geïnstalleerde app de nieuwe lijst ook heeft.
+- Bedienen met je telefoon, na live gaan: of Cloudflare de Worker met de nieuwe Durable Object-migratie goed uitrolt (`/kamer` zonder WebSocket geeft 426), de QR-code scannen met een echte iPhone en Android-telefoon, en het via 4G proberen (wifi uit). Getest is het tot nu toe met een nagebouwd doorgeefluik op deze computer.
+- Bedienen met je telefoon met de mini-pc als radio: blijft de verbinding staan als de tv uren aanstaat, en verbindt de telefoon vanzelf opnieuw na slaapstand.
 
 ## Afspraken
 - De mockup (ontwerp D) wordt bij elke wijziging mee bijgewerkt.

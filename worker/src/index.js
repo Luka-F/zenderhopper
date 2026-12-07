@@ -1,7 +1,11 @@
+import { Kamer } from './kamer.js';
+export { Kamer };
+
 /* Zenderhopper hoezen-Worker: zoekt de hoes bij een nummer op en onthoudt het antwoord.
    GET /hoes?a=<artiest>&t=<titel>  geeft { url, src }  (url leeg als er geen hoes is)
    POST /tel?w=bezoek|luister        anonieme teller (zie onderaan)
    GET /tellers                      overzicht van de teller: bezoeken en luisteraars per land en per dag
+   GET /kamer?k=<code>&rol=radio|tel  WebSocket naar de kamer van een koppelcode: bedienen met je telefoon (kamer.js)
 
    Volgorde: Deezer, dan MusicBrainz met de Cover Art Archive. Weigert een dienst even (403, 429, 503), dan nog een
    keer na een korte pauze. Antwoorden worden een week bewaard (Workers Caching), "geen hoes" een dag.
@@ -73,6 +77,18 @@ export async function findCover(a, t) {
   if (dz) return { url: dz, src: 'Deezer' };
   const mb = await musicbrainz(a, t).catch(() => null);
   return mb ? { url: mb, src: 'MusicBrainz' } : { url: '', src: '' };
+}
+
+/* ---------- bedienen met je telefoon ----------
+   GET /kamer?k=<koppelcode>&rol=radio|tel, als WebSocket: verbindt met de kamer van die code (zie kamer.js). Alleen
+   vanaf de site zelf (of localhost om te testen), zodat andere sites dit doorgeefluik niet gebruiken. */
+const KAMER_SITES = /^(https:\/\/luka-f\.github\.io|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
+async function kamer(request, env, url) {
+  if (request.headers.get('Upgrade') !== 'websocket') return new Response('Verwacht een WebSocket', { status: 426 });
+  if (!KAMER_SITES.test(request.headers.get('Origin') || '')) return new Response('Alleen vanaf Zenderhopper', { status: 403 });
+  if (!/^[A-Za-z0-9]{20,40}$/.test(url.searchParams.get('k') || '')) return new Response('Koppelcode ontbreekt', { status: 400 });
+  if (!env.KAMER) return new Response('Bediening staat uit', { status: 503 });
+  return env.KAMER.getByName(url.searchParams.get('k')).fetch(request);
 }
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
@@ -162,6 +178,7 @@ export default {
       try { return await tel(request, env || {}, url); } catch (e) { return new Response(null, { status: 204, headers: CORS }); }
     }
     if (url.pathname === '/tellers' && request.method === 'GET') return tellers(env || {});
+    if (url.pathname === '/kamer') return kamer(request, env || {}, url);
     if (url.pathname !== '/hoes' || request.method !== 'GET') return new Response('Niet gevonden', { status: 404, headers: CORS });
     const a = (url.searchParams.get('a') || '').trim().slice(0, 120), t = (url.searchParams.get('t') || '').trim().slice(0, 160);
     if (!a || !t) return reply({ url: '', src: '', fout: 'artiest en titel nodig' }, 0);

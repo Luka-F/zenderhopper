@@ -13,3 +13,13 @@ enabled = true
 binding = "DB"
 database_name = "zenderhopper-tellers"
 database_id = "26401146-ff52-47e4-8081-58cc532106e7"
+
+# bedienen met je telefoon: per koppelcode een kamer die berichten doorgeeft tussen radio en telefoon (src/kamer.js).
+# Bewaart niets; slaapt zolang er niets gebeurt (hibernation), dus binnen het gratis plan.
+[[durable_objects.bindings]]
+name = "KAMER"
+class_name = "Kamer"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Kamer"]

@@ -216,7 +216,8 @@ input.freq::-moz-range-thumb{width:64px;height:160px;background:transparent;bord
 input.freq:focus-visible{outline:2px solid var(--amber);outline-offset:-2px;border-radius:12px}
 
 /* ---------- Mijn lijst ---------- */
-.list-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}
+.list-head{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}
+.list-acts{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px}
 .list-head h2{margin:0}
 .list-toggle{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:4px 8px 4px 0;border:0;background:none;text-align:left}
 .chev{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel)}
@@ -293,6 +294,12 @@ body.mode-shuffle .row.off .row-name{color:var(--muted)}
 .field{height:42px;min-width:0;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .cta{height:46px;padding:0 22px;border:0;border-radius:999px;background:var(--amber);color:var(--amber-dark);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
 .more-links{display:flex;flex-wrap:wrap;gap:4px 18px}
+/* Delen bij Mijn lijst: een venstertje onder de kop, rechts uitgelijnd en nooit breder dan de kop */
+.share-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:20;scroll-margin:16px 0 88px;width:min(460px,100%);box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--panel);box-shadow:0 24px 48px -20px rgba(0,0,0,.55);animation:zhFade .18s ease-out both}
+.share-pop b{font:600 15px var(--f-body)}
+.share-row{display:flex;gap:8px}
+.share-row .field{flex:1;font:13px var(--f-mono)}
+.share-row .cta{height:42px;padding:0 18px}
 .dockbar{position:sticky;bottom:16px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:10px 10px 10px 22px;border-radius:999px;background:var(--lcd);color:var(--lcd-ink);box-shadow:0 24px 40px -16px rgba(0,0,0,.5)}
 .note{margin:0;font-size:13px;color:var(--muted)}
 
@@ -869,6 +876,23 @@ body.lite .tune-in,body.lite .logo.swap-in{animation:none}
 .tv-rest-wake:focus-visible{outline:none}
 .rest-b{position:absolute;left:0;top:0;display:flex;flex-direction:column;gap:26px;opacity:.88;pointer-events:none;transition:transform 6s ease-in-out}
 .rest-b.instant{transition:none}
+/* stuiteren: zoals het dvd-logo stuitert er precies wat je ziet: klok, hoes en tekst op zwart, zonder achtergrond of rand,
+   en die raken zelf de schermrand. Alleen precies in een hoek (zeldzaam) verschijnen dunne witte hoekjes; ze schieten
+   langs de randen naar elkaar toe tot een gesloten kader, dat daarna weer uitdooft. Het kader ligt over de buitenste 2 px
+   van klok, hoes en tekst (geen ruimte ertussen). De hoekjes zijn eigen elementen, boven de rest getekend; het kader staat
+   al bij het begin van de baan klaar, met de duur van de baan als vertraging */
+.rest-b.bounce{box-sizing:border-box;padding:0;gap:clamp(10px,1.5vh,16px)}
+.rest-b.bounce .rest-time{text-box:trim-both cap alphabetic}   /* de rand tegen de cijfers, niet tegen de ruimte erboven */
+.rest-b.bounce .rest-row{gap:clamp(18px,2.4vh,28px)}
+.rest-b.bounce .rest-cov{box-shadow:none}
+.rest-m{display:none}
+.rest-b.bounce .rest-m{display:block;position:absolute;box-sizing:border-box;width:24px;height:24px;border-style:solid;border-color:#F2EFE7;opacity:0;pointer-events:none}   /* dikte per hoek hieronder */
+.rest-m.tl{left:0;top:0;border-width:2px 0 0 2px}
+.rest-m.tr{right:0;top:0;border-width:2px 2px 0 0}
+.rest-m.bl{left:0;bottom:0;border-width:0 0 2px 2px}
+.rest-m.br{right:0;bottom:0;border-width:0 2px 2px 0}
+.rest-b.bounce .rest-m.on{animation:restCorner 2.6s ease-in-out}
+@keyframes restCorner{0%{width:24px;height:24px;opacity:0}8%{width:24px;height:24px;opacity:1}30%,75%{width:calc(50% + 1px);height:calc(50% + 1px);opacity:1}100%{width:calc(50% + 1px);height:calc(50% + 1px);opacity:0}}
 .rest-time{font:600 clamp(56px,7.6vh,96px)/1 var(--f-display);letter-spacing:-.02em;color:#F2EFE7}
 .rest-row{display:flex;align-items:center;gap:28px}
 .rest-cov{position:relative;flex:none;width:clamp(140px,20vh,240px);height:clamp(140px,20vh,240px);border-radius:18px;overflow:hidden;display:grid;place-items:center;color:rgba(255,255,255,.8);background:var(--lb,#2A3038);container-type:size;box-shadow:0 30px 60px -24px rgba(0,0,0,.9)}
@@ -886,14 +910,28 @@ body.lite .tune-in,body.lite .logo.swap-in{animation:none}
 body.tv-rest #screenFs{visibility:hidden}
 body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs *::after{animation-play-state:paused!important}
 /* de vraag na 2 uur luisteren */
-.tv-ask{position:fixed;left:50%;bottom:28px;z-index:56;width:min(540px,calc(100vw - 32px));box-sizing:border-box;padding:18px 18px 16px 20px;border-radius:18px;background:#F2EFE7;color:#14181D;box-shadow:0 30px 60px -20px rgba(0,0,0,.75);display:flex;flex-direction:column;gap:10px;font:400 14px/1.5 var(--f-body);transform:translateX(-50%);animation:tvAskIn .4s cubic-bezier(.2,.8,.2,1) both}
-@keyframes tvAskIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
-.tv-ask-cap{font:600 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:#8A5000}
-.tv-ask b{font-weight:600;font-size:17px;line-height:1.35}
-.tv-ask p{margin:0;color:#3B424A}
-.tv-ask .note-btns{align-items:center;margin-top:4px}
-.tv-ask .note-link{align-self:center;margin-left:6px}
-.tv-ask button:focus-visible{outline:3px solid #14181D;outline-offset:2px}
+.ask-card{position:fixed;left:50%;bottom:28px;z-index:56;width:min(540px,calc(100vw - 32px));box-sizing:border-box;padding:18px 18px 16px 20px;border-radius:18px;background:#F2EFE7;color:#14181D;box-shadow:0 30px 60px -20px rgba(0,0,0,.75);display:flex;flex-direction:column;gap:10px;font:400 14px/1.5 var(--f-body);transform:translateX(-50%);animation:askIn .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes askIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+.ask-cap{font:600 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:#8A5000}
+.ask-card b{font-weight:600;font-size:17px;line-height:1.35}
+.ask-card p{margin:0;color:#3B424A}
+.ask-card .note-btns{align-items:center;margin-top:4px}
+.ask-card .note-link{align-self:center;margin-left:6px}
+.ask-card button:focus-visible{outline:3px solid #14181D;outline-offset:2px}
+/* bedienen met je telefoon: de QR-code naast de uitleg (op een smal scherm erboven), de link om te kopiëren, en hoe
+   het ervoor staat; bij de speler kleurt de knop amber zolang er een telefoon verbonden is */
+#remoteCard{max-height:calc(100dvh - 56px);overflow-y:auto}
+.rm-row{display:flex;gap:18px;align-items:center}
+.rm-qr{flex:none;width:176px;height:176px;border-radius:12px;overflow:hidden;background:#FFFFFF}
+.rm-qr svg{display:block;width:100%;height:100%}
+.rm-txt{display:flex;flex-direction:column;gap:8px;min-width:0}
+.rm-link{display:flex;gap:8px}
+.rm-link .field{flex:1;height:36px;font:12px var(--f-mono);background:#FFFFFF;color:#14181D;border-color:#CAD0D7}
+.rm-status{display:flex;align-items:center;gap:8px;font-weight:600;color:#3B424A}
+.rm-status i{flex:none;width:9px;height:9px;border-radius:50%;background:#9AA3AD}
+.rm-status.on i{background:#2E9E5B}
+.rbtn.rm-on{color:var(--amber);border-color:rgba(244,162,30,.55)}
+@media (max-width:560px){.rm-row{flex-direction:column;align-items:stretch}.rm-qr{align-self:center}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1110,6 +1148,11 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
             <button type="button" role="radio" data-tvrust="15" aria-checked="true">15 min</button>
             <button type="button" role="radio" data-tvrust="60" aria-checked="false">1 uur</button>
           </div>
+          <span id="tvSaverL" data-role="tvSub" hidden>Beweging in de rustige stand</span>
+          <div class="seg seg-sm" data-seg="tvSaver" data-role="tvSub" role="radiogroup" aria-labelledby="tvSaverL" hidden>
+            <button type="button" role="radio" data-tvsaver="minuut" aria-checked="true">Elke minuut</button>
+            <button type="button" role="radio" data-tvsaver="stuiter" aria-checked="false">Stuiteren</button>
+          </div>
         </div>
         <div class="tv-btns" data-role="tvSub" hidden>
           <button type="button" class="tv-btn" data-act="tvRest">Rustige stand bekijken</button>
@@ -1166,6 +1209,9 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
                 <svg class="v-off" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
               </button>
             </span>
+            <button class="rbtn" type="button" data-act="remote" aria-label="Bedienen met je telefoon" title="Bedienen met je telefoon">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>
+            </button>
           </div>
         </div>
       </div>
@@ -1206,10 +1252,25 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
           <span class="list-sub" id="listSub"></span>
         </button>
       </h2>
-      <button class="linkbtn" type="button" id="listAdd" data-go="kiezen">
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        Zenders toevoegen
-      </button>
+      <div class="list-acts">
+        <button class="linkbtn" type="button" id="shareBtn" aria-expanded="false" aria-controls="sharePop">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+          Delen
+        </button>
+        <button class="linkbtn" type="button" id="listAdd" data-go="kiezen">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Zenders toevoegen
+        </button>
+      </div>
+      <!-- Delen: Mijn lijst als link, om op een andere computer of tv te openen -->
+      <div class="share-pop" id="sharePop" role="dialog" aria-labelledby="sharePopT" hidden>
+        <b id="sharePopT">Mijn lijst als link</b>
+        <p class="note" data-role="shareNote"></p>
+        <div class="share-row">
+          <input class="field" id="shareUrl" readonly aria-label="Link naar je zenderlijst">
+          <button class="cta" type="button" id="shareCopy">Kopiëren</button>
+        </div>
+      </div>
     </div>
     <div class="list-grid" id="list"></div>
   </section>
@@ -1349,6 +1410,9 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
               <svg class="v-off" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
             </button>
           </span>
+          <button class="rbtn" type="button" data-act="remote" aria-label="Bedienen met je telefoon" title="Bedienen met je telefoon">
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>
+          </button>
         </div>
       </div>
       <div class="knob-area">
@@ -1405,18 +1469,46 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
         <div class="rest-st" data-role="restSt"></div>
       </div>
     </div>
+    <span class="rest-m tl"></span><span class="rest-m tr"></span><span class="rest-m bl"></span><span class="rest-m br"></span>
   </div>
   <div class="rest-foot" aria-hidden="true">Rustige stand · druk op een knop om terug te gaan</div>
 </div>
 <!-- de vraag na 2 uur luisteren, zolang de tv-stand uit staat -->
-<div class="tv-ask" id="tvAsk" role="dialog" aria-labelledby="tvAskT" aria-describedby="tvAskD" hidden>
-  <div class="tv-ask-cap">Je luistert al 2 uur</div>
+<div class="ask-card" id="tvAsk" role="dialog" aria-labelledby="tvAskT" aria-describedby="tvAskD" hidden>
+  <div class="ask-cap">Je luistert al 2 uur</div>
   <b id="tvAskT">Het lijkt erop dat de radio hier lang aanstaat. Wil je de tv-stand aanzetten?</b>
   <p id="tvAskD">Handig op een tv of een computer die aan blijft: bedienen met de afstandsbediening, na een kwartier zonder bediening een rustig scherm met klok en titel, en bij het openen meteen spelen in volledig scherm. Terugzetten kan altijd onder Instellingen.</p>
   <div class="note-btns">
     <button class="note-primary" type="button" data-tvask="ja">Ja, aanzetten</button>
     <button class="note-secondary" type="button" data-tvask="nee">Nee</button>
     <button class="note-link" type="button" data-tvask="nooit">Vraag het niet meer</button>
+  </div>
+</div>
+<!-- een zenderlijst uit een link (Delen bij Mijn lijst): vervangen, toevoegen of niet; daarna nog even ongedaan maken -->
+<div class="ask-card" id="listAsk" role="dialog" aria-labelledby="listAskT" aria-describedby="listAskD" hidden>
+  <div class="ask-cap" data-role="listAskCap">Zenderlijst ontvangen</div>
+  <b id="listAskT"></b>
+  <p id="listAskD"></p>
+  <div class="note-btns" data-role="listAskBtns"></div>
+</div>
+<!-- bedienen met je telefoon: QR-code en link naar bedien.html met de koppelcode van deze radio -->
+<div class="ask-card" id="remoteCard" role="dialog" aria-labelledby="rmT" aria-describedby="rmD" hidden>
+  <div class="ask-cap">Bedienen met je telefoon</div>
+  <div class="rm-row">
+    <div class="rm-qr" data-role="rmQr"></div>
+    <div class="rm-txt">
+      <b id="rmT">Scan de code met de camera van je telefoon</b>
+      <p id="rmD">Dan bedien je deze radio vanaf je telefoon: spelen of pauze, zender en volume. Werkt via wifi en 4G, zolang Zenderhopper hier openstaat. Of open deze link op je telefoon:</p>
+      <div class="rm-link">
+        <input class="field" id="rmUrl" readonly aria-label="Link naar de afstandsbediening">
+        <button class="note-secondary" type="button" data-rm="kopieer">Kopiëren</button>
+      </div>
+      <div class="rm-status" data-role="rmStatus" aria-live="polite"><i></i><span></span></div>
+    </div>
+  </div>
+  <div class="note-btns">
+    <button class="note-primary" type="button" data-rm="klaar">Klaar</button>
+    <button class="note-link" type="button" data-rm="stop">Koppeling stoppen</button>
   </div>
 </div>
 
@@ -1741,12 +1833,14 @@ const settings = {
   },
   coverPx: { gewoon: +((old.coverPx || {}).gewoon) || 600, fs: +((old.coverPx || {}).fs) || 1000 },
   /* tv-stand: aan of uit; bij het openen wachten of meteen spelen, gewoon of volledig scherm; rustige stand na 15 of 60
-     minuten zonder bediening (of nooit) */
+     minuten zonder bediening (of nooit); in de rustige stand elke minuut een andere plek, of stuiteren zoals de oude
+     dvd-spelers */
   tv: {
     on: !!(old.tv && old.tv.on === true),
     start: (old.tv || {}).start === 'wacht' ? 'wacht' : 'speel',
     scherm: (old.tv || {}).scherm === 'gewoon' ? 'gewoon' : 'vol',
-    rust: ['uit', '15', '60'].includes((old.tv || {}).rust) ? old.tv.rust : '15'
+    rust: ['uit', '15', '60'].includes((old.tv || {}).rust) ? old.tv.rust : '15',
+    saver: (old.tv || {}).saver === 'stuiter' ? 'stuiter' : 'minuut'
   },
   /* de vraag na 2 uur luisteren: 'nooit' = niet meer vragen, een getal = niet vóór dat moment (na Nee: een week) */
   tvAsk: old.tvAsk === 'nooit' ? 'nooit' : (Number(old.tvAsk) || 0)
@@ -1757,7 +1851,7 @@ if (settings.region === 'int') list = listInt;
 if (settings.myLoc) settings.asked = true;
 delete old.loc;
 const effLoc = () => settings.myLoc || AMS;
-const saveList = () => { if (settings.region === 'int') { listInt = list; if (INT.length) store('list2int', list); } else { listNl = list; store('list2', list); } };
+const saveList = () => { if (settings.region === 'int') { listInt = list; if (INT.length) store('list2int', list); } else { listNl = list; store('list2', list); } shareRefresh(); };
 const lastKey = () => settings.region === 'int' ? 'lastInt' : 'last';
 const saveSettings = () => store('settings', Object.assign({}, old, settings));
 const byId = id => list.find(s => s.id === id);
@@ -2025,6 +2119,7 @@ async function tuneTo(st, opts = {}) {
     /* tv-stand: meteen spelen mag pas na een knop of klik (behalve als app); elke knop telt, dus OK is genoeg */
     if (settings.tv.on) { toast('Je browser wil eerst een knop of klik. Druk op OK om te spelen.'); tvHint(true, 12000); }
     else toast('Je browser wil eerst een klik. Druk op afspelen.');
+    rmSay('De browser op de radio wil eerst één klik of toets op dat apparaat zelf. Daarna kun je ook vanaf je telefoon spelen.');
     return;
   }
   if (res !== true) {
@@ -3377,11 +3472,12 @@ function renderStatic() {
   $$('[data-tvstart]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.tvstart === tv.start)));
   $$('[data-tvscherm]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.tvscherm === tv.scherm)));
   $$('[data-tvrust]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.tvrust === tv.rust)));
+  $$('[data-tvsaver]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.tvsaver === tv.saver)));
   $$('[data-role="tvSub"]').forEach(el => { el.hidden = !tv.on; });
   if (!tv.on) tvKeyTest(false);
   $$('[data-role="tvNote"]').forEach(el => el.textContent = !tv.on
     ? 'Voor een tv of een computer die aan blijft: bedienen met de afstandsbediening, en na een tijd zonder bediening een rustig scherm met klok en titel.'
-    : 'Als app geïnstalleerd mag de radio zonder klik met geluid starten. Zet hem daarna in chrome://apps (rechtsklik) op Starten bij inloggen, dan speelt hij zodra de computer aan gaat.');
+    : 'Als app geïnstalleerd mag de radio zonder klik met geluid starten. Zet hem daarna in chrome://apps (rechtsklik) op Starten bij inloggen, dan speelt hij zodra de computer aan gaat. Je zenders van een andere computer hierheen halen: klik daar bij Mijn lijst op Delen en open de link hier.');
   $$('[data-role="vizRow"]').forEach(el => { el.hidden = !VIZ_OK; });   /* op telefoons en in Safari altijd animatie: dan ook geen keuze */
   $$('[data-role="srcSection"]').forEach(el => el.hidden = settings.region === 'int');
   $$('[data-role="cntFm"]').forEach(el => el.textContent = CATALOG.filter(c => c.set === 'fm').length);
@@ -3396,10 +3492,11 @@ function renderList() {
   const open = isNarrow() ? settings.compactListOpen : settings.listOpen;
   $('#listToggle').setAttribute('aria-expanded', String(open));
   $('#list').hidden = !open;
-  /* ingeklapt: alleen de titel; open: aantal en de knop om zenders toe te voegen */
+  /* ingeklapt: alleen de titel; open: aantal, Delen en de knop om zenders toe te voegen */
   $('#listSub').textContent = radio ? list.length + ' zenders' : enabled().length + ' van ' + list.length + ' in rotatie';
   $('#listSub').hidden = !open;
   $('#listAdd').hidden = !open;
+  $('#shareBtn').hidden = !open; if (!open) shareClose();
   if (!list.length) { $('#list').innerHTML = '<div class="empty">Mijn lijst is leeg. Kies zenders via "Zenders toevoegen".</div>'; return; }
   $('#list').innerHTML = list.map(s => {
     const isNow = current && s.id === current.id && (intent || tuningTo);
@@ -3482,6 +3579,7 @@ function setRegion(r) {
   /* pas na render(): daar krijgt de gekozen knop aria-checked, en daar schuift het blokje naartoe */
   placeSeg(true, 'region');
   if (query.trim().length >= 2) searchDb();
+  shareRefresh();   /* staat het Delen-venster open, dan de link van deze kant */
 }
 /* Hoge kwaliteit / Data sparen: speelt er iets, dan stemmen we dezelfde zender opnieuw af op de andere stream */
 function setQuality(q) {
@@ -3580,7 +3678,7 @@ function openLocPop() {
   declinedShown = false; hideLocErr(); renderLocUi();
   placeSeg(false, 'quality'); placeSeg(false, 'source');
   placeSeg(false, 'player'); placeSeg(false, 'fslook'); placeSeg(false, 'glow'); placeSeg(false, 'lite'); placeSeg(false, 'viz'); placeSeg(false, 'covers'); placeSeg(false, 'cqG'); placeSeg(false, 'cqF');
-  placeSeg(false, 'tv'); placeSeg(false, 'tvStart'); placeSeg(false, 'tvScherm'); placeSeg(false, 'tvRust');
+  placeSeg(false, 'tv'); placeSeg(false, 'tvStart'); placeSeg(false, 'tvScherm'); placeSeg(false, 'tvRust'); placeSeg(false, 'tvSaver');
   setTimeout(() => $('#locInput').focus(), 30);
 }
 function closeLocPop() { $('#locPop').hidden = true; $('#locBtn').setAttribute('aria-expanded', 'false'); renderLocUi(); }
@@ -3983,6 +4081,205 @@ $('#resetBtn').addEventListener('click', e => {
   saveList(); render(); toast('Standaardlijst teruggezet.');
 });
 
+/* ---------- zenderlijst via een link ----------
+   Delen bij Mijn lijst zet Mijn lijst in de link, achter #lijst=. Wat na het #-teken staat stuurt de browser nooit naar
+   een server: de lijst gaat alleen van het ene scherm naar het andere. Zenders uit de catalogus gaan mee als hun code
+   (uit de rotatie: met een streepje ervoor), eigen streams met naam, adres, genre en logo. De kant die je nu gebruikt
+   (Nederland of Internationaal) gaat altijd mee, de andere alleen als hij afwijkt van de standaardlijst. Locatie en
+   instellingen gaan niet mee.
+   Wie de link opent, krijgt de vraag: Vervangen, Toevoegen of Niet nu, en daarna 15 s lang Ongedaan maken. Staat de
+   radio intussen in een ander venster open (bijvoorbeeld als app), dan neemt dat venster de nieuwe lijst vanzelf over,
+   zodat het hem niet later met zijn oude lijst overschrijft (zie 'storage' hieronder). */
+const LIST_SITE = 'https://luka-f.github.io/zenderhopper/';
+const SIDE_NAME = { nl: 'Nederland', int: 'Internationaal' };
+const b64u = {
+  enc: s => { let b = ''; for (const x of new TextEncoder().encode(s)) b += String.fromCharCode(x); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
+  dec: s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))
+};
+const nZ = n => n + (n === 1 ? ' zender' : ' zenders');
+const sideList = r => r === settings.region ? list : (r === 'int' ? listInt : listNl);
+function setSideList(r, l) {
+  if (r === settings.region) { list = l; saveList(); }
+  else if (r === 'int') { listInt = l; if (INT.length) store('list2int', l); }
+  else { listNl = l; store('list2', l); }
+}
+function listCode(l) {
+  return l.map(s => {
+    if (!s.custom) return (s.on ? '' : '-') + s.id;
+    const a = [s.name, s.url, s.on ? 1 : 0, s.genre === 'Eigen zender' ? '' : s.genre || '', s.favicon || ''];
+    while (a.length > 3 && !a[a.length - 1]) a.pop();
+    return a;
+  });
+}
+const sameList = (a, b) => JSON.stringify(listCode(a)) === JSON.stringify(listCode(b));
+function listFromCode(arr) {
+  const out = []; let unknown = 0;
+  for (const x of arr.slice(0, 400)) {
+    let st = null;
+    if (typeof x === 'string') { const off = x[0] === '-', c = catById(off ? x.slice(1) : x); if (c) st = fromCatalog(c, !off); }
+    else if (Array.isArray(x) && typeof x[0] === 'string' && isWeb(x[1]) && x[1].length < 2000) {
+      st = makeCustom({ name: x[0], url: x[1], on: x[2] !== 0, genre: typeof x[3] === 'string' ? x[3] : '', favicon: x[4], hls: /\.m3u8(\?|$)/i.test(x[1]) });
+    }
+    if (!st) { unknown++; continue; }
+    if (!out.some(s => s.id === st.id || normUrl(s.url) === normUrl(st.url))) out.push(st);
+  }
+  return { list: out, unknown };
+}
+function listNames(l) {
+  const n = l.map(s => s.name);
+  if (n.length > 3) return n.slice(0, 3).join(', ') + ' en ' + (n.length - 3) + ' meer';
+  return n.length > 1 ? n.slice(0, -1).join(', ') + ' en ' + n[n.length - 1] : n.join('');
+}
+function sideSummary(r, l) {
+  const rot = l.filter(s => s.on).length;
+  return SIDE_NAME[r] + ': ' + nZ(l.length) + (rot !== l.length ? ', waarvan ' + rot + ' in rotatie' : '') + ' (' + listNames(l) + ').';
+}
+
+/* versturen: de link maken, laten zien en kopiëren (op een telefoon het deelmenu) */
+function listShare() {
+  const sides = ['nl', 'int'].filter(r => r === settings.region || ((r === 'nl' || INT.length) && !sameList(sideList(r), defaultList(r))));
+  const d = { v: 1 };
+  sides.forEach(r => d[r] = listCode(sideList(r)));
+  const base = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : LIST_SITE;
+  return { url: base + '#lijst=' + b64u.enc(JSON.stringify(d)), sides };
+}
+/* bij elke wijziging in Mijn lijst (via saveList) de getoonde link meteen bijwerken */
+function shareRefresh() {
+  const box = document.getElementById('sharePop');
+  if (!box || box.hidden) return;
+  const s = listShare();
+  $('#shareUrl').value = s.url;
+  $('[data-role="shareNote"]', box).textContent = 'In deze link: Mijn lijst ' + s.sides.map(r => SIDE_NAME[r] + ' (' + nZ(sideList(r).length) + ')').join(' en ')
+    + '. Open hem op de andere computer of tv: daar vraagt Zenderhopper of hij de lijst overneemt. Je locatie en instellingen gaan niet mee.';
+}
+async function shareCopy() {
+  const inp = $('#shareUrl');
+  let ok = false;
+  try { await navigator.clipboard.writeText(inp.value); ok = true; }
+  catch (e) { inp.focus(); inp.select(); try { ok = document.execCommand('copy'); } catch (x) {} }   /* de oude manier, voor browsers die het klembord afschermen */
+  toast(ok ? 'Link gekopieerd. Stuur hem naar jezelf en open hem op de andere computer of tv.' : 'Kopiëren lukte niet vanzelf. De link staat geselecteerd: kopieer hem met Ctrl+C.');
+}
+function shareClose(back) {
+  const pop = $('#sharePop'); if (pop.hidden) return;
+  pop.hidden = true; $('#shareBtn').setAttribute('aria-expanded', 'false');
+  if (back) $('#shareBtn').focus();
+}
+$('#shareBtn').addEventListener('click', async () => {
+  if (!$('#sharePop').hidden) { shareClose(); return; }
+  if (!list.length) { toast('Mijn lijst is leeg. Zet er eerst zenders in.'); return; }
+  $('#sharePop').hidden = false; $('#shareBtn').setAttribute('aria-expanded', 'true'); shareRefresh();
+  /* onderaan het scherm: het venster in beeld schuiven, vrij van het vraagteken en de mini-speler */
+  $('#sharePop').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try { await navigator.share({ title: 'Mijn zenders in Zenderhopper', url: $('#shareUrl').value }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  shareCopy();
+});
+$('#shareCopy').addEventListener('click', shareCopy);
+$('#shareUrl').addEventListener('focus', e => e.target.select());
+/* het venstertje sluit bij een klik ernaast */
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#sharePop, #shareBtn')) shareClose(); });
+
+/* ontvangen: de link lezen, vragen wat ermee moet, en nog even ongedaan kunnen maken */
+let linkIn = null, linkUndo = null, linkT = null;
+function listLinkCheck() {
+  if (!/^#lijst=/.test(location.hash)) return;
+  /* alleen het geldige begin: een punt of haakje dat er bij het plakken uit een bericht achter kwam, telt niet mee */
+  const code = /^#lijst=([A-Za-z0-9_-]*)/.exec(location.hash)[1];
+  history.replaceState(null, '', location.pathname + location.search);   /* de lijst niet in de adresbalk laten staan */
+  let d = null;
+  try { if (code && code.length < 200000) d = JSON.parse(b64u.dec(code)); } catch (e) {}
+  const inc = {};
+  if (d && d.v === 1) for (const r of ['nl', 'int']) {
+    if (!Array.isArray(d[r]) || (r === 'int' && !INT.length)) continue;
+    const x = listFromCode(d[r]);
+    if (x.list.length) inc[r] = x;
+  }
+  const sides = Object.keys(inc);
+  if (!sides.length) { toast('Die link naar een zenderlijst kon ik niet lezen. Maak hem opnieuw met Delen bij Mijn lijst.'); return; }
+  if (sides.every(r => sameList(inc[r].list, sideList(r)))) { toast('Deze zenderlijst staat hier al.'); return; }
+  linkIn = inc; linkUndo = null;
+  if (tvRest) tvRestSet(false);
+  $('#tvAsk').hidden = true;
+  linkDraw('vraag');
+}
+function linkDraw(state, msg) {
+  const box = $('#listAsk');
+  const btn = (a, cls, label) => '<button class="' + cls + '" type="button" data-listask="' + a + '">' + label + '</button>';
+  clearTimeout(linkT);
+  if (state === 'vraag') {
+    const sides = Object.keys(linkIn), unk = sides.reduce((n, r) => n + linkIn[r].unknown, 0);
+    $('[data-role="listAskCap"]', box).textContent = 'Zenderlijst ontvangen';
+    $('#listAskT').textContent = 'Wil je deze lijst hier gebruiken?';
+    $('#listAskD').textContent = sides.map(r => sideSummary(r, linkIn[r].list)).join(' ')
+      + (unk ? ' ' + nZ(unk) + ' uit de link ken ik hier niet; die laat ik weg.' : '')
+      + ' Vervangen maakt Mijn lijst hier gelijk aan die uit de link; Toevoegen zet er alleen de zenders bij die er nog niet in staan.';
+    $('[data-role="listAskBtns"]', box).innerHTML = btn('vervang', 'note-primary', 'Vervangen') + btn('voegtoe', 'note-secondary', 'Toevoegen') + btn('niet', 'note-link', 'Niet nu');
+  } else {
+    $('[data-role="listAskCap"]', box).textContent = 'Mijn lijst bijgewerkt';
+    $('#listAskT').textContent = msg;
+    $('#listAskD').textContent = 'Toch liever je oude lijst? Dat kan hier nog even.';
+    $('[data-role="listAskBtns"]', box).innerHTML = btn('sluit', 'note-primary', 'Klaar') + btn('terug', 'note-secondary', 'Ongedaan maken');
+    linkT = setTimeout(() => linkAnswer('sluit'), 15000);
+  }
+  box.hidden = false;
+  /* de focus op de eerste knop, zodat OK of Enter meteen antwoordt; niet als je net in een (zichtbaar) veld typt */
+  const ae = document.activeElement;
+  const typing = ae && ae.matches && ae.matches('input, textarea, select, [contenteditable]') && ae.getClientRects().length > 0;
+  if (!typing) $('[data-listask]', box).focus({ preventScroll: true });
+}
+function linkRefresh() { bag = []; dialCache = null; if (current) current = byId(current.id) || current; render(); }
+function linkAnswer(a) {
+  const box = $('#listAsk');
+  if (a === 'niet' || a === 'sluit') {
+    clearTimeout(linkT); box.hidden = true; linkIn = null; linkUndo = null;
+    if (a === 'niet') toast('Mijn lijst is niet veranderd.');
+    return;
+  }
+  if (a === 'terug') {
+    if (!linkUndo) return;
+    const u = linkUndo; linkUndo = null;
+    for (const r in u.lists) setSideList(r, u.lists[r]);
+    if (u.region !== settings.region) setRegion(u.region);
+    linkRefresh();
+    clearTimeout(linkT); box.hidden = true;
+    toast('Mijn lijst staat weer zoals hij was.');
+    return;
+  }
+  if (!linkIn) return;
+  const sides = Object.keys(linkIn), before = {};
+  let added = 0;
+  for (const r of sides) {
+    const cur = sideList(r);
+    before[r] = cur.slice();
+    let next;
+    if (a === 'vervang') next = linkIn[r].list;
+    else {
+      next = cur.slice();
+      for (const s of linkIn[r].list) if (!next.some(x => x.id === s.id || normUrl(x.url) === normUrl(s.url))) { next.push(s); added++; }
+    }
+    setSideList(r, next);
+  }
+  const counts = sides.length > 1 ? 'is vervangen: ' + sides.map(r => SIDE_NAME[r] + ' ' + nZ(linkIn[r].list.length)).join(', ')
+    : (sides[0] === 'int' ? 'Internationaal ' : '') + 'is vervangen: ' + nZ(linkIn[sides[0]].list.length);
+  const other = linkIn[settings.region] ? null : sides[0];
+  linkIn = null;
+  if (a === 'voegtoe' && !added) { box.hidden = true; toast('Alle zenders uit de link stonden al in Mijn lijst.'); return; }
+  linkUndo = { lists: before, region: settings.region };
+  if (other) setRegion(other);   /* de link had alleen de andere kant: laat die meteen zien */
+  linkRefresh();
+  linkDraw('klaar', a === 'vervang' ? 'Mijn lijst ' + counts + '.' : nZ(added) + ' toegevoegd aan Mijn lijst.');
+}
+window.addEventListener('hashchange', listLinkCheck);   /* link geplakt in een tabblad waar de radio al openstond */
+/* een ander venster van de radio heeft Mijn lijst veranderd: die lijst overnemen */
+window.addEventListener('storage', e => {
+  if (e.key !== 'zenderhopper.list2' && e.key !== 'zenderhopper.list2int') return;
+  listNl = loadList(); listInt = loadIntList();
+  list = settings.region === 'int' ? listInt : listNl;
+  linkRefresh();
+});
+
 /* ---------- bediening ---------- */
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
@@ -4001,7 +4298,9 @@ document.addEventListener('click', e => {
   const ts = e.target.closest('[data-tvstart]'); if (ts) { setTv('start', ts.dataset.tvstart); return; }
   const tf = e.target.closest('[data-tvscherm]'); if (tf) { setTv('scherm', tf.dataset.tvscherm); return; }
   const tr = e.target.closest('[data-tvrust]'); if (tr) { setTv('rust', tr.dataset.tvrust); return; }
+  const tsv = e.target.closest('[data-tvsaver]'); if (tsv) { setTv('saver', tsv.dataset.tvsaver); return; }
   const tq = e.target.closest('[data-tvask]'); if (tq) { tvAskAnswer(tq.dataset.tvask); return; }
+  const lq = e.target.closest('[data-listask]'); if (lq) { linkAnswer(lq.dataset.listask); return; }
   const a = e.target.closest('button[data-act]'); if (!a) return;
   if (a.closest('#list') || a.closest('.tile')) return;
   const act = a.dataset.act;
@@ -4020,6 +4319,7 @@ document.addEventListener('click', e => {
   else if (act === 'tvKeys') tvKeyTest($('#tvKeyBox').hidden);
   else if (act === 'tvInstall') tvInstall();
   else if (act === 'tvWake') tvRestSet(false);
+  else if (act === 'remote') rmOpen(a);
 });
 document.addEventListener('click', e => {
   const pop = $('#locPop');
@@ -4099,6 +4399,7 @@ syncVolUI();
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Escape') {
+    if (!$('#sharePop').hidden) { shareClose(true); return; }
     if ($('.volw.open')) { const b = $('.volw.open .volbtn'); closeVol(); b.focus(); return; }
     if (!$('#helpPanel').hidden) { setHelp(false); $('#helpBtn').focus(); return; }
     if (!$('#locPop').hidden) { closeLocPop(); return; }
@@ -4120,6 +4421,252 @@ function volStep(dir) {
   tvVolShow();
 }
 window.matchMedia('(max-width: 720px)').addEventListener('change', () => renderList());
+
+/* ---------- bedienen met je telefoon ----------
+   De knop met de telefoon bij de speler maakt een koppelcode en laat een QR-code en een link zien. De telefoon opent
+   bedien.html met die code en praat via een kamertje in de Worker (worker/src/kamer.js) met deze radio: spelen of
+   pauze, vorige of volgende zender (zoals ← → op de afstandsbediening), volume. De radio stuurt terug wat er speelt,
+   maar alleen zolang er een telefoon verbonden is en alleen als het veranderd is. De code blijft bewaard: bij het
+   openen verbindt de radio vanzelf weer, zodat de telefoon het later ook nog doet. Koppeling stoppen gooit de code weg;
+   een oude link of QR-code werkt dan niet meer. Staat dezelfde radio in twee vensters open, dan is het venster dat
+   als laatste verbond de radio (de kamer sluit het andere met code 4001).
+   Testen zonder Cloudflare: op localhost met ?kamer=ws://localhost:8790/kamer (een eigen doorgeefluik). */
+/* QR-code (ISO 18004) zonder bibliotheek: bytes, foutcorrectie M (L als het anders niet past), versie 1 t/m 6, dus tot
+   zo'n 130 tekens; genoeg voor een link. Geeft een vierkant van true (zwart) en false terug, zonder witte rand. */
+function qrMatrix(text) {
+  const data = Array.from(new TextEncoder().encode(text));
+  /* per versie: alle codewoorden, en per niveau [foutcorrectie per blok, blokken] (alle blokken even groot tot versie 6) */
+  const TOT = [0, 26, 44, 70, 100, 134, 172];
+  const LEV = { M: [0, [10, 1], [16, 1], [26, 1], [18, 2], [24, 2], [16, 4]], L: [0, [7, 1], [10, 1], [15, 1], [20, 1], [26, 1], [18, 2]] };
+  let ver = 0, lev = '';
+  for (const l of ['M', 'L']) {
+    for (let v = 1; v <= 6 && !ver; v++) if (4 + 8 + 8 * data.length <= (TOT[v] - LEV[l][v][0] * LEV[l][v][1]) * 8) { ver = v; lev = l; }
+    if (ver) break;
+  }
+  if (!ver) return null;
+  const [ecn, nb] = LEV[lev][ver], ndata = TOT[ver] - ecn * nb;
+  /* bits: modus byte (0100), lengte (8 bits), de bytes, afsluiter, opvullen */
+  const bits = [];
+  const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+  put(4, 4); put(data.length, 8); data.forEach(b => put(b, 8));
+  put(0, Math.min(4, ndata * 8 - bits.length));
+  while (bits.length % 8) bits.push(0);
+  const cw = [];
+  for (let i = 0; i < bits.length; i += 8) cw.push(bits.slice(i, i + 8).reduce((a, b) => a * 2 + b, 0));
+  for (let p = 0xEC; cw.length < ndata; p ^= 0xEC ^ 0x11) cw.push(p);
+  /* Reed-Solomon in GF(256) met 0x11D */
+  const EXP = [], LOG = [];
+  for (let i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11D; }
+  const mul = (a, b) => a && b ? EXP[(LOG[a] + LOG[b]) % 255] : 0;
+  let gen = [1];
+  for (let i = 0; i < ecn; i++) {
+    const g = new Array(gen.length + 1).fill(0);
+    gen.forEach((c, j) => { g[j] ^= c; g[j + 1] ^= mul(c, EXP[i]); });
+    gen = g;
+  }
+  const rs = msg => {
+    const r = msg.concat(new Array(ecn).fill(0));
+    for (let i = 0; i < msg.length; i++) { const f = r[i]; if (f) gen.forEach((g, j) => { r[i + j] ^= mul(g, f); }); }
+    return r.slice(msg.length);
+  };
+  const per = ndata / nb, blocks = [], ecs = [];
+  for (let b = 0; b < nb; b++) { const d = cw.slice(b * per, b * per + per); blocks.push(d); ecs.push(rs(d)); }
+  const all = [];
+  for (let i = 0; i < per; i++) blocks.forEach(d => all.push(d[i]));
+  for (let i = 0; i < ecn; i++) ecs.forEach(e => all.push(e[i]));
+  /* het vierkant: vaste patronen, dan de bits in een zigzag van rechtsonder, dan het beste masker */
+  const n = 17 + 4 * ver;
+  const m = Array.from({ length: n }, () => new Array(n).fill(false));
+  const fn = Array.from({ length: n }, () => new Array(n).fill(false));
+  const set = (x, y, d) => { m[y][x] = d; fn[y][x] = true; };
+  for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  [[3, 3], [n - 4, 3], [3, n - 4]].forEach(([cx, cy]) => {
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy));
+      if (x >= 0 && x < n && y >= 0 && y < n) set(x, y, d !== 2 && d !== 4);
+    }
+  });
+  if (ver > 1) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(n - 7 + dx, n - 7 + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+  const format = mask => {
+    const d = (lev === 'L' ? 1 : 0) << 3 | mask;
+    let r = d;
+    for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+    const f = (d << 10 | r) ^ 0x5412, b = i => ((f >>> i) & 1) === 1;
+    for (let i = 0; i <= 5; i++) set(8, i, b(i));
+    set(8, 7, b(6)); set(8, 8, b(7)); set(7, 8, b(8));
+    for (let i = 9; i < 15; i++) set(14 - i, 8, b(i));
+    for (let i = 0; i < 8; i++) set(n - 1 - i, 8, b(i));
+    for (let i = 8; i < 15; i++) set(8, n - 15 + i, b(i));
+    set(8, n - 8, true);
+  };
+  format(0);   /* eerst alleen om de plekken te reserveren */
+  let k = 0;
+  for (let right = n - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let v = 0; v < n; v++) for (let j = 0; j < 2; j++) {
+      const x = right - j, y = ((right + 1) & 2) === 0 ? n - 1 - v : v;
+      if (!fn[y][x] && k < all.length * 8) { m[y][x] = ((all[k >>> 3] >>> (7 - (k & 7))) & 1) === 1; k++; }
+    }
+  }
+  const MASKS = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, x => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+    (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
+    (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+  const flip = mask => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!fn[y][x] && MASKS[mask](x, y)) m[y][x] = !m[y][x]; };
+  /* strafpunten (regels 1 t/m 4 van de norm, wat vereenvoudigd): lange rijen, blokken, vinderachtige patronen, balans */
+  const score = () => {
+    let s = 0, dark = 0;
+    const line = get => {
+      let run = 1;
+      for (let i = 1; i <= n; i++) {
+        if (i < n && get(i) === get(i - 1)) run++;
+        else { if (run >= 5) s += run - 2; run = 1; }
+      }
+      for (let i = 0; i + 7 <= n; i++) {
+        if (get(i) && !get(i + 1) && get(i + 2) && get(i + 3) && get(i + 4) && !get(i + 5) && get(i + 6)) {
+          const before = [1, 2, 3, 4].every(d => i - d < 0 || !get(i - d)), after = [7, 8, 9, 10].every(d => i + d >= n || !get(i + d));
+          if (before || after) s += 40;
+        }
+      }
+    };
+    for (let y = 0; y < n; y++) line(x => m[y][x]);
+    for (let x = 0; x < n; x++) line(y => m[y][x]);
+    for (let y = 0; y < n - 1; y++) for (let x = 0; x < n - 1; x++) { const c = m[y][x]; if (c === m[y][x + 1] && c === m[y + 1][x] && c === m[y + 1][x + 1]) s += 3; }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) dark++;
+    return s + 10 * Math.floor(Math.abs(dark * 20 - n * n * 10) / (n * n));
+  };
+  let best = 0, bestS = Infinity;
+  for (let mask = 0; mask < 8; mask++) { flip(mask); format(mask); const s = score(); if (s < bestS) { bestS = s; best = mask; } flip(mask); }
+  flip(best); format(best);
+  return m;
+}
+/* als SVG: één pad met een vierkantje per zwart vakje, en de verplichte witte rand van 4 vakjes */
+function qrSvg(text, label) {
+  const m = qrMatrix(text);
+  if (!m) return '';
+  const n = m.length, q = 4;
+  let d = '';
+  m.forEach((row, y) => row.forEach((on, x) => { if (on) d += 'M' + (x + q) + ',' + (y + q) + 'h1v1h-1z'; }));
+  return '<svg viewBox="0 0 ' + (n + 2 * q) + ' ' + (n + 2 * q) + '" shape-rendering="crispEdges" role="img" aria-label="' + label + '"><rect width="100%" height="100%" fill="#FFFFFF"/><path d="' + d + '" fill="#14181D"/></svg>';
+}
+const RM_KEY = 'bediening';
+const RM_TEST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? new URLSearchParams(location.search).get('kamer') : null;
+const RM_URL = RM_TEST || WORKER_URL.replace(/^http/, 'ws') + '/kamer';
+let rmWs = null, rmTel = 0, rmLast = '', rmTry = 0, rmT = 0, rmPing = 0, rmGone = false, rmBack = null;
+const rmCode = () => { const c = restore(RM_KEY); return typeof c === 'string' && /^[A-Za-z0-9]{20,40}$/.test(c) ? c : ''; };
+function rmNewCode() {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(24));
+  const c = Array.from(r, x => A[x & 31]).join('');
+  store(RM_KEY, c);
+  return c;
+}
+function rmLink(c) {
+  const base = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : LIST_SITE;
+  return new URL('bedien.html', base).href + (RM_TEST ? '?kamer=' + encodeURIComponent(RM_TEST) : '') + '#k=' + c;
+}
+function rmConnect() {
+  clearTimeout(rmT);
+  const c = rmCode();
+  if (!c || rmGone || (rmWs && rmWs.readyState < 2)) return;
+  let ws;
+  try { ws = new WebSocket(RM_URL + '?k=' + c + '&rol=radio'); } catch (e) { rmLater(); return; }
+  rmWs = ws; rmUi();
+  ws.onopen = () => {
+    rmTry = 0; rmUi();
+    /* af en toe een teken van leven, zodat een router of provider de stille verbinding niet dichtgooit (de kamer antwoordt zonder wakker te worden) */
+    clearInterval(rmPing); rmPing = setInterval(() => { if (ws.readyState === 1) ws.send('ping'); }, 40e3);
+  };
+  ws.onmessage = e => rmMsg(String(e.data));
+  ws.onclose = e => {
+    if (rmWs !== ws) return;
+    rmWs = null; rmTel = 0; clearInterval(rmPing);
+    if (e.code === 4001) rmGone = true;   /* een ander venster met dezelfde code is nu de radio */
+    else rmLater();
+    rmUi();
+  };
+}
+function rmLater() { clearTimeout(rmT); if (rmCode() && !rmGone) rmT = setTimeout(rmConnect, Math.min(60e3, 2e3 * 2 ** Math.min(5, rmTry++))); }
+function rmStop() {
+  try { localStorage.removeItem('zenderhopper.' + RM_KEY); } catch (e) {}
+  clearTimeout(rmT); clearInterval(rmPing);
+  const ws = rmWs; rmWs = null; rmTel = 0;
+  if (ws) try { ws.close(1000, 'gestopt'); } catch (e) {}
+  rmUi();
+}
+function rmMsg(s) {
+  if (s === 'pong') return;
+  let m; try { m = JSON.parse(s); } catch (e) { return; }
+  if (!m || typeof m !== 'object') return;
+  if (m.t === 'tel') { rmTel = Math.max(0, Number(m.n) || 0); rmUi(); rmSend(true); return; }
+  if (m.t !== 'cmd') return;
+  if (m.c === 'toggle') toggle();
+  else if (m.c === 'next' || m.c === 'prev') step(m.c === 'next' ? 1 : -1);
+  else if (m.c === 'vol') volStep(m.d > 0 ? 1 : -1);
+  else if (m.c !== 'hallo') return;
+  setTimeout(() => rmSend(true), 60);
+}
+/* wat de telefoon laat zien; hoes en logo alleen via https (de bedienpagina is https) */
+function rmStatus() {
+  const st = tuningTo || current, v = npView(st), https = u => /^https:\/\//i.test(u || '') ? u : '';
+  return {
+    t: 'status', on: !!intent, tuning: !!tuningTo, vol: Math.round(settings.volume * 100),
+    st: st ? { name: st.name, logo: isWeb(st.favicon) ? https(st.favicon) : '', color: st.color || '', mono: st.mono || initials(st.name), mhz: fmMap[st.id] ? fmMap[st.id].mhz.toFixed(1) : '' } : null,
+    np: st && v.st !== 'laden' ? { label: v.label, title: v.title, artist: v.artist, cover: https(v.cover) } : null
+  };
+}
+function rmSend(force) {
+  if (!rmWs || rmWs.readyState !== 1 || !rmTel) return;
+  const s = JSON.stringify(rmStatus());
+  if (!force && s === rmLast) return;
+  rmLast = s;
+  try { rmWs.send(s); } catch (e) {}
+}
+function rmSay(msg) { if (rmWs && rmWs.readyState === 1 && rmTel) try { rmWs.send(JSON.stringify({ t: 'melding', m: msg })); } catch (e) {} }
+function rmUi() {
+  const on = !!(rmWs && rmWs.readyState === 1), tel = on && rmTel > 0;
+  $$('button[data-act="remote"]').forEach(b => {
+    b.classList.toggle('rm-on', tel);
+    b.title = tel ? 'Telefoon verbonden: bedienen met je telefoon' : 'Bedienen met je telefoon';
+  });
+  const card = $('#remoteCard');
+  if (card.hidden) return;
+  const st = $('[data-role="rmStatus"]', card);
+  st.classList.toggle('on', tel);
+  $('span', st).textContent = rmGone ? 'Een ander venster is nu de radio. Open dit venster opnieuw om het hier te doen.'
+    : !on ? (rmWs ? 'Verbinden …' : 'Geen verbinding met de server. Ik probeer het zo opnieuw.')
+    : tel ? (rmTel === 1 ? 'Je telefoon is verbonden.' : rmTel + ' telefoons zijn verbonden.') : 'Wacht op je telefoon …';
+}
+function rmOpen(btn) {
+  rmBack = btn || null;
+  const c = rmCode() || rmNewCode(), link = rmLink(c), card = $('#remoteCard');
+  rmGone = false; rmTry = 0; rmConnect();
+  $('#rmUrl').value = link;
+  $('[data-role="rmQr"]', card).innerHTML = qrSvg(link, 'QR-code met de link naar de afstandsbediening');
+  card.hidden = false; rmUi();
+  $('[data-rm="klaar"]', card).focus({ preventScroll: true });
+}
+function rmClose() {
+  const card = $('#remoteCard');
+  if (card.hidden) return;
+  card.hidden = true;
+  if (rmBack && rmBack.isConnected && rmBack.getClientRects().length) rmBack.focus({ preventScroll: true });
+  rmBack = null;
+}
+$('#remoteCard').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-rm]'); if (!b) return;
+  if (b.dataset.rm === 'klaar') rmClose();
+  else if (b.dataset.rm === 'stop') { rmStop(); rmClose(); toast('Koppeling gestopt. Een oude link of QR-code werkt niet meer.'); }
+  else if (b.dataset.rm === 'kopieer') {
+    const inp = $('#rmUrl');
+    let ok = false;
+    try { await navigator.clipboard.writeText(inp.value); ok = true; }
+    catch (x) { inp.focus(); inp.select(); try { ok = document.execCommand('copy'); } catch (y) {} }
+    toast(ok ? 'Link gekopieerd. Open hem op je telefoon.' : 'Kopiëren lukte niet vanzelf. De link staat geselecteerd: kopieer hem met Ctrl+C.');
+  }
+});
+/* bij het openen, weer online, of terug in beeld: opnieuw verbinden als er een code is */
+rmConnect();
+window.addEventListener('online', () => { rmTry = 0; rmConnect(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !rmWs) { rmTry = 0; rmConnect(); } });
 
 /* ---------- tv-stand (instelling): de radio op een tv of een computer die aan blijft ----------
    Aan: bedienen met de afstandsbediening (← → zender, ↑ ↓ volume, OK spelen of pauze, Terug naar het gewone scherm), in
@@ -4143,7 +4690,7 @@ const TV_KEYS = {
 /* de plekken waar het blok van de rustige stand heen schuift, als deel van de vrije ruimte (0 = links/boven, 1 = rechts/onder) */
 const TV_REST_POS = [[.1, .15], [.8, .75], [.2, .85], [.85, .2], [.5, .45]];
 let tvIdleAt = Date.now(), tvHintT = 0, tvVolT = 0, tvFootT = 0, tvRestPos = 0, tvRestMoveAt = 0;
-let tvListen = 0, tvTickAt = Date.now(), tvAsked = false, tvWantFull = false, tvPx = -1, tvPy = -1, tvInstallEv = null;
+let tvListen = 0, tvTickAt = Date.now(), tvAsked = false, tvWantFull = false, tvPx = null, tvPy = 0, tvRestAt = 0, tvInstallEv = null;
 const tvFs = () => settings.tv.on && view === 'fs';
 function tvTouch() { tvIdleAt = Date.now(); }
 
@@ -4153,14 +4700,16 @@ function setTv(k, v) {
   if (k === 'on' && !v) { tvRestSet(false); tvHint(false); tvVolHide(); }
   if (k === 'on' && v) { tvTouch(); if (view === 'fs') tvHint(true, 8000); }
   render();
-  placeSeg(true, { on: 'tv', start: 'tvStart', scherm: 'tvScherm', rust: 'tvRust' }[k]);
+  placeSeg(true, { on: 'tv', start: 'tvStart', scherm: 'tvScherm', rust: 'tvRust', saver: 'tvSaver' }[k]);
   /* de keuzes eronder stonden verborgen: hun blokje nu op zijn plek zetten */
-  if (k === 'on' && v) { placeSeg(false, 'tvStart'); placeSeg(false, 'tvScherm'); placeSeg(false, 'tvRust'); }
+  if (k === 'on' && v) { placeSeg(false, 'tvStart'); placeSeg(false, 'tvScherm'); placeSeg(false, 'tvRust'); placeSeg(false, 'tvSaver'); }
+  if (k === 'saver' && tvRest) tvRestRender(true);
   toast({
     on: v ? 'Tv-stand aan: ← → zender, ↑ ↓ volume, OK spelen of pauze, Terug naar het gewone scherm.' : 'Tv-stand uit.',
     start: v === 'speel' ? 'Bij het openen speelt meteen de zender van de vorige keer.' : 'Bij het openen wacht de radio tot je op afspelen drukt.',
     scherm: v === 'vol' ? 'Bij het openen meteen volledig scherm. De eerste knop maakt hem echt schermvullend.' : 'Bij het openen: het gewone scherm.',
-    rust: v === 'uit' ? 'Rustige stand uit.' : v === '60' ? 'Rustige stand na een uur zonder bediening.' : 'Rustige stand na 15 minuten zonder bediening.'
+    rust: v === 'uit' ? 'Rustige stand uit.' : v === '60' ? 'Rustige stand na een uur zonder bediening.' : 'Rustige stand na 15 minuten zonder bediening.',
+    saver: v === 'stuiter' ? (tvBounceOff() ? 'Stuiteren gekozen. Omdat ' + (settings.motion === 'uit' ? 'Beweging op Uit staat' : 'de computer op minder beweging staat') + ', verschuift het blok toch elke minuut.' :'Stuiteren: het blok glijdt schuin over het scherm en kaatst terug van de randen. Heel soms komt hij precies in een hoek.') : 'Rustige stand: het blok staat elke minuut op een andere plek.'
   }[k]);
 }
 
@@ -4187,7 +4736,7 @@ function tvVolHide() { clearTimeout(tvVolT); $('#tvVol').hidden = true; }
 /* rustige stand */
 function tvRestSet(on) {
   if (tvRest === on) return;
-  tvRest = on;
+  tvRest = on; tvRestAt = Date.now();
   document.body.classList.toggle('tv-rest', on);
   $('#tvRest').hidden = !on;
   clearTimeout(tvFootT);
@@ -4199,6 +4748,7 @@ function tvRestSet(on) {
     tvRestRender(true);
     $('#tvRest .tv-rest-wake').focus({ preventScroll: true });
   } else {
+    tvBounceStop();
     tvTouch();
     if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#tvRest')) document.activeElement.blur();
     tvHint(true, 4000);
@@ -4219,14 +4769,125 @@ function tvRestRender(place) {
   set('restTitle', v.song || v.prog ? v.title : st ? st.name : 'Zenderhopper').classList.toggle('past', !!v.past);
   set('restArtist', v.song ? v.artist : '');
   set('restSt', [v.song || v.prog ? st.name : '', st && fmMap[st.id] ? fmMap[st.id].mhz.toFixed(1) + ' MHz' : '', !intent ? 'gepauzeerd' : ''].filter(Boolean).join(' · '));
+  const b = $('#tvRest .rest-b');
+  /* stuiteren: de banen lopen vanzelf; alleen opnieuw rekenen als het blok of het scherm een andere maat kreeg */
+  if (tvBouncing()) {
+    if (!tvB) tvBounceStart();
+    else if (place || b.offsetWidth !== tvB.bw || b.offsetHeight !== tvB.bh) tvBounceHere();
+    return;
+  }
+  if (tvB) { tvBounceStop(); place = true; }   /* net teruggezet naar Elke minuut */
   /* elke minuut naar een andere plek, binnen het scherm */
   if (!place && Date.now() - tvRestMoveAt < 60000) return;
   if (!place) { tvRestPos = (tvRestPos + 1) % TV_REST_POS.length; tvRestMoveAt = Date.now(); }
-  const b = $('#tvRest .rest-b'), p = TV_REST_POS[tvRestPos];
+  const p = TV_REST_POS[tvRestPos];
   const x = Math.max(0, innerWidth - b.offsetWidth - 48) * p[0] + 24, y = Math.max(0, innerHeight - b.offsetHeight - 96) * p[1] + 24;
   if (place) b.classList.add('instant');
   b.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
   if (place) { void b.offsetWidth; b.classList.remove('instant'); }
+}
+
+/* stuiteren (instelling Beweging in de rustige stand): het blok glijdt schuin over het scherm en kaatst terug van de
+   randen, zoals het logo op de oude dvd-spelers. Net als bij dat logo raakt wat je ziet de schermrand precies (CSS
+   .rest-b.bounce). Elke baan van rand tot rand is één lineaire CSS-overgang: de browser
+   schuift de laag zelf, er draait geen script per beeld. De hoek is niet precies 45° maar 42 tot 48°, per ronde anders:
+   bij precies 45° wordt de baan op sommige scherm- en blokmaten een vaste lus die de hoeken urenlang mist, of juist
+   steeds terugkomt in een hoek. Na elke hoek ligt de volgende beurt 5 tot 15 minuten verder; is het zover, dan sturen we
+   de eerste baan die er dicht genoeg bij komt een paar graden bij, zodat hij precies in de hoek eindigt, en dan verschijnt
+   er even een wit kader om het blok (.rest-m). Wacht de beurt al een minuut, dan kiezen we een nieuwe hoek (uit een vaste lus) en mag het bijsturen wat
+   meer. Buiten de beurt laat een bijna-hoek duidelijk een kier. Gemeten met een simulatie van 24 uur op 7 schermmaten:
+   gemiddeld elke 10,5 minuten een hoek, hooguit zo'n 20. Met ?tvsnel is er binnen een halve minuut een beurt.
+   Het volgt Beweging: Vol = vloeiend, Licht = 30 stapjes per seconde (zoals de rest van de site), Uit = toch Elke minuut.
+   Ook bij minder beweging in Windows (prefers-reduced-motion) blijft het Elke minuut. */
+const TV_BOUNCE_M = 0;    /* afstand tot de rand van het scherm: geen, de kaart raakt de rand precies (zoals het dvd-logo) */
+const TV_KIER = 12;       /* bijna-hoek buiten de beurt: zo veel pixels ernaast, zodat het geen hoek lijkt zonder oplichten */
+let tvB = null, tvBT = 0, tvCornerDue = 0;
+const tvBounceK = () => 1 + (Math.random() < .5 ? -1 : 1) * (.03 + Math.random() * .07);
+const tvCornerNext = () => Date.now() + (TV_FAST ? Math.random() * 30e3 : 300e3 + Math.random() * 600e3);
+const tvBounceOff = () => settings.motion === 'uit' || !!(REDUCED && REDUCED.matches);
+const tvBouncing = () => settings.tv.saver === 'stuiter' && !tvBounceOff();
+const tvBounceV = () => Math.max(40, innerHeight * .065);   /* rustig: zo'n 70 pixels per seconde op een gewoon scherm */
+function tvBouncePut(b, x, y, sec) {
+  const ease = settings.motion === 'licht' ? 'steps(' + Math.max(1, Math.round(sec * 30)) + ', end)' : 'linear';
+  b.style.transition = sec ? 'transform ' + sec.toFixed(3) + 's ' + ease : 'none';
+  b.style.transform = 'translate(' + (x + TV_BOUNCE_M).toFixed(1) + 'px,' + (y + TV_BOUNCE_M).toFixed(1) + 'px)';
+}
+function tvBounceStart() {
+  const b = $('#tvRest .rest-b');
+  b.classList.add('bounce');   /* eerst de strakke kaart, dan meten */
+  const ov = $('#tvRest'), w = Math.max(0, ov.clientWidth - b.offsetWidth - 2 * TV_BOUNCE_M), h = Math.max(0, ov.clientHeight - b.offsetHeight - 2 * TV_BOUNCE_M);
+  tvB = { x: Math.random() * w, y: Math.random() * h, dx: Math.random() < .5 ? -1 : 1, dy: Math.random() < .5 ? -1 : 1, bw: 0, bh: 0, k: tvBounceK(), n: 0 };
+  tvCornerDue = tvCornerNext();
+  tvBouncePut(b, tvB.x, tvB.y, 0);
+  void b.offsetWidth;
+  tvBounceLeg();
+}
+/* van de plek waar het blok nu echt is verder (na een andere schermmaat, of een titel die het blok groter maakt) */
+function tvBounceHere() {
+  if (!tvB) return;
+  const b = $('#tvRest .rest-b');
+  try { const m = new DOMMatrixReadOnly(getComputedStyle(b).transform); tvB.x = m.m41 - TV_BOUNCE_M; tvB.y = m.m42 - TV_BOUNCE_M; } catch (e) {}
+  tvBounceLeg();
+}
+function tvBounceStop() {
+  clearTimeout(tvBT); tvB = null;
+  const b = $('#tvRest .rest-b'); b.style.transition = ''; b.classList.remove('bounce');
+  tvMarks(b, false);
+}
+function tvBounceLeg() {
+  clearTimeout(tvBT);
+  if (!tvRest || !tvB) return;
+  const ov = $('#tvRest'), b = $('.rest-b', ov), s = tvB, v = tvBounceV();
+  s.bw = b.offsetWidth; s.bh = b.offsetHeight;
+  /* het speelveld is het scherm van de rustige stand zelf (zonder een eventuele schuifbalk), niet het hele browservenster */
+  const w = Math.max(0, ov.clientWidth - s.bw - 2 * TV_BOUNCE_M), h = Math.max(0, ov.clientHeight - s.bh - 2 * TV_BOUNCE_M);
+  s.x = Math.min(Math.max(s.x, 0), w); s.y = Math.min(Math.max(s.y, 0), h);
+  if (w < 40 || h < 40) { tvBouncePut(b, s.x, s.y, 0); tvBT = setTimeout(tvBounceLeg, 5000); return; }   /* geen ruimte om te stuiteren */
+  const ex = s.dx > 0 ? w - s.x : s.x, ey = s.dy > 0 ? h - s.y : s.y;   /* afstand tot de volgende rand */
+  const over = (Date.now() - tvCornerDue) / (TV_FAST ? 10e3 : 60e3);
+  if (Math.floor(over) > s.n) { s.n = Math.floor(over); s.k = tvBounceK(); }
+  let vy = v * s.k;
+  const tx = Math.max(.05, ex / v);
+  let ty = Math.max(.05, ey / vy);
+  /* de beurt voor een hoek: de eerste baan die er dicht genoeg bij komt, eindigt precies in de hoek; hoe langer de beurt
+     al wacht, hoe meer bijsturen mag. Buiten de beurt: een duidelijke kier (vlak bij een rand altijd aan de verre kant). */
+  const r = tx / ty, dev = Math.min(.45, .25 + .05 * Math.max(0, over));
+  if (Date.now() >= tvCornerDue && r > 1 / (1 + dev) && r < 1 + dev) { ty = tx; vy = ey / tx; }
+  else if (Math.abs(tx - ty) * v < TV_KIER) { ty = ty >= tx || tx * v < 2 * TV_KIER ? tx + TV_KIER / v : tx - TV_KIER / v; vy = ey / ty; }
+  const t = Math.min(tx, ty), hitX = tx - t < 1e-6, hitY = ty - t < 1e-6;
+  s.x += s.dx * v * t; s.y += s.dy * vy * t;
+  /* eerst het kader klaarzetten (alleen als deze baan in een hoek eindigt), dan de baan: zo begint de browser ze in hetzelfde beeld */
+  tvBounceFrame(b, hitX && hitY, t);
+  tvBouncePut(b, s.x, s.y, t);
+  tvBT = setTimeout(() => {
+    if (hitX) s.dx = -s.dx;
+    if (hitY) s.dy = -s.dy;
+    if (hitX && hitY) tvCorner();
+    tvBounceLeg();
+  }, t * 1000);
+}
+/* precies in een hoek: alle hoekjes lichten op en lopen dicht tot een kader. Dat zetten we al bij het begin van de baan
+   klaar, met de duur van de baan als vertraging: dan loopt het op dezelfde klok als de beweging en begint het als de kaart
+   de hoek raakt (gemeten: hetzelfde beeld, soms één beeld later), ook als de timer van het script wat later komt. Wordt de
+   baan onderweg opnieuw berekend (andere maat), dan gaat het klaargezette kader eruit; een kader dat al loopt dooft uit */
+function tvBounceFrame(b, on, t) {
+  const s = tvB, now = Date.now();
+  if (s.frameAt && now < s.frameAt - 30) tvMarks(b, false);
+  s.frameAt = on ? now + t * 1000 : 0;
+  if (on) tvMarks(b, true, t);
+}
+function tvMarks(b, on, t) {
+  const ms = b.querySelectorAll('.rest-m');
+  ms.forEach(m => { m.classList.remove('on'); m.style.animationDelay = ''; });
+  if (!on) return;
+  void b.offsetWidth;   /* zodat het opnieuw begint */
+  ms.forEach(m => { m.style.animationDelay = t.toFixed(3) + 's'; m.classList.add('on'); });
+}
+$('#tvRest .rest-b').addEventListener('animationend', e => { if (e.animationName === 'restCorner') { e.target.classList.remove('on'); e.target.style.animationDelay = ''; } });
+/* de hoek is geraakt: de volgende beurt ligt 5 tot 15 minuten verder, en de baan krijgt een nieuwe hoek */
+function tvCorner() {
+  tvCornerDue = tvCornerNext();
+  if (tvB) { tvB.k = tvBounceK(); tvB.n = 0; }
 }
 
 /* de vraag na 2 uur luisteren */
@@ -4251,9 +4912,9 @@ function tvTick() {
   tvTickAt = now;
   if (intent && !tuningTo && activeDeck()) tvListen += dt;
   if (!settings.tv.on && !tvAsked && tvListen >= TV_ASK_AFTER && settings.tvAsk !== 'nooit' && now >= settings.tvAsk
-    && $('#modal').hidden && $('#locPop').hidden && $('#helpPanel').hidden) tvAskShow();
+    && $('#modal').hidden && $('#locPop').hidden && $('#helpPanel').hidden && $('#listAsk').hidden && $('#remoteCard').hidden) tvAskShow();
   const rustMs = TV_FAST ? 20e3 : Number(settings.tv.rust) * 60e3;
-  if (!tvRest && tvFs() && settings.tv.rust !== 'uit' && !document.hidden && $('#modal').hidden && $('#tvAsk').hidden && now - tvIdleAt >= rustMs) tvRestSet(true);
+  if (!tvRest && tvFs() && settings.tv.rust !== 'uit' && !document.hidden && $('#modal').hidden && $('#tvAsk').hidden && $('#listAsk').hidden && $('#remoteCard').hidden && now - tvIdleAt >= rustMs) tvRestSet(true);
   if (tvRest && !document.hidden) tvRestRender(false);
 }
 
@@ -4290,13 +4951,17 @@ document.addEventListener('keydown', e => {
   tvTouch();
   /* rustige stand: elke knop maakt alleen wakker */
   if (tvRest) { e.preventDefault(); e.stopImmediatePropagation(); tvRestSet(false); return; }
-  const ask = $('#tvAsk');
-  if (!ask.hidden) {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); tvAskAnswer('nee'); return; }
-    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
-      /* met de pijltjes langs de drie knoppen */
+  /* een vraag-kaart (de tv-stand na 2 uur, of een zenderlijst uit een link): Esc = nee, pijltjes langs de knoppen */
+  const ask = [$('#tvAsk'), $('#listAsk'), $('#remoteCard')].find(x => !x.hidden);
+  if (ask) {
+    if (e.key === 'Escape') {
       e.preventDefault(); e.stopImmediatePropagation();
-      const bs = $$('[data-tvask]', ask), i = bs.indexOf(document.activeElement);
+      if (ask.id === 'tvAsk') tvAskAnswer('nee'); else if (ask.id === 'remoteCard') rmClose(); else linkAnswer($('[data-listask="niet"]', ask) ? 'niet' : 'sluit');
+      return;
+    }
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      const bs = $$('.note-btns button', ask), i = bs.indexOf(document.activeElement);
       const d = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
       bs[i < 0 ? 0 : (i + d + bs.length) % bs.length].focus();
       return;
@@ -4304,7 +4969,7 @@ document.addEventListener('keydown', e => {
   }
   if (!settings.tv.on || e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target;
-  if (t.closest && t.closest('input, select, textarea, [contenteditable], #tvKeyBox, #tvAsk')) return;
+  if (t.closest && t.closest('input, select, textarea, [contenteditable], #tvKeyBox, #tvAsk, #listAsk, #sharePop, #remoteCard')) return;
   if (!$('#modal').hidden || !$('#locPop').hidden || !$('#helpPanel').hidden) return;
   /* de eerste knop maakt het volle scherm echt schermvullend (dat mag de browser pas na een knop of klik) */
   if (view === 'fs' && tvWantFull && e.key !== 'Escape') {
@@ -4345,10 +5010,14 @@ document.addEventListener('pointerdown', () => {
 document.addEventListener('wheel', () => { tvTouch(); if (tvRest) tvRestSet(false); }, { passive: true, capture: true });
 document.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse') return;
-  const first = tvPx < 0, far = Math.abs(e.clientX - tvPx) + Math.abs(e.clientY - tvPy) >= 12;
+  /* gemeten op het scherm, niet in de pagina: wordt Chrome schermvullend, dan schuift de pagina onder een stilstaande muis
+     en meldt Windows een beweging van tientallen pixels, terwijl niemand de muis aanraakte */
+  const x = e.screenX, y = e.screenY, first = tvPx === null, far = !first && Math.abs(x - tvPx) + Math.abs(y - tvPy) >= 12;
   if (!first && !far) return;
-  tvPx = e.clientX; tvPy = e.clientY;
+  tvPx = x; tvPy = y;
   if (first) return;
+  /* net in de rustige stand (bv. via Rustige stand bekijken): de hand die nog van de knop weggaat, telt niet */
+  if (tvRest && Date.now() - tvRestAt < 1500) return;
   tvTouch();
   if (tvRest) tvRestSet(false);
 }, { passive: true });
@@ -4369,6 +5038,7 @@ setInterval(() => {
   syncFocus();
   if (!document.hidden) { renderClock(); renderNp(); }
   tvTick();
+  rmSend();
 }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) renderClock(); });
 
@@ -4378,6 +5048,7 @@ $$('.seg').forEach(s => s.insertAdjacentHTML('afterbegin', '<span class="seg-thu
 render();
 placeSeg(false);
 tvBoot();   /* tv-stand: meteen volledig scherm en/of meteen spelen */
+listLinkCheck();   /* geopend via een link van Delen bij Mijn lijst? */
 telOnce('bezoek');   /* anonieme teller, zie bij WORKER_URL */
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeSeg(false));
 })();

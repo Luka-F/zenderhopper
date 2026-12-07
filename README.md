@@ -13,9 +13,11 @@ Online radio met een grote frequentieschaal. Luister gewoon naar één zender, o
 - **Instellingen:** één knop op de radio met je locatie, de geluidskwaliteit en Nederland.FM / Alle zenders.
 - **Volume:** tik op het luidsprekerknopje naast de afspeelknop en het schuift uit tot een volumebalk. Na een paar seconden, of als je ernaast tikt, gaat hij weer dicht. Op een iPhone regelt een website het volume niet; daar zet het knopje het geluid uit en aan en gebruik je de volumeknoppen van je telefoon.
 - **Volledig scherm** met een draaiknop, en een zwevende mini-speler. In volledig scherm blijft het scherm aan, zodat je tv, monitor of tablet niet op zwart gaat.
-- **Tv-stand:** voor een tv of een computer die aan blijft (Instellingen → Op de tv). Bedienen met de afstandsbediening (← → zender, ↑ ↓ volume, OK spelen of pauze, Terug naar het gewone scherm), bij het openen meteen spelen in volledig scherm, en na een tijd zonder bediening een rustig scherm met klok en titel dat elke minuut iets verschuift. Met *Als app installeren* zet Chrome hem als eigen app neer. Wie twee uur luistert krijgt één keer de vraag of de tv-stand aan moet.
+- **Tv-stand:** voor een tv of een computer die aan blijft (Instellingen → Op de tv). Bedienen met de afstandsbediening (← → zender, ↑ ↓ volume, OK spelen of pauze, Terug naar het gewone scherm), bij het openen meteen spelen in volledig scherm, en na een tijd zonder bediening een rustig scherm met klok en titel dat elke minuut iets verschuift, of dat stuitert zoals het logo op de oude dvd-spelers, waarbij klok, hoes en titel zelf de schermrand raken; heel soms komt hij precies in een hoek, en dan verschijnt er even een wit kader omheen. Met *Als app installeren* zet Chrome hem als eigen app neer. Wie twee uur luistert krijgt één keer de vraag of de tv-stand aan moet.
 - **Over deze site:** het vraagteken rechtsonder legt uit waar Zenderhopper voor is en hoe het technisch werkt.
 - Je lijst en instellingen blijven in je eigen browser bewaard; met *Lijst exporteren* maak je een reservekopie.
+- **Mijn lijst delen:** de knop Delen bij Mijn lijst zet je lijst in een link, om hem op een andere computer, tv of telefoon te openen. Daar kies je Vervangen of Toevoegen, en daarna kun je het nog even ongedaan maken. De lijst staat achter het #-teken en gaat dus nooit naar een server; je locatie en instellingen gaan niet mee.
+- **Bedienen met je telefoon:** de knop met de telefoon bij de speler laat een QR-code zien. Scan hem met de camera van je telefoon (of open de link) en je bedient de radio vanaf je telefoon: spelen of pauze, vorige en volgende zender en het volume, en je ziet wat er speelt. Werkt via wifi en 4G, zolang Zenderhopper op de radio openstaat. Met *Koppeling stoppen* werkt een oude QR-code of link niet meer.
 
 Sneltoetsen: `spatie` afspelen/pauze, `N` volgende zender, `F` volledig scherm, `Esc` terug, `↑` `↓` volume.
 
@@ -23,6 +25,8 @@ Bronnen: zenderlijsten van nederland.fm en radio.nl, FM-zendmasten uit het Anten
 
 De site bestaat uit `index.html` en `zenders-data.js`, zonder server of account. Download je ze allebei naar dezelfde map en open je `index.html` lokaal, dan werken ook zenders die alleen een onbeveiligde http-stream hebben.
 
+Bedienen met je telefoon gebruikt `bedien.html` (de pagina op de telefoon) en de Worker in `worker/`: per koppelcode een klein kamertje (een Durable Object, `worker/src/kamer.js`) dat de knoppen van de telefoon doorgeeft aan de radio en terugmeldt wat er speelt. Het bewaart niets. Testen zonder de echte Worker: op localhost nemen de site en `bedien.html` met `?kamer=ws://…/kamer` achter het adres een ander kamertje-adres aan, bijvoorbeeld dat van `wrangler dev` in `worker/`.
+
 **Meettest (voor wie eraan werkt):** `node tools/meet.js` opent een aparte test-Chrome met de site uit deze map en meet per Beweging-stand hoeveel beelden per seconde Chrome tekent (Vol ~60, Licht hooguit 30, Uit bijna 0) en hoeveel processortijd dat kost, plus het eerste bezoek in KB en fouten in de console. Hij vergelijkt met `tools/meet-basis.json`; `--bewaar` maakt een nieuwe basis. Nodig: Node 22+ en Chrome. Laat het scherm aan en sluit andere tabbladen met geluid of animaties tijdens het meten.
 
-**Tv-stand testen:** met `?tvsnel` achter het adres komen de vraag na 2 uur luisteren en de rustige stand al na 20 seconden.
+**Tv-stand testen:** met `?tvsnel` achter het adres komen de vraag na 2 uur luisteren en de rustige stand al na 20 seconden, en komt het stuiterende blok veel vaker in een hoek.

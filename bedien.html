@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Afstandsbediening · Zenderhopper</title>
+<meta name="theme-color" content="#0C0F12">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<!-- Afstandsbediening voor Zenderhopper: deze pagina speelt zelf niets af. De radio (een tv of computer met Zenderhopper)
+     laat via de knop met de telefoon bij de speler een QR-code zien met de link hierheen, met de koppelcode achter #k=.
+     Telefoon en radio praten via een kamertje in de Worker (worker/src/kamer.js): deze pagina stuurt knoppen
+     ({t:'cmd',c:'toggle'|'prev'|'next'|'vol',d}), de radio stuurt terug wat er speelt ({t:'status',...}).
+     De code wordt ook hier in de browser bewaard, zodat de pagina later weer werkt. Geen teller, geen cookies. -->
+<style>
+:root{--bg:#0C0F12;--panel:#151A1F;--ink:#E8EBEE;--muted:#97A0AA;--line:#29313A;--amber:#F4A21E;--amber-dark:#1A1206;--ok:#3FBF77;--bad:#EF6A5D;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.rm{min-height:100dvh;max-width:480px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:22px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.brand{font:700 18px var(--f-display);letter-spacing:-.01em}
+.brand span{color:var(--muted);font:500 12px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;margin-left:8px}
+.conn{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap}
+@media (max-width:420px){.brand span{display:none}}
+.conn i{flex:none;width:9px;height:9px;border-radius:50%;background:#6B747E}
+.conn.on i{background:var(--ok)}
+.conn.off i{background:var(--bad)}
+.now{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin-top:6px}
+.cover{width:min(64vw,260px);aspect-ratio:1;border-radius:22px;overflow:hidden;display:grid;place-items:center;background:var(--c,#2A3038);color:rgba(255,255,255,.92);font:800 56px var(--f-display);margin-bottom:12px;box-shadow:0 30px 60px -28px rgba(0,0,0,.9)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover img.logo{width:62%;height:62%;object-fit:contain}
+.cap{font:600 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+.title{font:600 26px/1.15 var(--f-display);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.artist{font-size:16px;color:#A6AEB7}
+.station{margin-top:4px;font:12px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:#8C959F}
+.transport{display:flex;align-items:center;justify-content:center;gap:26px;margin-top:4px}
+.rb{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2)}
+.rb:active{background:rgba(255,255,255,.16)}
+.play{width:92px;height:92px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--amber);color:var(--amber-dark);box-shadow:0 18px 40px -16px rgba(244,162,30,.65)}
+.play:active{transform:scale(.97)}
+.play svg{width:38px;height:38px;fill:currentColor}
+.play.busy svg{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.vol{display:flex;align-items:center;gap:14px}
+.vol .rb{width:54px;height:54px;flex:none}
+.bar{flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--amber);transition:width .2s}
+.volt{width:44px;text-align:right;font:600 13px var(--f-mono);color:var(--muted)}
+button:disabled{opacity:.35;cursor:default}
+.msg{margin:0;padding:12px 14px;border-radius:14px;background:#F2EFE7;color:#14181D;font-size:14px}
+.foot{margin-top:auto;font-size:13px;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="rm">
+  <div class="top">
+    <div class="brand">Zenderhopper<span>Bediening</span></div>
+    <div class="conn" id="conn" role="status"><i></i><span>Verbinden …</span></div>
+  </div>
+  <section class="now" aria-live="polite" aria-label="Nu op de radio">
+    <div class="cover" id="cover" aria-hidden="true"></div>
+    <div class="cap" id="cap">Radio</div>
+    <div class="title" id="title">Even verbinden …</div>
+    <div class="artist" id="artist"></div>
+    <div class="station" id="station"></div>
+  </section>
+  <div class="transport">
+    <button class="rb" type="button" data-c="prev" aria-label="Vorige zender" disabled>
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M18 5.5v13L8.5 12zM5.5 5.5h2.5v13H5.5z"/></svg>
+    </button>
+    <button class="play" type="button" data-c="toggle" id="play" aria-label="Afspelen" disabled></button>
+    <button class="rb" type="button" data-c="next" aria-label="Volgende zender" disabled>
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5.5v13l9.5-6.5zM16 5.5h2.5v13H16z"/></svg>
+    </button>
+  </div>
+  <div class="vol">
+    <button class="rb" type="button" data-c="vol" data-d="-1" aria-label="Zachter" disabled>
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>
+    </button>
+    <div class="bar" role="meter" aria-label="Volume van de radio" aria-valuemin="0" aria-valuemax="100" id="bar"><i></i></div>
+    <span class="volt" id="volt">–</span>
+    <button class="rb" type="button" data-c="vol" data-d="1" aria-label="Harder" disabled>
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+  <p class="msg" id="msg" role="alert" hidden></p>
+  <p class="foot" id="foot">Bedient de radio waar je de QR-code scande, zolang Zenderhopper daar openstaat. Via wifi of 4G. Tip: zet deze pagina op je beginscherm.</p>
+</main>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const WORKER = 'wss://zenderhopper-hoezen.luka-f.workers.dev/kamer';
+/* testen zonder Cloudflare: op localhost met ?kamer=ws://localhost:8790/kamer (zoals de radio) */
+const TEST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? new URLSearchParams(location.search).get('kamer') : null;
+const URL_WS = TEST || WORKER;
+const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg>';
+const KEY = 'zenderhopper.bediening.tel';
+
+/* de koppelcode: uit de link, of van een vorige keer */
+let code = (location.hash.match(/[#&]k=([A-Za-z0-9]{20,40})/) || [])[1] || '';
+try { if (code) localStorage.setItem(KEY, code); else code = localStorage.getItem(KEY) || ''; } catch (e) {}
+
+let ws = null, tries = 0, timer = 0, ping = 0, radio = false, status = null, msgT = 0;
+
+function conn(text, kind) {
+  const c = $('#conn');
+  c.className = 'conn' + (kind ? ' ' + kind : '');
+  c.lastElementChild.textContent = text;
+}
+function controls(on) { document.querySelectorAll('button[data-c]').forEach(b => { b.disabled = !on; }); }
+function say(text, ms) {
+  const m = $('#msg');
+  clearTimeout(msgT);
+  m.textContent = text; m.hidden = !text;
+  if (text && ms) msgT = setTimeout(() => { m.hidden = true; }, ms);
+}
+function show() {
+  const s = status, st = s && s.st, np = s && s.np;
+  const play = $('#play');
+  play.innerHTML = s && s.on ? ICON_PAUSE : ICON_PLAY;
+  play.setAttribute('aria-label', s && s.on ? 'Pauzeren' : 'Afspelen');
+  play.classList.toggle('busy', !!(s && s.tuning));
+  if (!radio) {
+    $('#cap').textContent = 'Radio';
+    $('#title').textContent = code ? 'De radio is niet bereikbaar' : 'Deze link is niet compleet';
+    $('#artist').textContent = code ? 'Staat Zenderhopper daar open? Dan verbindt hij vanzelf.' : 'Scan de QR-code op de radio opnieuw: de knop met de telefoon bij de speler.';
+    $('#station').textContent = '';
+    cover(null, null);
+    return;
+  }
+  if (!st) {
+    $('#cap').textContent = 'Radio'; $('#title').textContent = 'Nog geen zender gekozen'; $('#artist').textContent = 'Druk op afspelen of kies een volgende zender.';
+    $('#station').textContent = ''; cover(null, null);
+  } else {
+    $('#cap').textContent = s.tuning ? 'Afstemmen' : !s.on ? 'Gepauzeerd' : np ? np.label : 'Nu';
+    $('#title').textContent = np && np.title ? np.title : st.name;
+    $('#artist').textContent = np && np.title ? np.artist || '' : '';
+    $('#station').textContent = [st.name, st.mhz ? st.mhz.replace('.', ',') + ' FM' : ''].filter(Boolean).join(' · ');
+    cover(st, np);
+  }
+  const v = s ? s.vol : null;
+  $('#bar i').style.width = (v == null ? 0 : v) + '%';
+  $('#bar').setAttribute('aria-valuenow', v == null ? 0 : v);
+  $('#volt').textContent = v == null ? '–' : v + '%';
+}
+/* de hoes, anders het logo van de zender, anders de letters op de kleur van de zender */
+function cover(st, np) {
+  const el = $('#cover');
+  const src = np && np.cover ? np.cover : st && st.logo ? st.logo : '';
+  const k = src + '|' + (st ? st.color + st.mono : '');
+  if (el.dataset.k === k) return;
+  el.dataset.k = k;
+  el.style.setProperty('--c', st && st.color ? st.color : '#2A3038');
+  el.textContent = '';
+  if (src) {
+    const img = new Image();
+    img.alt = ''; img.referrerPolicy = 'no-referrer';
+    if (!(np && np.cover)) img.className = 'logo';
+    img.onerror = () => { el.textContent = st ? st.mono : ''; };
+    img.src = src;
+    el.appendChild(img);
+  } else el.textContent = st ? st.mono : '';
+}
+
+function connect() {
+  clearTimeout(timer);
+  if (!code) { conn('Geen koppelcode', 'off'); controls(false); show(); return; }
+  if (ws && ws.readyState < 2) return;
+  conn('Verbinden …');
+  let w;
+  try { w = new WebSocket(URL_WS + '?k=' + code + '&rol=tel'); } catch (e) { later(); return; }
+  ws = w;
+  w.onopen = () => {
+    tries = 0;
+    clearInterval(ping); ping = setInterval(() => { if (w.readyState === 1) w.send('ping'); }, 40e3);
+  };
+  w.onmessage = e => {
+    if (e.data === 'pong') return;
+    let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'radio') {
+      radio = !!m.on;
+      conn(radio ? 'Verbonden met de radio' : 'Radio niet bereikbaar', radio ? 'on' : 'off');
+      controls(radio);
+      if (!radio) status = null;
+      show();
+    } else if (m.t === 'status') { status = m; radio = true; conn('Verbonden met de radio', 'on'); controls(true); show(); }
+    else if (m.t === 'melding' && typeof m.m === 'string') say(m.m.slice(0, 300), 9000);
+  };
+  w.onclose = () => {
+    if (ws !== w) return;
+    ws = null; radio = false; clearInterval(ping);
+    controls(false);
+    conn(tries >= 2 ? 'Geen verbinding' : 'Verbinden …', tries >= 2 ? 'off' : '');
+    show();
+    later();
+  };
+}
+function later() { clearTimeout(timer); timer = setTimeout(connect, Math.min(30e3, 1e3 * 2 ** Math.min(5, tries++))); }
+function send(c, d) {
+  if (!ws || ws.readyState !== 1 || !radio) return;
+  ws.send(JSON.stringify(d ? { t: 'cmd', c, d } : { t: 'cmd', c }));
+  if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {}
+}
+/* knoppen; volume ingedrukt houden = doorgaan */
+let rep = 0, repT = 0;
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-c]');
+  if (!b || b.disabled) return;
+  if (b.dataset.c === 'vol' && repT) return;   /* al afgehandeld door ingedrukt houden */
+  send(b.dataset.c, b.dataset.d ? Number(b.dataset.d) : 0);
+});
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('button[data-c="vol"]');
+  if (!b || b.disabled) return;
+  clearTimeout(rep); repT = 0;
+  rep = setTimeout(function again() { repT = 1; send('vol', Number(b.dataset.d)); rep = setTimeout(again, 180); }, 450);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, () => { clearTimeout(rep); setTimeout(() => { repT = 0; }, 0); }));
+/* een telefoon zet de verbinding stil op de achtergrond: terug in beeld meteen opnieuw */
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tries = 0; if (!ws) connect(); else if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'cmd', c: 'hallo' })); } });
+window.addEventListener('online', () => { tries = 0; connect(); });
+window.addEventListener('hashchange', () => {
+  const c = (location.hash.match(/[#&]k=([A-Za-z0-9]{20,40})/) || [])[1];
+  if (c && c !== code) { code = c; try { localStorage.setItem(KEY, c); } catch (e) {} if (ws) { const w = ws; ws = null; w.close(); } tries = 0; connect(); }
+});
+show();
+connect();
+</script>
+</body>
+</html>
