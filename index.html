@@ -3,7 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zenderhopper</title>
+<title>Zenderhopper · Radio online luisteren en vanzelf wisselen</title>
+<meta name="description" content="Luister gratis naar Nederlandse en buitenlandse radio, met titel en hoes van wat er speelt. Kies een zender, of laat Zenderhopper vanzelf wisselen.">
+<!-- vindbaarheid: één vast adres voor zoekmachines (ook als de link ?tel=uit of #lijst= heeft), en hoe een gedeelde link
+     eruitziet in WhatsApp, Signal en dergelijke (Open Graph, deelplaatje van 1200 x 630). Bij een eigen domein deze
+     adressen meeveranderen -->
+<link rel="canonical" href="https://luka-f.github.io/zenderhopper/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zenderhopper">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:url" content="https://luka-f.github.io/zenderhopper/">
+<meta property="og:title" content="Zenderhopper · Radio online luisteren">
+<meta property="og:description" content="Luister gratis naar Nederlandse en buitenlandse radio, met titel en hoes van wat er speelt. Kies een zender, of laat hem vanzelf wisselen.">
+<meta property="og:image" content="https://luka-f.github.io/zenderhopper/deelplaatje.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Zenderhopper: radio online luisteren, met een FM-schaal van 88 tot 108 MHz">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1630,6 +1647,7 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
 <script>
 (() => {
 'use strict';
+const BASE_TITLE = document.title;   /* de titel uit <title> (voor zoekmachines); tijdens het spelen staat de zender ervoor */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const D = window.ZH_DATA || { stations: [], sites: [], places: [], pc2: {} };
@@ -3599,7 +3617,7 @@ function renderNow() {
   knob.setAttribute('aria-valuetext', (st ? st.name + ', ' : '') + readout);
   $$('.ringchip').forEach(b => b.classList.toggle('air', b.dataset.id === sid));
   renderStrip(t.pos, sid);
-  document.title = live && current ? current.name + ' · Zenderhopper' : 'Zenderhopper';
+  document.title = live && current ? current.name + ' · Zenderhopper' : BASE_TITLE;
   renderClock();
   renderNp();
 }
