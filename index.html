@@ -2270,7 +2270,7 @@ const NP_SRC = {
   /* zenders zonder Triton-, DPG- of NPO-stream (zie de uitleg bij npChain): eigen bron eerst, dan Radioplayer, dan
      onlineradiobox; rg: = het programma uit het platform van de regionale omroepen; ~ta = titel vóór artiest */
   arrow: 'arrow', classicnl: 'classic', kink: 'triton:KINK',
-  'efteling-kids-radio': 'xspf:https://media-edge2.hostin.live/efteling.mp3.xspf',
+  'efteling-kids-radio': 'chain:efteling|xspf:https://media-edge2.hostin.live/efteling.mp3.xspf',
   'nh-radio': 'xspf:https://i2.cdn.jetstre.am:8000/sz=nhnieuws=NHRadio_mp3.xspf~ta',
   'omroep-gelderland': 'chain:gld|orb:nl.gelderland|rg:gelderland/radio-gelderland',
   radionl: 'chain:rp:528/906~ta|orb:nl.radionl',
@@ -2279,10 +2279,15 @@ const NP_SRC = {
   'omroep-zeeland': 'chain:rp:528/811|orb:nl.omrzeeland|rg:zeeland/omroep-zeeland-radio',
   rijnmond: 'chain:orb:nl.rarijnmo|rg:zh-rijnmond/radio-rijnmond',
   'rtv-utrecht': 'chain:orb:nl.radiomutrecht|rg:utrecht/radio-m-utrecht',
-  'omroep-brabant': 'chain:rp:528/812|orb:nl.omrobrab',
+  'omroep-brabant': 'chain:rp:528/812|orb:nl.omrobrab|brabant',
+  /* alleen het programma: van deze omroepen gaan de nummers alleen mee in de stream, en die mag een browser niet lezen */
+  'rtv-drenthe': 'rg:drenthe/radio-drenthe', 'omroep-west': 'rg:zh-west/radio-west', 'rtv-oost': 'rg:overijssel/radio-oost', 'l1-limburg': 'rg:l1/l1-radio',
   'i-absolute': 'chain:hls:https://hls-ar.hellorayo.co.uk/absoluteradio.aac/playlist.m3u8?aw_0_1st.skey={skey}&direct=true|rp:826/100|orb:uk.absolute1058',
-  'i-wdr2': 'chain:rp:276/482|orb:de.wdr2', 'i-swr3': 'rp:276/374',
-  'i-bayern3': 'chain:rp:276/293|orb:de.bayern3', 'i-swissjazz': 'chain:rp:756/10005|orb:ch.radioswissjazz'
+  'i-1live': 'chain:ard:52ab46cdf0baac57|wdr:1live', 'i-wdr2': 'chain:ard:8b939df5fa39be0b|rp:276/482|orb:de.wdr2',
+  'i-swr3': 'chain:swr3|rp:276/374', 'i-bayern3': 'chain:br:bayern3|ard:e868c2d1ca1a735d|rp:276/293|orb:de.bayern3',
+  'i-swissjazz': 'chain:srg:0191e9e4-db19-77eb-8bf1-92d9f3c9e4c5|rp:756/10005|orb:ch.radioswissjazz',
+  'i-fip': 'rf:7/webrf_fip_player', 'i-inter': 'rf:1/webrf_inter_player', 'i-kcrw': 'kcrw:Music',
+  'i-rai2': 'rai:Rai Radio 2', 'i-rne3': 'rtve:R3'
 };
 const npMap = {}, npCov = {};
 let npBusy = null, npAc = null, npPeekBusy = null, npLastKey = '', npFlip = false;
@@ -2409,6 +2414,18 @@ async function npRg(arg, signal) {
   const h = find(j, 0);
   return h && h.programTitle ? { kind: 'prog', title: h.programTitle, artist: '' } : null;
 }
+/* Omroep Brabant: de eigen app-API (niet op Regiogroei); alleen het programma, geen nummers */
+async function npBrabant(signal) {
+  const j = await (await fetch('https://api.omroepbrabant.nl/api/media/overview', { signal })).json();
+  const find = (o, d) => { if (!o || typeof o !== 'object' || d > 6) return null; if (o.type === 'radio' && o.content) return o; for (const v of Object.values(o)) { const f = find(v, d + 1); if (f) return f; } return null; };
+  const r = find(j, 0);
+  return r && r.content.title ? { kind: 'prog', title: npTidy(r.content.title), artist: '' } : null;
+}
+/* Efteling Kids Radio: de eigen dienst achter de speler op efteling.com (nu en straks; zonder tijden of hoes) */
+async function npEfteling(signal) {
+  const j = await (await fetch('https://playlist.efteling.com/getPlaylist.ashx', { signal })).json();
+  return j && j.currentTrack ? { artist: npTidy(j.currentArtist), title: npTidy(j.currentTrack) } : null;
+}
 /* Omroep Gelderland: eigen lijst van de laatste nummers (nieuwste eerst), met begintijd maar zonder lengte */
 async function npGld(signal) {
   const j = await (await fetch('https://playlist.gld.nl/playlist.php', { signal })).json();
@@ -2443,6 +2460,118 @@ async function npClassic(signal) {
   if (i < 0) return null;
   const cur = all[i].t, next = all[i + 1];
   return { artist: npTidy(cur.composer || cur.artist), title: npTidy(cur.title), start: all[i].start, dur: next ? next.start - all[i].start : 0 };
+}
+/* SWR3: de eigen lijst achter de spelerbalk van swr3.de, die hem elke 10 s ververst. playingMode 1 = nu, 2 = straks,
+   0 = geweest; met begintijd, lengte en hoes. In het adres zit een vaste sleutel van SWR3: verandert die ooit, dan faalt
+   deze bron en neemt Radioplayer het over (zie NP_SRC). Geen nummer: het programma, uit dezelfde spelerbalk */
+const NP_SWR3 = 'https://www.swr3.de/~webradio/swr3-{x}_stationid-swr3_-e11cac34e1c4a94aa69d33e8d48f2d60752b6775.json';
+async function npSwr3(signal) {
+  const j = await (await fetch(NP_SWR3.replace('{x}', 'playlist-104~playerbarPlaylist'), { signal })).json();
+  /* de artiest is tekst, of een lijst namen met wat ertussen hoort ("Purple Disco Machine", " & ", "Meek") */
+  const who = a => Array.isArray(a) ? a.map(x => ((x && x.name) || '') + ((x && x.join) || '')).join('') : String(a || '');
+  const one = t => ({
+    artist: npTidy(npEnt(who(t.artist))), title: npTidy(npEnt(t.title)), start: (+t.starttime || 0) * 1000, dur: (+t.duration || 0) * 1000,
+    ownCover: /^https:\/\/onair\.swr\.de\//.test(t.cover || '') ? t.cover : ''
+  });
+  const songs = (Array.isArray(j) ? j : []).filter(t => t && t.type === 'music' && t.title && t.playingMode !== 2).sort((a, b) => b.starttime - a.starttime);
+  const i = songs.findIndex(t => t.playingMode === 1);
+  if (i >= 0) return Object.assign(one(songs[i]), { prev: songs[i + 1] ? one(songs[i + 1]) : null });
+  const p = await (await fetch(NP_SWR3.replace('{x}', 'programinfos-102~playerbarProgamInfos'), { signal })).json();
+  if (!p || !p.title) return null;
+  return { kind: 'prog', title: npTidy(npEnt(p.title)), artist: (p.presenter || []).map(x => npTidy(npEnt(x && x.displayname))).filter(Boolean).join(' & ') };
+}
+/* ARD (1LIVE, WDR 2, Bayern 3): de programmagegevens van ARD zelf, voor al hun zenders dezelfde dienst. Per zender het
+   programma en het laatste stukje ('clip': muziek, weer, verkeer …) met begin, eind en hoes. Het laatste nummer blijft
+   er na afloop in staan; is het al lang voorbij of volgde er iets anders, dan geldt het programma */
+async function npArd(id, signal, sname) {
+  const j = await (await fetch('https://programm-api.ard.de/radio/api/now?ids=urn:ard:permanent-livestream:' + id, { signal })).json();
+  const x = Array.isArray(j) && j[0];
+  if (!x) return null;
+  const when = s => Date.parse(String(s || '').replace(/([+-]\d\d)(\d\d)$/, '$1:$2')) || 0;   /* "+0100": Safari wil "+01:00" */
+  const c = x.clip, start = c ? when(c.start) : 0, end = c ? when(c.end) : 0;
+  if (c && c.type === 'music' && c.title && start && end && Date.now() < end + 5 * 60000) {
+    const img = c.image && /^https:\/\/programm-api\.ard\.de\/radioimages\/cover\//.test(c.image.url || '') ? c.image.url : '';   /* geen standaardplaatje */
+    return { artist: npTidy(c.artist), title: npTidy(c.title), start, dur: end - start, ownCover: img };
+  }
+  const p = x.title && x.title !== sname ? x.title : x.subTitle || x.title;   /* "1LIVE" zegt niets, "Der Nachmittag in 1LIVE" wel */
+  return p ? { kind: 'prog', title: npTidy(p), artist: '' } : null;
+}
+/* WDR: de titel als tekstje (Latin-1), dat de eigen speler van WDR om de 30 s ophaalt. Zonder " - " is het de zendernaam
+   of een slogan ("Wir sind der Westen."): dan geen nummer */
+async function npWdr(k, signal, sname) {
+  const r = await fetch('https://www.wdr.de/radio/radiotext/streamtitle_' + k + '.txt', { signal });
+  const t = new TextDecoder('iso-8859-1').decode(await r.arrayBuffer()).trim();
+  if (!r.ok || !/ - /.test(t)) return null;
+  const x = npParse(t, '', sname);
+  return x && x.kind !== 'prog' ? x : null;
+}
+/* BR (Bayern 3): de radio-API van BR zelf, een vaste vraag als gewone GET. De nieuwste stukjes eerst, en daar staan de
+   volgende al tussen (tot een paar minuten vooruit, gemeten): het nieuwste dat al begonnen is, telt. Is dat muziek, dan
+   is dat het nummer (met begin en lengte, zonder hoes); presentatie, verkeer, weer of nieuws: geen nummer */
+const NP_BR = '{audioBroadcastService(slug:"{slug}"){... on MangoBroadcastService{items(slots:CURRENT,orderBy:startDesc,first:5){title class start duration ... on MusicElement{performer}}}}}';
+async function npBr(slug, signal) {
+  const j = await (await fetch('https://brradio.br.de/radio/v4?query=' + encodeURIComponent(NP_BR.replace('{slug}', slug)), { signal })).json();
+  const now = Date.now();
+  const m = ((((j || {}).data || {}).audioBroadcastService || {}).items || []).find(x => x && Date.parse(x.start) <= now);
+  if (!m || m.class !== 'Music' || !m.title) return null;
+  return { artist: npTidy(m.performer), title: npTidy(m.title), start: Date.parse(m.start) || 0, dur: (+m.duration || 0) * 1000 };
+}
+/* Radio Swiss Jazz (SRG SSR): de playlist-API achter hun eigen site, met begin, lengte en hoes (alleen in 200 px; groter
+   zoekt de site dan zelf). Kanaal-id uit hun lijst {channels{id name}} */
+async function npSrg(ch, signal) {
+  const q = '{channel(id:"' + ch + '"){playingnow{current{start_time metadata{artist title Duration PipNetRecordingSetId}}}}}';
+  const j = await (await fetch('https://ssatr.playlist-api.deliver.media/graphql?query=' + encodeURIComponent(q), { signal })).json();
+  const c = ((((j || {}).data || {}).channel || {}).playingnow || {}).current, m = c && c.metadata;
+  if (!m || !m.title) return null;
+  const d = /^(\d+):(\d+):(\d+(?:\.\d+)?)$/.exec(m.Duration || '');
+  return {
+    artist: npTidy(m.artist), title: npTidy(m.title), start: Date.parse(String(c.start_time || '').replace(/(\.\d{3})\d+/, '$1')) || 0,
+    dur: d ? Math.round(((+d[1] * 60 + +d[2]) * 60 + +d[3]) * 1000) : 0,
+    ownCover: /^\d+$/.test(m.PipNetRecordingSetId || '') ? 'https://cdne-satr-prd-rsj-covers.azureedge.net/200/' + m.PipNetRecordingSetId + '.jpg' : ''
+  };
+}
+/* Radio France (FIP, France Inter): de livemeta-dienst achter de speler van radiofrance.fr. Een nummer heeft een songUuid:
+   titel (firstLine), artiest (secondLine), begin, eind en hoes. Anders is het het programma (France Inter), of bij FIP
+   even "Le direct" tussen de nummers: dan niets */
+async function npRf(arg, signal) {
+  const j = await (await fetch('https://api.radiofrance.fr/livemeta/live/' + arg, { signal })).json();
+  const n = j && j.now;
+  if (!n || !n.firstLine || /^le direct$/i.test(n.firstLine.trim())) return null;
+  const start = (+n.startTime || 0) * 1000, end = (+n.endTime || 0) * 1000;
+  if (n.songUuid && n.secondLine) return {
+    artist: npTidy(n.secondLine), title: npTidy(n.firstLine), start, dur: end > start ? end - start : 0,
+    ownCover: /^[0-9a-f-]{36}$/.test(n.cover || '') ? 'https://www.radiofrance.fr/pikapi/images/' + n.cover + '/400x400' : ''
+  };
+  return { kind: 'prog', title: npTidy(n.firstLine), artist: typeof n.producers === 'string' ? npTidy(n.producers) : '' };
+}
+/* KCRW: de eigen tracklist-dienst; het nieuwste nummer met begintijd (zonder lengte; meldt het 1 tot 3 min na het begin)
+   en een hoes. Al een kwartier geen nieuw nummer: dan klopt het niet meer */
+async function npKcrw(ch, signal) {
+  const j = await (await fetch('https://tracklist-api.kcrw.com/' + ch, { signal })).json();
+  if (!j || !j.title || !j.artist) return null;
+  const start = Date.parse(j.datetime) || 0, img = j.albumImageLarge || j.albumImage || '';
+  if (start && Date.now() - start > 15 * 60000) return null;
+  return { artist: npTidy(j.artist), title: npTidy(j.title), start, ownCover: /^https:\/\//.test(img) ? img : '' };
+}
+/* RAI (Rai Radio 2): het programma uit het overzicht van alle RAI-zenders dat hun eigen speler gebruikt (40 KB). Dat
+   verandert maar een paar keer per dag: bewaren tot het programma afloopt, en hooguit 10 minuten */
+const npRaiBox = { until: 0, j: null };
+async function npRai(ch, signal) {
+  const now = Date.now(), when = s => Date.parse(String(s || '').replace(/([+-]\d\d)(\d\d)$/, '$1:$2')) || 0;
+  const cur = () => (((npRaiBox.j && npRaiBox.j.on_air) || []).find(x => x && x.channel === ch) || {}).currentItem;
+  if (!npRaiBox.j || now >= npRaiBox.until) {
+    npRaiBox.j = await (await fetch('https://www.raiplaysound.it/palinsesto/onAir.json', { signal })).json();
+    const c = cur(), end = c ? when(c.end_date) : 0;
+    npRaiBox.until = Math.min(now + 10 * 60000, end > now ? end : now + 60000);
+  }
+  const c = cur();
+  return c && c.name ? { kind: 'prog', title: npTidy(c.name), artist: '' } : null;
+}
+/* RTVE (RNE Radio 3): het programma uit de eigen programmagids van rtve.es (isNow = nu) */
+async function npRtve(id, signal) {
+  const j = await (await fetch('https://www.rtve.es/servicios/programasRadio/' + id + '.json?emision=ahora-sig', { signal })).json();
+  const p = (((((j || {}).emisiones || [])[0] || {}).programas || {}).items || []).find(x => x && x.isNow);
+  return p && p.nombre ? { kind: 'prog', title: npTidy(p.nombre), artist: typeof p.presentador === 'string' ? npTidy(p.presentador) : '' } : null;
 }
 /* HLS-afspeellijst met titel per stukje (Absolute Radio): de lijst opvragen, niet het geluid. Het adres van de
    lijst (met sessie) onthouden we; verloopt het, dan opnieuw via de hoofdlijst. Bij reclame of praat staat er geen titel. */
@@ -2493,6 +2622,17 @@ async function npRead(src, signal, st) {
   if (kind === 'gld') return npGld(signal);
   if (kind === 'arrow') return npArrow(signal);
   if (kind === 'classic') return npClassic(signal);
+  if (kind === 'swr3') return npSwr3(signal);
+  if (kind === 'brabant') return npBrabant(signal);
+  if (kind === 'efteling') return npEfteling(signal);
+  if (kind === 'ard') return npArd(arg, signal, st.name);
+  if (kind === 'wdr') return npWdr(arg, signal, st.name);
+  if (kind === 'br') return npBr(arg, signal);
+  if (kind === 'srg') return npSrg(arg, signal);
+  if (kind === 'rf') return npRf(arg, signal);
+  if (kind === 'kcrw') return npKcrw(arg, signal);
+  if (kind === 'rai') return npRai(arg, signal);
+  if (kind === 'rtve') return npRtve(arg, signal);
   if (kind === 'triton') {
     /* wat de zender als laatste meldde, en wat daarvoor: zo kan het vorige blijven staan tot het nieuwe te horen is.
        Naast nummers (track) meldt Triton reclame (ad): een blok bestaat uit losse spotjes met begintijd en lengte
@@ -2582,9 +2722,23 @@ function coverTarget(scr) {
   else { px = coverSlim(scr); if (zuinig || settings.motion !== 'vol') px = Math.max(200, Math.ceil(px * .75 / 100) * 100); }
   return zuinig ? Math.min(px, Q_PRESET.laag[i]) : px;
 }
-/* soorten hoes-links: Apple (elke maat tot het origineel), Deezer (tot 1000), Cover Art Archive (250, 500, 1200) of een vaste foto */
-const coverKind = u => /\.mzstatic\.com\//.test(u) ? 'itunes' : /\.dzcdn\.net\//.test(u) ? 'deezer' : /coverartarchive\.org\//.test(u) ? 'caa' : 'vast';
+/* soorten hoes-links: Apple (elke maat tot het origineel), Deezer (tot 1000), Cover Art Archive (250, 500, 1200), SWR (elke
+   maat met &width=, zonder = het origineel, meestal 1200) of een vaste foto */
+const coverKind = u => /\.mzstatic\.com\//.test(u) ? 'itunes' : /\.dzcdn\.net\//.test(u) ? 'deezer' : /coverartarchive\.org\//.test(u) ? 'caa'
+  : /^https:\/\/onair\.swr\.de\/covers\//.test(u) ? 'swr' : /^https:\/\/programm-api\.ard\.de\/radioimages\//.test(u) ? 'ard'
+  : /^https:\/\/www\.radiofrance\.fr\/pikapi\/images\/[0-9a-f-]+\/\d+x\d+$/.test(u) ? 'rf' : 'vast';
 function coverAt(u, kind, px) {
+  if (kind === 'rf') { const s = px === Infinity ? 1000 : Math.min(px, 1000); return { url: u.replace(/\/\d+x\d+$/, '/' + s + 'x' + s), ask: s, max: 1000 }; }   /* Radio France: elke maat tot het origineel (meestal rond 700) */
+  if (kind === 'ard') {
+    /* ARD levert vaste stappen (w tot 144, 240 of 384), daarboven het origineel (rond 1000 px, een PNG van 1 MB) */
+    const s = px <= 144 ? 144 : px <= 240 ? 240 : px <= 384 ? 384 : 0, b = u.replace(/[?&]w=[^&]*/, '');
+    return s ? { url: b + (b.includes('?') ? '&' : '?') + 'w=' + s, ask: s, max: Infinity } : { url: b, ask: 0, max: 0 };
+  }
+  if (kind === 'swr') {
+    /* groter dan het origineel rekent SWR op (3000 gevraagd = 3000 geleverd, 1,8 MB): vanaf 1200 dus het origineel zelf */
+    const b = u.replace(/[?&]width=\d+/, '');
+    return px >= 1200 ? { url: b, ask: 0, max: 0 } : { url: b + (b.includes('?') ? '&' : '?') + 'width=' + px, ask: px, max: Infinity };
+  }
   if (kind === 'itunes') { const s = px === Infinity ? 3000 : px; return { url: u.replace(/\/\d+x\d+bb\.(jpg|png|webp)$/, '/' + s + 'x' + s + 'bb.jpg'), ask: s, max: 3000 }; }
   if (kind === 'deezer') { const s = Math.min(px, 1000); return { url: u.replace(/\/\d+x\d+-000000-80-0-0\.jpg$/, '/' + s + 'x' + s + '-000000-80-0-0.jpg'), ask: s, max: 1000 }; }
   if (kind === 'caa') { const s = px <= 250 ? 250 : px <= 500 ? 500 : 1200; return { url: u.replace(/front-\d+$/, 'front-' + s).replace(/-(?:250|500|1200)\.jpg$/, '-' + s + '.jpg'), ask: s, max: 1200 }; }
@@ -2662,7 +2816,7 @@ function renderCoverStat() {
 }
 
 /* 1. de zender zelf: Qmusic en JOE sturen een Apple-link mee (opzoeken op nummer werkt ook op een iPhone, en geeft
-   Apple's hoes in elke maat) en anders hun eigen foto; KEXP stuurt een hoes mee */
+   Apple's hoes in elke maat) en anders hun eigen foto; KEXP en SWR3 sturen een hoes mee */
 async function coverFromStation(e) {
   if (e.appleId) {
     try {
