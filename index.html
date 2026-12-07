@@ -2274,9 +2274,22 @@ function npSrc(st) {
   if (NP_SRC[st.id]) return NP_SRC[st.id];
   return /^https:\/\/icecast\.omroep\.nl\//.test(String(st.url || '')) ? 'icy:' + st.url : null;
 }
+/* dubbel gecodeerde tekens terugzetten. Triton stuurt een deel van de titels als UTF-8 dat onderweg als Windows-1252 is
+   gelezen en opnieuw als UTF-8 verpakt: "ChangÃ©" (Changé), "ROSÃ‰" (ROSÉ), "Hanginâ€™" (Hangin’). Terugrekenen naar de
+   oorspronkelijke bytes en die als UTF-8 lezen; lukt dat niet foutloos, dan was de tekst al goed ("André", "Don’t") */
+const NP_1252 = new TextDecoder('windows-1252').decode(Uint8Array.from({ length: 32 }, (x, i) => 0x80 + i));
+function npFix(t) {
+  if (!/[^\x00-\x7f]/.test(t)) return t;
+  const b = [];
+  for (const ch of t) {
+    const k = NP_1252.indexOf(ch), c = ch.charCodeAt(0);
+    if (k >= 0) b.push(0x80 + k); else if (c <= 0xff) b.push(c); else return t;
+  }
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(b)); } catch (e) { return t; }
+}
 /* titels in hoofdletters (zoals bij 538) netjes maken */
 function npTidy(t) {
-  t = String(t || '').replace(/\s+/g, ' ').replace(/^[\s*]+|[\s*]+$/g, '');
+  t = npFix(String(t || '')).replace(/\s+/g, ' ').replace(/^[\s*]+|[\s*]+$/g, '');
   if (t.length > 3 && /[A-Z]/.test(t) && t === t.toUpperCase()) t = t.toLowerCase().replace(/(^|[\s(\[\/&-])(\S)/g, (m, a, b) => a + b.toUpperCase());
   return t;
 }
