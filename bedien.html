@@ -16,7 +16,8 @@
      laat via de knop met de telefoon bij de speler een QR-code zien met de link hierheen, met de koppelcode achter #k=.
      Telefoon en radio praten via een kamertje in de Worker (worker/src/kamer.js): deze pagina stuurt knoppen
      ({t:'cmd',c:'toggle'|'prev'|'next'|'vol',d}), de radio stuurt terug wat er speelt ({t:'status',...}).
-     De code wordt ook hier in de browser bewaard, zodat de pagina later weer werkt. Geen teller, geen cookies. -->
+     De code wordt ook hier in de browser bewaard, zodat de pagina later weer werkt. Geen teller, geen cookies.
+     Met de schakelaar Ook op het vergrendelscherm staat de radio ook in het mediavenster van de telefoon (zie onderaan). -->
 <style>
 :root{--bg:#0C0F12;--panel:#151A1F;--ink:#E8EBEE;--muted:#97A0AA;--line:#29313A;--amber:#F4A21E;--amber-dark:#1A1206;--ok:#3FBF77;--bad:#EF6A5D;
   --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:dark}
@@ -55,6 +56,17 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 .bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--amber);transition:width .2s}
 .volt{width:44px;text-align:right;font:600 13px var(--f-mono);color:var(--muted)}
 button:disabled{opacity:.35;cursor:default}
+.lock{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--panel);text-align:left}
+.lock[hidden]{display:none}
+.lock>svg{flex:none;color:var(--muted)}
+.lock span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lock b{font-weight:600;font-size:15px}
+.lock small{font-size:13px;line-height:1.4;color:var(--muted)}
+.lock i{flex:none;position:relative;width:44px;height:26px;border-radius:999px;background:#3A424C;transition:background .2s}
+.lock i::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.lock[aria-checked="true"]>svg{color:var(--amber)}
+.lock[aria-checked="true"] i{background:var(--amber)}
+.lock[aria-checked="true"] i::after{transform:translateX(18px);background:var(--amber-dark)}
 .msg{margin:0;padding:12px 14px;border-radius:14px;background:#F2EFE7;color:#14181D;font-size:14px}
 .foot{margin-top:auto;font-size:13px;color:var(--muted);text-align:center}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
@@ -92,6 +104,11 @@ button:disabled{opacity:.35;cursor:default}
       <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
     </button>
   </div>
+  <button class="lock" type="button" id="lock" role="switch" aria-checked="false" aria-describedby="lockT" hidden>
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+    <span><b>Ook op het vergrendelscherm</b><small id="lockT"></small></span>
+    <i aria-hidden="true"></i>
+  </button>
   <p class="msg" id="msg" role="alert" hidden></p>
   <p class="foot" id="foot">Bedient de radio waar je de QR-code scande, zolang Zenderhopper daar openstaat. Via wifi of 4G. Tip: zet deze pagina op je beginscherm.</p>
 </main>
@@ -110,7 +127,7 @@ const KEY = 'zenderhopper.bediening.tel';
 let code = (location.hash.match(/[#&]k=([A-Za-z0-9]{20,40})/) || [])[1] || '';
 try { if (code) localStorage.setItem(KEY, code); else code = localStorage.getItem(KEY) || ''; } catch (e) {}
 
-let ws = null, tries = 0, timer = 0, ping = 0, radio = false, status = null, msgT = 0;
+let ws = null, tries = 0, timer = 0, ping = 0, radio = false, status = null, msgT = 0, lastMsg = 0;
 
 function conn(text, kind) {
   const c = $('#conn');
@@ -136,6 +153,7 @@ function show() {
     $('#artist').textContent = code ? 'Staat Zenderhopper daar open? Dan verbindt hij vanzelf.' : 'Scan de QR-code op de radio opnieuw: de knop met de telefoon bij de speler.';
     $('#station').textContent = '';
     cover(null, null);
+    msSync();
     return;
   }
   if (!st) {
@@ -152,6 +170,7 @@ function show() {
   $('#bar i').style.width = (v == null ? 0 : v) + '%';
   $('#bar').setAttribute('aria-valuenow', v == null ? 0 : v);
   $('#volt').textContent = v == null ? '–' : v + '%';
+  msSync();
 }
 /* de hoes, anders het logo van de zender, anders de letters op de kleur van de zender */
 function cover(st, np) {
@@ -181,10 +200,11 @@ function connect() {
   try { w = new WebSocket(URL_WS + '?k=' + code + '&rol=tel'); } catch (e) { later(); return; }
   ws = w;
   w.onopen = () => {
-    tries = 0;
+    tries = 0; lastMsg = Date.now();
     clearInterval(ping); ping = setInterval(() => { if (w.readyState === 1) w.send('ping'); }, 40e3);
   };
   w.onmessage = e => {
+    lastMsg = Date.now();   /* ook pong: zo weten we dat de verbinding nog leeft */
     if (e.data === 'pong') return;
     let m; try { m = JSON.parse(e.data); } catch (x) { return; }
     if (!m || typeof m !== 'object') return;
@@ -194,7 +214,7 @@ function connect() {
       controls(radio);
       if (!radio) status = null;
       show();
-    } else if (m.t === 'status') { status = m; radio = true; conn('Verbonden met de radio', 'on'); controls(true); show(); }
+    } else if (m.t === 'status') { status = m; radio = true; conn('Verbonden met de radio', 'on'); controls(true); show(); flush(); }
     else if (m.t === 'melding' && typeof m.m === 'string') say(m.m.slice(0, 300), 9000);
   };
   w.onclose = () => {
@@ -227,13 +247,130 @@ document.addEventListener('pointerdown', e => {
   rep = setTimeout(function again() { repT = 1; send('vol', Number(b.dataset.d)); rep = setTimeout(again, 180); }, 450);
 });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, () => { clearTimeout(rep); setTimeout(() => { repT = 0; }, 0); }));
-/* een telefoon zet de verbinding stil op de achtergrond: terug in beeld meteen opnieuw */
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { tries = 0; if (!ws) connect(); else if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'cmd', c: 'hallo' })); } });
+/* een telefoon zet de verbinding stil op de achtergrond: terug in beeld meteen opnieuw. Soms laat hij een verbinding
+   staan die niet meer leeft (geen pong meer gehad sinds de vorige ping); die vervangen we meteen */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  tries = 0;
+  if (!ws) connect();
+  else if (ws.readyState === 1) { if (Date.now() - lastMsg > STIL) fresh(); else ws.send(JSON.stringify({ t: 'cmd', c: 'hallo' })); }
+});
 window.addEventListener('online', () => { tries = 0; connect(); });
 window.addEventListener('hashchange', () => {
   const c = (location.hash.match(/[#&]k=([A-Za-z0-9]{20,40})/) || [])[1];
   if (c && c !== code) { code = c; try { localStorage.setItem(KEY, c); } catch (e) {} if (ws) { const w = ws; ws = null; w.close(); } tries = 0; connect(); }
 });
+/* ---------- ook op het vergrendelscherm ----------
+   Het mediavenster van een telefoon (vergrendelscherm, Bedieningspaneel, meldingen) toont alleen wat de pagina zelf
+   afspeelt, en deze pagina speelt niets: hij stuurt alleen knoppen door. Met de schakelaar speelt hij daarom een stil
+   geluidje zolang de radio speelt, en geeft hij via de Media Session van de browser door wat er speelt; spelen, pauze,
+   vorige en volgende gaan naar de radio. Een keuze, want ander geluid op de telefoon stopt dan, en de volumeknoppen van
+   de telefoon regelen het stille geluidje en niet de radio. Het geluidje volgt de radio alleen bij een wissel (speelt,
+   gepauzeerd), zodat een andere app die het geluid heeft overgenomen het niet bij elk nieuw nummer kwijtraakt. */
+const MS = 'mediaSession' in navigator && typeof MediaMetadata === 'function';
+const MS_KEY = 'zenderhopper.bediening.vergrendelscherm';
+const ICON_URL = new URL('apple-touch-icon.png', location.href).href;
+const STIL = 50e3;   /* ping elke 40 s, dus zo lang zonder bericht = verbinding dood */
+let msWant = false, msOn = false, msAudio = null, msWas = null, msKey = '', pend = null;
+try { msWant = MS && localStorage.getItem(MS_KEY) === '1'; } catch (e) {}
+
+/* 20 s stilte als wav (8 kHz, 8 bits); korter dan 5 s laat een telefoon soms geen mediavenster zien */
+function stilte(sec) {
+  const rate = 8000, n = rate * sec, b = new ArrayBuffer(44 + n), v = new DataView(b);
+  const t = (o, x) => { for (let i = 0; i < x.length; i++) v.setUint8(o + i, x.charCodeAt(i)); };
+  t(0, 'RIFF'); v.setUint32(4, 36 + n, true); t(8, 'WAVE'); t(12, 'fmt '); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate, true);
+  v.setUint16(32, 1, true); v.setUint16(34, 8, true); t(36, 'data'); v.setUint32(40, n, true);
+  new Uint8Array(b, 44).fill(128);
+  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+}
+function msHandler(a, f) { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} }
+function msStart() {
+  if (!MS || msOn) return;
+  if (!msAudio) {
+    msAudio = document.createElement('audio');
+    msAudio.loop = true; msAudio.preload = 'auto'; msAudio.hidden = true;
+    msAudio.src = stilte(20);
+    document.body.appendChild(msAudio);
+  }
+  msOn = true; msWas = null; msKey = '';
+  msHandler('play', () => { msAudio.play().catch(() => {}); msWas = true; wil('play'); });
+  msHandler('pause', () => { msAudio.pause(); msWas = false; wil('pause'); });
+  msHandler('previoustrack', () => wil('prev'));
+  msHandler('nexttrack', () => wil('next'));
+  ['seekbackward', 'seekforward', 'seekto'].forEach(a => msHandler(a, null));
+  /* eerst even spelen, zodat de telefoon Zenderhopper in het mediavenster zet; speelt de radio niet, dan pauzeert msSync weer */
+  msAudio.play().then(() => { msWas = true; msSync(); }, () => msSync());
+  try { navigator.mediaSession.setPositionState({ duration: Infinity, position: 0, playbackRate: 1 }); } catch (e) {}
+  lockUi();
+}
+function msStop() {
+  msOn = false;
+  ['play', 'pause', 'previoustrack', 'nexttrack'].forEach(a => msHandler(a, null));
+  try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } catch (e) {}
+  if (msAudio) msAudio.pause();
+  lockUi();
+}
+function msSync() {
+  if (!msOn) return;
+  /* even geen verbinding (bezig met opnieuw verbinden): alles laten zoals het was. Zou het geluidje dan stoppen, dan zet
+     een vergrendelde telefoon de pagina stil en lukt het opnieuw verbinden juist niet meer */
+  if (!radio && !(ws && ws.readyState === 1) && tries < 2) return;
+  const s = status, st = s && s.st, np = s && s.np;
+  const name = st ? [st.name, st.mhz ? st.mhz.replace('.', ',') + ' FM' : ''].filter(Boolean).join(' · ') : '';
+  /* dezelfde titel als op de pagina; als artiest de artiest, anders de zender (of Afstemmen) */
+  const title = !radio ? 'De radio is niet bereikbaar' : !st ? 'Nog geen zender gekozen' : np && np.title ? np.title : st.name;
+  const artist = !radio || !st ? 'Zenderhopper' : np && np.title ? np.artist || name : s.tuning ? 'Afstemmen …' : name;
+  const art = np && np.cover ? np.cover : st && st.logo ? st.logo : ICON_URL;
+  const k = [title, artist, name, art].join('|');
+  if (k !== msKey) {
+    msKey = k;
+    try { navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album: name || 'Zenderhopper', artwork: [{ src: art, sizes: art === ICON_URL ? '180x180' : '512x512' }] }); } catch (e) {}
+  }
+  const playing = !!(radio && s && s.on);
+  try { navigator.mediaSession.playbackState = playing ? 'playing' : 'paused'; } catch (e) {}
+  if (playing !== msWas) {
+    msWas = playing;
+    if (playing) msAudio.play().catch(() => {}); else msAudio.pause();
+  }
+}
+/* een knop uit het mediavenster: de telefoon kan net uit de slaapstand komen, met een verbinding die niet meer leeft.
+   Dan eerst opnieuw verbinden; de knop gaat door zodra de radio laat weten hoe het ervoor staat (hooguit 20 s later).
+   Spelen en pauze worden pas dan omgezet in 'toggle', zodat ze nooit precies het omgekeerde doen. */
+function wil(c) {
+  pend = { c, at: Date.now() };
+  fresh();
+}
+function flush() {
+  if (!pend || !radio || !status) return;
+  const p = pend; pend = null;
+  if (Date.now() - p.at > 20e3) return;
+  if (p.c === 'play' || p.c === 'pause') { if (!!status.on !== (p.c === 'play')) send('toggle'); }
+  else send(p.c);
+}
+function fresh() {
+  if (ws && ws.readyState === 1 && Date.now() - lastMsg < STIL) { flush(); return; }
+  if (ws && ws.readyState === 0) return;   /* al bezig met verbinden; flush volgt bij de eerste status */
+  if (ws) { const w = ws; ws = null; radio = false; clearInterval(ping); controls(false); try { w.close(); } catch (e) {} }
+  tries = 0; connect();
+}
+function lockUi() {
+  const b = $('#lock');
+  b.hidden = !MS;
+  b.setAttribute('aria-checked', msWant ? 'true' : 'false');
+  $('#lockT').textContent = !msWant ? 'Spelen, pauze en zender ook vanuit het mediavenster van je telefoon. Ander geluid op je telefoon stopt dan.'
+    : msOn ? 'Aan. Het volume regel je hier: de volumeknoppen van je telefoon doen het niet voor de radio.'
+    : 'Tik één keer op deze pagina om het weer te starten.';
+}
+$('#lock').addEventListener('click', () => {
+  msWant = !msWant;
+  try { if (msWant) localStorage.setItem(MS_KEY, '1'); else localStorage.removeItem(MS_KEY); } catch (e) {}
+  if (msWant) msStart(); else msStop();
+});
+/* stond het aan: een browser laat pas geluid toe na een tik, dus de eerste tik op de pagina zet het weer aan */
+document.addEventListener('click', e => { if (msWant && !msOn && !e.target.closest('#lock')) msStart(); }, true);
+lockUi();
+
 show();
 connect();
 </script>
