@@ -2203,7 +2203,7 @@ function updateMedia() {
       const art = song && e.cover ? [{ src: e.cover, sizes: (e.coverW || 600) + 'x' + (e.coverW || 600), type: 'image/jpeg' }] : (isWeb(current.favicon) ? [{ src: current.favicon }] : []);
       const md = song
         ? { title: e.title, artist: e.artist + ' · ' + current.name, album: 'Zenderhopper', artwork: art }
-        : { title: current.name, artist: (e && e.kind === 'prog' ? e.title + ' · ' : '') + 'Live radio · Zenderhopper', album: current.genre || '', artwork: art };
+        : { title: current.name, artist: (e && e.kind === 'prog' ? e.title + ' · ' : e && e.kind === 'ad' && !npAdOver(e) ? 'Reclame · ' : '') + 'Live radio · Zenderhopper', album: current.genre || '', artwork: art };
       const k = JSON.stringify(md);
       if (k !== mediaKey) { mediaKey = k; navigator.mediaSession.metadata = new MediaMetadata(md); }
     }
@@ -2248,7 +2248,23 @@ const NP_SRC = {
   'sublime-jazz': 'triton:WEB21_AAC', 'sublime-r-b-90s-00s': 'triton:WEB20_AAC', 'sublime-soul-classics': 'triton:WEB22_AAC',
   'sublime-sunday-chill': 'triton:WEB23_AAC', ver: 'triton:VERONICA', 'veronica-beste-80s': 'triton:DAB01_AAC',
   'veronica-beste-90s': 'triton:DAB02_AAC', 'veronica-rock-radio': 'triton:VERONICAAAC', 'veronica-top-3000': 'triton:WEB06_AAC',
-  'i-kexp': 'kexp'
+  'i-kexp': 'kexp',
+  /* zenders zonder Triton-, DPG- of NPO-stream (zie de uitleg bij npChain): eigen bron eerst, dan Radioplayer, dan
+     onlineradiobox; rg: = het programma uit het platform van de regionale omroepen; ~ta = titel vóór artiest */
+  arrow: 'arrow', classicnl: 'classic', kink: 'triton:KINK',
+  'efteling-kids-radio': 'xspf:https://media-edge2.hostin.live/efteling.mp3.xspf',
+  'nh-radio': 'xspf:https://i2.cdn.jetstre.am:8000/sz=nhnieuws=NHRadio_mp3.xspf~ta',
+  'omroep-gelderland': 'chain:gld|orb:nl.gelderland|rg:gelderland/radio-gelderland',
+  radionl: 'chain:rp:528/906~ta|orb:nl.radionl',
+  'rtv-noord': 'chain:rp:528/801|orb:nl.radnoord|rg:groningen/radio-noord',
+  'omrop-frysl-n': 'chain:rp:528/805|orb:nl.omropfryslannon|rg:friesland/omrop-fryslan-radio',
+  'omroep-zeeland': 'chain:rp:528/811|orb:nl.omrzeeland|rg:zeeland/omroep-zeeland-radio',
+  rijnmond: 'chain:orb:nl.rarijnmo|rg:zh-rijnmond/radio-rijnmond',
+  'rtv-utrecht': 'chain:orb:nl.radiomutrecht|rg:utrecht/radio-m-utrecht',
+  'omroep-brabant': 'chain:rp:528/812|orb:nl.omrobrab',
+  'i-absolute': 'chain:hls:https://hls-ar.hellorayo.co.uk/absoluteradio.aac/playlist.m3u8?aw_0_1st.skey={skey}&direct=true|rp:826/100|orb:uk.absolute1058',
+  'i-wdr2': 'chain:rp:276/482|orb:de.wdr2', 'i-swr3': 'rp:276/374',
+  'i-bayern3': 'chain:rp:276/293|orb:de.bayern3', 'i-swissjazz': 'chain:rp:756/10005|orb:ch.radioswissjazz'
 };
 const npMap = {}, npCov = {};
 let npBusy = null, npAc = null, npPeekBusy = null, npLastKey = '', npFlip = false;
@@ -2265,16 +2281,27 @@ function npTidy(t) {
   return t;
 }
 const npNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
-/* "Artiest - Titel" uit de stream; bij NPO staat er tussen de nummers door "NPO Radio 2 - Programma - Omroep" */
-function npParse(raw, url, sname) {
+/* "Artiest - Titel" uit de stream; bij NPO staat er tussen de nummers door "NPO Radio 2 - Programma - Omroep".
+   fmt 'titel-artiest': de zender zet de titel vóór de artiest ("Sara - Fleetwood Mac" bij NH Radio) */
+/* reclame, zoals zenders het zelf melden (december 2026 gemeten): Qmusic "commercial-in", Qmusic België "adbreak",
+   Absolute Radio "AD 2" (en "STOP ADBREAK" aan het eind, dat is weer geen reclame), Arrow "Commercial break" */
+const NP_AD = /^(commercial(-in|\s*break)?|ad\s*break|ad\s*\d+|reclame|ster\s*reclame|werbung|advert(isement|s)?)$/i;
+function npParse(raw, url, sname, fmt) {
+  if (NP_AD.test(String(raw || '').trim())) return { kind: 'ad' };
+  if (/^(stop\s*ad\s*break|commercial-out)\b/i.test(String(raw || '').trim())) return null;   /* einde van het reclameblok: nog niets nieuws */
+  /* gesproken stukken: SWR3 en Bayern 3 zetten er *** voor ("*** Verkehr") */
+  if (/^\s*\*{3}/.test(String(raw || ''))) { const sp = npTidy(String(raw).replace(/^[\s*]+/, '')); return sp ? { kind: 'prog', title: sp, artist: '' } : null; }
   const t = String(raw || '').replace(/^[\s*]+|[\s*]+$/g, '');
   if (!t) return null;
   const p = t.split(' - ').map(x => x.replace(/^[\s*]+|[\s*]+$/g, '')).filter(Boolean);
   const head = (p[0] || '').toLowerCase();
-  if (p.length < 2 || /^npo\b/.test(head) || head === String(sname || '').toLowerCase()) {
-    return { kind: 'prog', title: npTidy(p.length < 2 ? p[0] : p[1]), artist: p.slice(2).join(' · ').replace(/,\s*/g, ', ') };
+  /* geen nummer: één deel, of het begint met de omroep zelf ("NPO Radio 2 - …", "Radio Noord - Waar je Groningen hoort",
+     "Je luistert naar - Radio Gelderland") */
+  if (p.length < 2 || /^(npo|radio|omroep|rtv|je luistert naar)\b/.test(head) || head === String(sname || '').toLowerCase()) {
+    return { kind: 'prog', title: npTidy(p.length < 2 ? p[0] : p[1]).replace(/^nu:\s*/i, ''), artist: p.slice(2).join(' · ').replace(/,\s*/g, ', ') };   /* NH Radio: "Nu: Goeiemiddag!" */
   }
   const ownCover = /^https?:\/\/\S+\.(jpe?g|png|webp)$/i.test(url || '') ? url.replace(/^http:/, 'https:') : '';
+  if (fmt === 'titel-artiest') return { artist: npTidy(p[p.length - 1]), title: npTidy(p.slice(0, -1).join(' - ')), ownCover };
   return { artist: npTidy(p[0]), title: npTidy(p.slice(1).join(' - ')), ownCover };
 }
 /* titel uit de stream: lees tot het eerste metadatablok (icy-metaint bytes audio) en stop dan */
@@ -2301,16 +2328,152 @@ async function npIcy(url, signal, sname) {
   const m = /StreamTitle='([\s\S]*?)';/.exec(txt), u = /StreamUrl='([^']*)'/.exec(txt);
   return npParse(m ? m[1] : '', u ? u[1] : '', sname);
 }
+/* ---------- titels van zenders zonder Triton-, DPG- of NPO-stream (december 2026) ----------
+   Gemeten per zender, alles in de browser (geen eigen server). Volgorde: eerst de eigen bron van de zender, dan
+   Radioplayer (de luisterdienst van de omroepen zelf: rp:<land>/<id>), en onlineradiobox (orb:, onofficieel) als
+   laatste. Een keten (chain:a|b|c) probeert de bronnen op volgorde: het eerste nummer wint; is er geen nummer, dan het
+   programma (liefst uit het eigen platform van de omroep, rg:). ~ta achter een bron: die zet de titel vóór de artiest. */
+const npEnt = s => String(s || '').replace(/&(#\d+|#x[0-9a-f]+|amp|lt|gt|quot|apos);/gi, (m, c) => c[0] === '#' ? String.fromCodePoint(c[1].toLowerCase() === 'x' ? parseInt(c.slice(2), 16) : +c.slice(1)) : { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }[c.toLowerCase()]);
+/* hoeveel minuten Amsterdam voor ligt op UTC (ClassicNL schrijft lokale tijd met een verkeerd tijdzone-achtervoegsel) */
+function npAmsOffset() {
+  const d = new Date(), f = tz => new Date(d.toLocaleString('en-US', { timeZone: tz }));
+  return Math.round((f('Europe/Amsterdam') - f('UTC')) / 60000);
+}
+/* het eerste "nummer" in een standaard Icecast-afspeellijstje (<stream>.xspf): klein en door elke browser te lezen */
+async function npXspf(url, signal, sname, fmt) {
+  const x = await (await fetch(url, { signal, cache: 'no-store' })).text();
+  const m = /<track>[\s\S]*?<title>([^<]*)<\/title>/.exec(x);
+  return m ? npParse(npEnt(m[1]), '', sname, fmt) : null;
+}
+/* Radioplayer: now.type PE_E = nummer (met begin- en eindtijd), PI = programma, SI = niets */
+async function npRp(arg, signal, fmt) {
+  const [land, id] = arg.split('/');
+  const j = await (await fetch('https://core-search.radioplayer.cloud/' + land + '/qp/v4/events?rpId=' + id, { signal })).json();
+  const n = j && j.results && j.results.now;
+  if (!n) return null;
+  if (n.type === 'PE_E' && n.name) {
+    let a = n.artistName || '', t = n.name;
+    if (fmt === 'titel-artiest') [a, t] = [t, a];
+    const start = (+n.startTime || 0) * 1000, stop = (+n.stopTime || 0) * 1000;
+    return { artist: npTidy(a), title: npTidy(t), start, dur: start && stop > start ? stop - start : 0 };
+  }
+  if (n.type === 'PI' && n.name) return { kind: 'prog', title: npTidy(n.name), artist: '' };
+  return null;
+}
+/* onlineradiobox: neemt de titel ook uit de stream over; laat hem na een nummer soms staan, dus oud = niet gebruiken.
+   Een slogan of programma tussen de nummers door ("Radio Noord - Waar je Groningen hoort") telt hier niet: dan verder in de keten */
+async function npOrb(alias, signal, sname) {
+  const j = await (await fetch('https://scraper2.onlineradiobox.com/' + alias + '?l=0', { signal })).json();
+  if (!j || !j.updated || !j.title || Date.now() / 1000 - j.updated > 480) return null;
+  const r = j.iArtist && j.iName ? { artist: npTidy(j.iArtist), title: npTidy(j.iName) } : npParse(npEnt(j.title), '', sname);
+  if (!r || r.kind === 'prog') return null;
+  const cover = /^https:\/\/\S+\.(jpe?g|png|webp)$/i.test(j.iImg || '') ? j.iImg : '';
+  return Object.assign(r, { start: j.updated * 1000, ownCover: cover || r.ownCover || '' });
+}
+/* Regiogroei, het platform van de regionale omroepen: alleen het programma (geen nummers) */
+async function npRg(arg, signal) {
+  const [partner, kanaal] = arg.split('/');
+  const j = await (await fetch('https://api.regiogroei.cloud/page/channel/' + kanaal, { headers: { Accept: 'application/vnd.groei.' + partner + '+json;v=10.0', 'X-Groei-Platform': 'web' }, signal })).json();
+  const find = (o, d) => { if (!o || typeof o !== 'object' || d > 8) return null; if (o.type === 'radio-detail-header') return o; for (const v of Object.values(o)) { const f = find(v, d + 1); if (f) return f; } return null; };
+  const h = find(j, 0);
+  return h && h.programTitle ? { kind: 'prog', title: h.programTitle, artist: '' } : null;
+}
+/* Omroep Gelderland: eigen lijst van de laatste nummers (nieuwste eerst), met begintijd maar zonder lengte */
+async function npGld(signal) {
+  const j = await (await fetch('https://playlist.gld.nl/playlist.php', { signal })).json();
+  const t = Array.isArray(j) && j[0];
+  if (!t || !t.title) return null;
+  const start = Date.parse(t.time) || 0;
+  if (start && Date.now() - start > 8 * 60000) return null;   /* al lang geen nieuw nummer: waarschijnlijk praat */
+  return { artist: npTidy(t.artist), title: npTidy(t.title), start };
+}
+/* Arrow Classic Rock: eigen dienst */
+async function npArrow(signal) {
+  const j = await (await fetch('https://www.arrow.nl/api/nowplaying', { signal })).json();
+  if (!j || !j.title) return null;
+  /* "Commercial break" staat bij Arrow op de plek van de artiest bij alles zonder muziek; de titel zegt wat het is:
+     "ARROW NIEUWS" is het nieuws, de rest reclame. Hun tijdstempel is dan die van het vorige nummer: geen eigen tijd. */
+  if (/^commercial\s*break$/i.test(String(j.artist).trim())) {
+    if (j.timestamp && Date.now() / 1000 - j.timestamp > 20 * 60) return null;   /* staat al heel lang zo: hun lijst hapert */
+    return /nieuws/i.test(j.title) ? { kind: 'prog', title: 'Nieuws', artist: '' } : { kind: 'ad' };
+  }
+  const start = (+j.timestamp || 0) * 1000;
+  if (start && Date.now() - start > 12 * 60000) return null;
+  return { artist: npTidy(j.artist), title: npTidy(j.title), start };
+}
+/* ClassicNL: eigen afspeellijst per uur (loopt gelijk met de stream); de componist staat op de plek van de artiest */
+async function npClassic(signal) {
+  const j = await (await fetch('https://www.classic.nl/php/playlist_json.php?station=CLASSICFM', { signal })).json();
+  const off = npAmsOffset();
+  const all = Object.entries((j && j.playlist) || {}).filter(([k]) => k !== 'now').flatMap(([, v]) => Array.isArray(v) ? v : Object.values(v || {}))
+    .map(t => ({ t, start: Date.parse(String(t.timeStart || '').slice(0, 19) + 'Z') - off * 60000 })).filter(x => x.start).sort((a, b) => a.start - b.start);
+  const now = Date.now();
+  let i = -1; all.forEach((x, k) => { if (x.start <= now) i = k; });
+  if (i < 0) return null;
+  const cur = all[i].t, next = all[i + 1];
+  return { artist: npTidy(cur.composer || cur.artist), title: npTidy(cur.title), start: all[i].start, dur: next ? next.start - all[i].start : 0 };
+}
+/* HLS-afspeellijst met titel per stukje (Absolute Radio): de lijst opvragen, niet het geluid. Het adres van de
+   lijst (met sessie) onthouden we; verloopt het, dan opnieuw via de hoofdlijst. Bij reclame of praat staat er geen titel. */
+const npHlsUrl = {};
+async function npHls(arg, signal, sname) {
+  for (let k = 0; k < 2; k++) {
+    if (!npHlsUrl[arg]) {
+      const r = await fetch(arg.replace('{skey}', Math.floor(Date.now() / 1000)), { signal });
+      const l = (await r.text()).split('\n').map(s => s.trim()).find(s => s && !s.startsWith('#'));
+      if (!l) return null;
+      npHlsUrl[arg] = new URL(l, r.url).href;
+    }
+    const r = await fetch(npHlsUrl[arg], { signal, cache: 'no-store' });
+    if (!r.ok) { npHlsUrl[arg] = ''; continue; }
+    const inf = (await r.text()).split('\n').filter(s => s.startsWith('#EXTINF')), last = inf[inf.length - 1] || '';
+    const a = /title="([^"]*)"/.exec(last), t = /artist="([^"]*)"/.exec(last);   /* Absolute: in 'title' staat de artiest */
+    if (a && t && a[1] && t[1]) return npParse(npEnt(a[1]) + ' - ' + npEnt(t[1]), '', sname);
+    /* reclame: de stukjes heten "AD 1", "AD 2" …, met korte stukjes zonder naam ertussen; "STOP ADBREAK" = blok voorbij */
+    const tag = inf.map(x => (/title="([^"]*)"/.exec(x) || [])[1]).filter(Boolean).pop() || '';
+    return /^AD\s*\d+$/i.test(tag.trim()) ? { kind: 'ad' } : null;
+  }
+  return null;
+}
+/* een keten van bronnen: het eerste nummer wint; anders het programma, liefst uit het eigen platform (rg:) */
+async function npChain(list, signal, st) {
+  let prog = null;
+  for (const s of list) {
+    let r = null;
+    try { r = await npRead(s, signal, st); } catch (e) { if (signal && signal.aborted) throw e; }
+    if (!r) continue;
+    if (r.kind !== 'prog') return r;
+    if (!prog || s.startsWith('rg:')) prog = r;
+  }
+  return prog;
+}
 async function npRead(src, signal, st) {
+  /* ~ta achter een bron: die bron zet de titel vóór de artiest */
+  const fmt = /~ta$/.test(src) ? 'titel-artiest' : '';
+  if (fmt) src = src.slice(0, -3);
   const i = src.indexOf(':'), kind = i < 0 ? src : src.slice(0, i), arg = i < 0 ? '' : src.slice(i + 1);
   if (kind === 'icy') return npIcy(arg, signal, st.name);
+  if (kind === 'chain') return npChain(arg.split('|'), signal, st);
+  if (kind === 'xspf') return npXspf(arg, signal, st.name, fmt);
+  if (kind === 'rp') return npRp(arg, signal, fmt);
+  if (kind === 'orb') return npOrb(arg, signal, st.name);
+  if (kind === 'rg') return npRg(arg, signal);
+  if (kind === 'hls') return npHls(arg, signal, st.name);
+  if (kind === 'gld') return npGld(signal);
+  if (kind === 'arrow') return npArrow(signal);
+  if (kind === 'classic') return npClassic(signal);
   if (kind === 'triton') {
-    /* het nieuwste en het vorige nummer: zo kunnen we het vorige laten staan tot het nieuwe te horen is */
-    const x = await (await fetch('https://np.tritondigital.com/public/nowplaying?mountName=' + arg + '&numberToFetch=2&eventType=track', { signal })).text();
+    /* wat de zender als laatste meldde, en wat daarvoor: zo kan het vorige blijven staan tot het nieuwe te horen is.
+       Naast nummers (track) meldt Triton reclame (ad): een blok bestaat uit losse spotjes met begintijd en lengte
+       (break), soms met een tune aan het eind (endbreak). Niet meegeteld: 'insert' (alleen een plek waar Triton online
+       reclame mag invoegen; het volgende nummer volgt binnen seconden) en 'speech' (promo's, weer en verkeer) */
+    const x = await (await fetch('https://np.tritondigital.com/public/nowplaying?mountName=' + arg + '&numberToFetch=6', { signal })).text();
     const doc = new DOMParser().parseFromString(x, 'text/xml');
     const list = [...doc.querySelectorAll('nowplaying-info')].map(info => {
       const p = n => { const el = info.querySelector('property[name="' + n + '"]'); return el ? el.textContent.trim() : ''; };
-      return p('cue_title') ? { artist: npTidy(p('track_artist_name')), title: npTidy(p('cue_title')), start: +p('cue_time_start') || 0, dur: +p('cue_time_duration') || 0 } : null;
+      const type = info.getAttribute('type'), ad = p('ad_type'), start = +p('cue_time_start') || 0, dur = +p('cue_time_duration') || 0;
+      if (type === 'ad') return ad === 'break' || ad === 'endbreak' ? { kind: 'ad', start, dur, last: ad === 'endbreak' } : null;
+      return type === 'track' && p('cue_title') ? { artist: npTidy(p('track_artist_name')), title: npTidy(p('cue_title')), start, dur } : null;
     }).filter(Boolean).sort((a, b) => b.start - a.start);
     if (!list.length) return null;
     return Object.assign(list[0], { prev: list[1] || null });
@@ -2648,6 +2811,7 @@ async function coverHunt(id, e, T) {
 function coverEnsure(id, e) { if (e && e.kind === 'song') coverHunt(id, e, coverTarget()); }
 function npStore(id, e) {
   const prev = npMap[id];
+  if (e.kind === 'ad' && prev) e.after = prev.kind === 'song' ? { artist: prev.artist, title: prev.title } : prev.after;
   if (prev && prev.cover && !e.cover && prev.title === e.title && prev.artist === e.artist) { e.cover = prev.cover; e.coverW = prev.coverW; }
   npMap[id] = e;
   renderNp(); updateMedia();
@@ -2719,18 +2883,23 @@ function npCheck() {
   if (!ne || Date.now() - ne.at >= (slow ? 180000 : 60000)) npPeek(nx, nsrc);
 }
 const npPast = e => !!(e && e.kind === 'song' && (e.past || (e.start && e.dur && Date.now() > e.start + (e.lag || 0) + e.dur + 45000)));
-/* wat de weergave nodig heeft: laden, nummer, programma, even niets (leeg) of geen bron (geen) */
+/* reclame voorbij: het laatste spotje is afgelopen (met speling, want het volgende wordt pas na een paar seconden gemeld),
+   of de tune aan het eind van het blok is klaar. Zonder tijden (stream, Arrow) geldt de melding tot de volgende vraag. */
+const npAdOver = e => !!(e && e.kind === 'ad' && e.start && e.dur && Date.now() > e.start + (e.lag || 0) + e.dur + (e.last ? 0 : 45000));
+/* wat de weergave nodig heeft: laden, nummer, programma, reclame, even niets (leeg) of geen bron (geen) */
 function npView(st) {
   if (!st) return { st: 'none', title: '', artist: '', label: 'Nu', cover: '', past: false, icon: 'note' };
   const e = npMap[st.id];
-  const s = !npSrc(st) ? 'geen' : !e ? 'laden' : e.kind;
-  const song = s === 'song', prog = s === 'prog', quiet = s === 'geen' || s === 'leeg';
+  const s = !npSrc(st) ? 'geen' : !e ? 'laden' : npAdOver(e) ? 'leeg' : e.kind;
+  const song = s === 'song', prog = s === 'prog', ad = s === 'ad', quiet = s === 'geen' || s === 'leeg' || ad;
   const past = song && npPast(e);
+  /* na reclame: de hoes van het nummer ervoor, alleen voor de kleuren (Sfeer, gloed), zodat die niet even wegvallen */
+  const keep = e && e.kind === 'ad' && e.after ? (coverBest(e.after) || {}).url || '' : '';
   return {
-    st: s, song, prog, quiet, past,
+    st: s, song, prog, ad, quiet, past, keep,
     label: prog ? 'Programma' : past ? 'Net gedraaid' : 'Nu',
-    title: s === 'laden' ? '' : quiet ? 'Live uitzending' : e.title,
-    artist: s === 'laden' ? '' : s === 'geen' ? 'Deze zender geeft geen titel door' : s === 'leeg' ? 'Nu even geen titel' : (e.artist || st.name),
+    title: s === 'laden' ? '' : ad ? 'Reclame' : quiet ? 'Live uitzending' : e.title,
+    artist: s === 'laden' ? '' : ad ? st.name : s === 'geen' ? 'Deze zender geeft geen titel door' : s === 'leeg' ? 'Nu even geen titel' : (e.artist || st.name),
     cover: song && e.cover ? e.cover : '',
     icon: prog ? 'mic' : quiet ? 'wave' : 'note'
   };
@@ -2741,6 +2910,7 @@ function npLine(st) {
   if (!e) return '';
   if (e.kind === 'song') return e.title + ' · ' + e.artist;
   if (e.kind === 'prog') return 'Programma: ' + e.title;
+  if (e.kind === 'ad' && !npAdOver(e)) return 'Reclame';
   return '';
 }
 const NP_ICON = {
@@ -3007,7 +3177,7 @@ function renderNp() {
       el.hidden = v.st === 'none';
       if (fresh) { el.classList.remove('np-in'); void el.offsetWidth; el.classList.add('np-in'); }
     });
-    const line = v.song ? v.title + ' · ' + v.artist : v.prog ? v.title : '';   /* zwevende mini-speler; past zit via v.label in de sleutel */
+    const line = v.song ? v.title + ' · ' + v.artist : v.prog || v.ad ? v.title : '';   /* zwevende mini-speler; past zit via v.label in de sleutel */
     qa('[data-role="miniNp"]').forEach(el => { el.hidden = !line; el.classList.toggle('past', !!v.past); });
     qa('[data-role="miniNpText"]').forEach(el => el.textContent = line);
     /* pil en mini-speler: net gedraaid of programma als vast labeltje vóór de titel, niet achteraan waar het wordt afgekapt */
@@ -3040,18 +3210,18 @@ function renderNp() {
   /* gloed (instelling): kleur van de zender met de wazige hoes erover; vol als hij speelt, half op pauze, bijna weg bij afstemmen */
   if (settings.glow) {
     const col = st ? st.color || '#2A3038' : '#2A3038';
-    const gk = col + '|' + v.cover, gop = dragging || tuningTo ? '.2' : intent ? '1' : '.5';
+    const gc = v.cover || v.keep || '', gk = col + '|' + gc, gop = dragging || tuningTo ? '.2' : intent ? '1' : '.5';
     $$('[data-role="glow"]').forEach(el => {
       if (el.style.opacity !== gop) el.style.opacity = gop;
       if (el.dataset.k === gk) return;
       el.dataset.k = gk;
       el.firstElementChild.style.background = 'radial-gradient(circle at 50% 50%,' + rgba(col, .8) + ' 0%,' + rgba(col, .3) + ' 40%,transparent 70%)';
-      fadeImg(el, v.cover);
+      fadeImg(el, gc);
     });
   }
   /* sfeer (instelling): de hoes van het nummer dat nu speelt kleurt de radio en het volle scherm */
   if (settings.player === 'sfeer' || settings.fsLook === 'sfeer') {
-    const sc = v.song ? v.cover : '';   /* ook net gedraaid: de kleuren blijven tot het volgende nummer, niet even weg tijdens reclame */
+    const sc = v.song ? v.cover : v.keep || '';   /* ook net gedraaid en tijdens reclame: de kleuren blijven tot het volgende nummer */
     $$('.sfeer-bg').forEach(el => { if (el.dataset.k !== sc) { el.dataset.k = sc; fadeImg(el, sc); } });
   }
   $$('[data-role="plaatDisc"]').forEach(el => el.classList.toggle('spin', playingSong && v.song));
@@ -4766,9 +4936,9 @@ function tvRestRender(place) {
   setCoverBox($('[data-role="restCover"]'), v, st, false);
   const tag = set('restTag', v.past ? 'Net gedraaid' : v.prog ? 'Programma' : '');
   tag.hidden = !tag.textContent;
-  set('restTitle', v.song || v.prog ? v.title : st ? st.name : 'Zenderhopper').classList.toggle('past', !!v.past);
+  set('restTitle', v.song || v.prog || v.ad ? v.title : st ? st.name : 'Zenderhopper').classList.toggle('past', !!v.past);
   set('restArtist', v.song ? v.artist : '');
-  set('restSt', [v.song || v.prog ? st.name : '', st && fmMap[st.id] ? fmMap[st.id].mhz.toFixed(1) + ' MHz' : '', !intent ? 'gepauzeerd' : ''].filter(Boolean).join(' · '));
+  set('restSt', [v.song || v.prog || v.ad ? st.name : '', st && fmMap[st.id] ? fmMap[st.id].mhz.toFixed(1) + ' MHz' : '', !intent ? 'gepauzeerd' : ''].filter(Boolean).join(' · '));
   const b = $('#tvRest .rest-b');
   /* stuiteren: de banen lopen vanzelf; alleen opnieuw rekenen als het blok of het scherm een andere maat kreeg */
   if (tvBouncing()) {
