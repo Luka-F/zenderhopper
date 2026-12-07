@@ -33,7 +33,7 @@ Knop met een telefoon bij de speler (gewoon en volledig scherm). Die opent een k
 - Tv-stand op de mini-pc: welke knoppen de afstandsbediening stuurt (Instellingen → Op de tv → Toetsen testen), welke Windows-schaal, of de geïnstalleerde app na de eerste toets echt schermvullend is, en of hij als app meteen met geluid start (en via `chrome://apps` → Starten bij inloggen).
 - Stuiteren op de mini-pc met de 4K-tv: glijdt het blok soepel en blijft de tekst scherp tijdens het bewegen.
 - Zenderlijst via een link op de mini-pc: de link van de laptop openen, Vervangen kiezen, en kijken of de geïnstalleerde app de nieuwe lijst ook heeft.
-- Bedienen met je telefoon, na live gaan: of Cloudflare de Worker met de nieuwe Durable Object-migratie goed uitrolt (`/kamer` zonder WebSocket geeft 426), de QR-code scannen met een echte iPhone en Android-telefoon, en het via 4G proberen (wifi uit). Getest is het tot nu toe met een nagebouwd doorgeefluik op deze computer.
+- Bedienen met je telefoon op echte telefoons: de QR-code scannen met een iPhone en een Android-telefoon, en het via 4G proberen (wifi uit). De Worker zelf is na live gaan gecontroleerd (7 december): `/kamer` geeft zonder WebSocket 426, een andere website krijgt 403, en de volledige test (koppelen, spelen, zender, volume, opnieuw verbinden, koppeling stoppen) slaagt tegen de echte Worker.
 - Bedienen met je telefoon met de mini-pc als radio: blijft de verbinding staan als de tv uren aanstaat, en verbindt de telefoon vanzelf opnieuw na slaapstand.
 
 ## Afspraken

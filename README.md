@@ -4,6 +4,16 @@ Online radio met een grote frequentieschaal. Luister gewoon naar één zender, o
 
 **Openen:** https://luka-f.github.io/zenderhopper/
 
+## Nieuw
+
+1. **Stuiterende dvd-logo-screensaver:** in de tv-stand glijden klok, hoes en titel schuin over het scherm en kaatsen ze tegen de randen, zoals het logo op de oude dvd-spelers.
+2. **Deelbare link met je zenders:** zet Mijn lijst in een link en open hem op een andere computer, tv of telefoon.
+3. **Bedienen met je telefoon:** scan de QR-code bij de speler en bedien de radio vanaf je telefoon, via wifi of 4G.
+
+Meer uitleg staat hieronder bij elk punt.
+
+## Wat Zenderhopper kan
+
 - **Nederland of Internationaal:** met de schakelaar bovenin wissel je de hele radio tussen Nederlandse zenders (met echte FM-frequenties) en een set bekende buitenlandse zenders zoals Studio Brussel, BBC Radio 6 Music, FIP en KEXP. Elke kant heeft een eigen Mijn lijst.
 - **Radio of Shuffle:** in Radio kies je zelf een zender en blijft die spelen. In Shuffle wisselt hij tussen de zenders in Mijn lijst die in rotatie staan; je stelt zelf in na hoeveel minuten.
 - **Nederland.FM of Alle zenders:** alle zenders van nederland.fm, of daarbovenop ook die van radio.nl, zoals de regionale omroepen.
@@ -13,10 +23,11 @@ Online radio met een grote frequentieschaal. Luister gewoon naar één zender, o
 - **Instellingen:** één knop op de radio met je locatie, de geluidskwaliteit en Nederland.FM / Alle zenders.
 - **Volume:** tik op het luidsprekerknopje naast de afspeelknop en het schuift uit tot een volumebalk. Na een paar seconden, of als je ernaast tikt, gaat hij weer dicht. Op een iPhone regelt een website het volume niet; daar zet het knopje het geluid uit en aan en gebruik je de volumeknoppen van je telefoon.
 - **Volledig scherm** met een draaiknop, en een zwevende mini-speler. In volledig scherm blijft het scherm aan, zodat je tv, monitor of tablet niet op zwart gaat.
-- **Tv-stand:** voor een tv of een computer die aan blijft (Instellingen → Op de tv). Bedienen met de afstandsbediening (← → zender, ↑ ↓ volume, OK spelen of pauze, Terug naar het gewone scherm), bij het openen meteen spelen in volledig scherm, en na een tijd zonder bediening een rustig scherm met klok en titel dat elke minuut iets verschuift, of dat stuitert zoals het logo op de oude dvd-spelers, waarbij klok, hoes en titel zelf de schermrand raken; heel soms komt hij precies in een hoek, en dan verschijnt er even een wit kader omheen. Met *Als app installeren* zet Chrome hem als eigen app neer. Wie twee uur luistert krijgt één keer de vraag of de tv-stand aan moet.
+- **Tv-stand:** voor een tv of een computer die aan blijft (Instellingen → Op de tv). Bedienen met de afstandsbediening (← → zender, ↑ ↓ volume, OK spelen of pauze, Terug naar het gewone scherm), bij het openen meteen spelen in volledig scherm, en na een tijd zonder bediening een rustig scherm met klok en titel dat elke minuut iets verschuift, of dat stuitert (zie hieronder). Met *Als app installeren* zet Chrome hem als eigen app neer. Wie twee uur luistert krijgt één keer de vraag of de tv-stand aan moet.
+- **Stuiterende dvd-logo-screensaver:** kies in de tv-stand bij *Beweging in de rustige stand* voor Stuiteren (Instellingen → Op de tv). Dan glijden klok, hoes en titel schuin over het scherm en kaatsen ze tegen de randen, zoals het logo op de oude dvd-spelers; ze raken zelf de schermrand. Heel soms komt hij precies in een hoek, en dan verschijnt er even een wit kader omheen.
 - **Over deze site:** het vraagteken rechtsonder legt uit waar Zenderhopper voor is en hoe het technisch werkt.
 - Je lijst en instellingen blijven in je eigen browser bewaard; met *Lijst exporteren* maak je een reservekopie.
-- **Mijn lijst delen:** de knop Delen bij Mijn lijst zet je lijst in een link, om hem op een andere computer, tv of telefoon te openen. Daar kies je Vervangen of Toevoegen, en daarna kun je het nog even ongedaan maken. De lijst staat achter het #-teken en gaat dus nooit naar een server; je locatie en instellingen gaan niet mee.
+- **Deelbare link met je zenders:** de knop Delen bij Mijn lijst zet je lijst in een link, om hem op een andere computer, tv of telefoon te openen. Daar kies je Vervangen of Toevoegen, en daarna kun je het nog even ongedaan maken. De lijst staat achter het #-teken en gaat dus nooit naar een server; je locatie en instellingen gaan niet mee.
 - **Bedienen met je telefoon:** de knop met de telefoon bij de speler laat een QR-code zien. Scan hem met de camera van je telefoon (of open de link) en je bedient de radio vanaf je telefoon: spelen of pauze, vorige en volgende zender en het volume, en je ziet wat er speelt. Werkt via wifi en 4G, zolang Zenderhopper op de radio openstaat. Met *Koppeling stoppen* werkt een oude QR-code of link niet meer.
 
 Sneltoetsen: `spatie` afspelen/pauze, `N` volgende zender, `F` volledig scherm, `Esc` terug, `↑` `↓` volume.
