@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <!-- Afstandsbediening voor Zenderhopper: deze pagina speelt zelf niets af. De radio (een tv of computer met Zenderhopper)
-     laat via de knop met de telefoon bij de speler een QR-code zien met de link hierheen, met de koppelcode achter #k=.
+     laat via Bedienen met je telefoon (menu ⋯ bij de speler) een QR-code zien met de link hierheen, met de koppelcode achter #k=.
      Telefoon en radio praten via een kamertje in de Worker (worker/src/kamer.js): deze pagina stuurt knoppen
      ({t:'cmd',c:'toggle'|'prev'|'next'|'vol'|'sleep',d,m}), de radio stuurt terug wat er speelt ({t:'status',...}).
      De code wordt ook hier in de browser bewaard, zodat de pagina later weer werkt. Geen teller, geen cookies.
@@ -196,7 +196,7 @@ function show() {
   if (!radio) {
     $('#cap').textContent = 'Radio';
     $('#title').textContent = code ? 'De radio is niet bereikbaar' : 'Deze link is niet compleet';
-    $('#artist').textContent = code ? 'Staat Zenderhopper daar open? Dan verbindt hij vanzelf.' : 'Scan de QR-code op de radio opnieuw: de knop met de telefoon bij de speler.';
+    $('#artist').textContent = code ? 'Staat Zenderhopper daar open? Dan verbindt hij vanzelf.' : 'Scan de QR-code op de radio opnieuw: tik daar op ⋯ en kies Bedienen met je telefoon.';
     $('#station').textContent = '';
     cover(null, null);
     msSync();

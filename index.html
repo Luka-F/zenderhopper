@@ -187,7 +187,7 @@ body.mode-shuffle .idcol{flex-basis:calc(420px + 52px + 14px)}
 .sleep-n{position:absolute;top:-5px;right:-7px;min-width:24px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--amber);color:var(--amber-dark);font:700 11px/20px var(--f-mono);text-align:center;box-shadow:0 0 0 2px #0D1013;pointer-events:none}
 .sleep-n[hidden]{display:none}
 /* het menu zelf: één voor de gewone weergave en volledig scherm, vast op het scherm naast de knop */
-.more-pop{position:fixed;z-index:70;width:min(300px,calc(100vw - 24px));box-sizing:border-box;padding:16px;border-radius:18px;background:#161B21;color:var(--lcd-ink);box-shadow:0 30px 60px -20px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,255,255,.12);display:flex;flex-direction:column;gap:10px;animation:zhFade .16s ease-out both}
+.more-pop{position:fixed;z-index:70;width:min(300px,calc(100vw - 24px));max-height:calc(100vh - 16px);overflow-y:auto;box-sizing:border-box;padding:16px;border-radius:18px;background:#161B21;color:var(--lcd-ink);box-shadow:0 30px 60px -20px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,255,255,.12);display:flex;flex-direction:column;gap:10px;animation:zhFade .16s ease-out both}
 .more-pop[hidden]{display:none}
 .mp-head{display:flex;align-items:center;gap:9px;font-size:15px}
 .mp-head svg{flex:none;color:var(--lcd-muted)}
@@ -214,6 +214,64 @@ body.ios .mp-ios{display:block;font-size:13px;line-height:1.4;color:var(--lcd-mu
 .mp-item span{display:flex;flex-direction:column;gap:2px;min-width:0}
 .mp-item b{font-weight:600;font-size:15px}
 .mp-item small{font-size:13px;line-height:1.35;color:var(--lcd-muted)}
+/* Net gehoord, bovenin het menu: de knop naar het paneel, met de hoesjes van de laatste vijf nummers */
+.mp-gh{display:flex;flex-direction:column;gap:10px;margin:-6px -8px 0;padding:8px;border:0;border-radius:12px;background:none;color:var(--lcd-ink);text-align:left;font:inherit}
+.mp-gh:hover{background:rgba(255,255,255,.06)}
+.mp-gh-top{display:flex;align-items:center;gap:9px;font-size:15px}
+.mp-gh-top svg{flex:none;color:var(--lcd-muted)}
+.mp-gh-n{margin-left:auto;display:inline-flex;align-items:center;gap:2px;font:600 13px var(--f-mono);color:var(--amber)}
+.mp-gh-n svg{color:currentColor}
+.mp-gh-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.mp-gh-strip[hidden],.mp-gh-empty[hidden]{display:none}
+.mp-gh-strip i{position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;background:var(--g,rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.mp-gh-strip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mp-gh-empty{font-size:13px;line-height:1.35;color:var(--lcd-muted)}
+/* Net gehoord: het paneel rechts, op een telefoon van onderen. Boven volledig scherm en de vraag-kaarten, onder de melding */
+@keyframes zhGhIn{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes zhGhUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.gh-scrim{position:fixed;inset:0;z-index:57;background:rgba(5,7,9,.55);animation:zhFade .2s ease-out both}
+.gh-panel{position:fixed;z-index:58;top:16px;right:16px;bottom:16px;width:400px;max-width:calc(100vw - 32px);box-sizing:border-box;display:flex;flex-direction:column;border-radius:22px;background:#161B21;color:var(--lcd-ink);box-shadow:0 30px 70px -20px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,255,255,.1);font-family:var(--f-body);overflow:hidden;animation:zhGhIn .3s cubic-bezier(.2,.8,.2,1) both}
+.gh-panel[hidden],.gh-scrim[hidden]{display:none}
+.gh-grab{display:none}
+.gh-head{display:flex;align-items:flex-start;gap:12px;padding:20px 18px 12px 22px}
+.gh-head div{flex:1;min-width:0}
+.gh-head h2{margin:0;font:700 26px/1.1 var(--f-display);letter-spacing:-.015em}
+.gh-head p{margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--lcd-muted)}
+.gh-x{width:40px;height:40px;flex:none;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#C9CED4}
+.gh-x:hover{background:rgba(255,255,255,.12)}
+.gh-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+.gh-list ul{margin:0;padding:0;list-style:none}
+.gh-st{display:flex;align-items:center;gap:10px;margin:0;padding:16px 22px 6px;font:600 14px var(--f-body)}
+.gh-mono{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#FFFFFF;font:800 9px var(--f-display);letter-spacing:-.01em;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);overflow:hidden;white-space:nowrap}
+.gh-st time{margin-left:auto;font:400 11px var(--f-mono);letter-spacing:.06em;color:var(--lcd-dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gh-row{display:flex;align-items:center;gap:12px;padding:7px 18px 7px 22px;transition:background .15s}
+.gh-row:hover{background:rgba(255,255,255,.04)}
+.gh-row.now{background:rgba(244,162,30,.07)}
+.gh-cv{position:relative;width:52px;height:52px;flex:none;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--g);color:rgba(255,255,255,.75);box-shadow:0 8px 18px -10px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.08)}
+.gh-cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gh-txt{flex:1;min-width:0}
+.gh-txt b{display:block;font-weight:600;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gh-sub{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:13px;color:var(--lcd-soft);min-width:0}
+.gh-sub span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gh-sub time{flex:none;font:400 11px var(--f-mono);color:var(--lcd-dim);font-variant-numeric:tabular-nums}
+.gh-nu{flex:none;font-style:normal;display:inline-flex;align-items:center;gap:5px;height:18px;padding:0 7px;border-radius:999px;background:rgba(244,162,30,.16);color:var(--amber);font:600 10px var(--f-mono);letter-spacing:.12em}
+.gh-svc{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;transition:filter .15s}
+.gh-svc:hover{filter:brightness(1.12)}
+.gh-am{background:linear-gradient(160deg,#FF6B81,#FA233B);color:#FFFFFF}
+.gh-sp{background:#1ED760;color:#0B0D0E}
+.gh-empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:56px 32px;text-align:center;color:var(--lcd-muted)}
+.gh-empty i{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.05);color:var(--lcd-dim)}
+.gh-empty b{font-size:16px;color:var(--lcd-ink)}
+.gh-empty span{font-size:14px;line-height:1.45}
+.gh-foot{display:flex;align-items:center;gap:12px;padding:12px 18px 16px 22px;border-top:1px solid rgba(255,255,255,.08)}
+.gh-foot span{flex:1;font-size:12px;line-height:1.4;color:var(--lcd-dim)}
+.gh-foot button{height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#C9CED4;font:600 13px var(--f-body)}
+.gh-foot button:hover{background:rgba(255,255,255,.08)}
+.gh-foot button[hidden]{display:none}
+@media (max-width:720px){
+  .gh-panel{top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;max-height:85vh;max-height:85dvh;border-radius:22px 22px 0 0;animation-name:zhGhUp;padding-bottom:env(safe-area-inset-bottom)}
+  .gh-grab{display:block;width:40px;height:5px;margin:10px auto 0;border-radius:999px;background:rgba(255,255,255,.22)}
+}
 /* een iPhone laat een website het volume niet regelen: daar is het knopje geluid uit/aan */
 body.ios .volbar{display:none!important}
 .presets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:24px}
@@ -1289,7 +1347,7 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
                 <svg class="v-off" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
               </button>
             </span>
-            <button class="rbtn morebtn" type="button" data-act="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="morePop" aria-label="Meer: slaaptimer en bedienen met je telefoon" title="Meer: slaaptimer en telefoon">
+            <button class="rbtn morebtn" type="button" data-act="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="morePop" aria-label="Meer: net gehoord, slaaptimer en bedienen met je telefoon" title="Meer: net gehoord, slaaptimer en telefoon">
               <svg class="mb-dots" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
               <svg class="mb-moon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
               <span class="sleep-n" hidden></span>
@@ -1494,7 +1552,7 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
                 <svg class="v-off" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
               </button>
             </span>
-            <button class="rbtn morebtn" type="button" data-act="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="morePop" aria-label="Meer: slaaptimer en bedienen met je telefoon" title="Meer: slaaptimer en telefoon">
+            <button class="rbtn morebtn" type="button" data-act="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="morePop" aria-label="Meer: net gehoord, slaaptimer en bedienen met je telefoon" title="Meer: net gehoord, slaaptimer en telefoon">
               <svg class="mb-dots" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
               <svg class="mb-moon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
               <span class="sleep-n" hidden></span>
@@ -1694,11 +1752,11 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
     <span class="help-cap">De techniek</span>
     <dl>
       <dt>Geluid</dt><dd>Rechtstreeks van de omroepen. Per zender de best klinkende geteste stream (MP3 tot 320 kbps of AAC); met Data sparen een lichtere. Twee spelers vloeien in elkaar over, dus geen stilte bij het wisselen.</dd>
-      <dt>Nu op de radio</dt><dd>Titel en artiest komen van de omroep zelf: uit de stream (bij NPO de zuinige stream, een klein stukje per halve minuut) of uit de eigen dienst van de zender. Hoezen via de zoekdienst van Apple Music.</dd>
+      <dt>Nu op de radio</dt><dd>Titel en artiest komen van de omroep zelf: uit de stream (bij NPO de zuinige stream, een klein stukje per halve minuut) of uit de eigen dienst van de zender. Hoezen via de zoekdienst van Apple Music. Wat je hoorde, staat onder ⋯ bij Net gehoord.</dd>
       <dt>Frequenties</dt><dd><span data-role="helpMasts">83</span> zendmasten uit het Antenneregister van de RDI. Per zender kiest de site de mast die jij het best ontvangt.</dd>
       <dt>Locatie</dt><dd>Woonplaatsen en postcodes via PDOK (Kadaster). Standaard Amsterdam.</dd>
       <dt>Zenders</dt><dd>Lijsten van nederland.fm en radio.nl, plus de open database van radio-browser.info.</dd>
-      <dt>Privacy</dt><dd>Je lijst en instellingen blijven in je eigen browser. Geen account, geen tracking. We tellen alleen anoniem hoeveel mensen per land de site openen en luisteren: zonder cookies en zonder je IP-adres te bewaren.</dd>
+      <dt>Privacy</dt><dd>Je lijst, je instellingen en wat je hoorde blijven in je eigen browser. Geen account, geen tracking. We tellen alleen anoniem hoeveel mensen per land de site openen en luisteren: zonder cookies en zonder je IP-adres te bewaren.</dd>
       <dt>Gebouwd met</dt><dd>HTML, CSS en JavaScript zonder framework, op GitHub Pages.</dd>
     </dl>
     <div class="help-foot">
@@ -1720,6 +1778,13 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
     <small class="mp-ios">Het volume regel je met de knoppen van je iPhone.</small>
   </div>
   <div class="mp-sep mp-vol" aria-hidden="true"></div>
+  <!-- Net gehoord: wat speelde terwijl jij luisterde (zie ghTick); de hoesjes van de laatste vijf nummers -->
+  <button class="mp-gh" type="button" data-act="gehoord" aria-haspopup="dialog" aria-label="Net gehoord">
+    <span class="mp-gh-top"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4h4"/><path d="M12 7.5v4.8l3 1.9"/></svg><b>Net gehoord</b><span class="mp-gh-n"><span data-role="ghCount">0</span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></span>
+    <span class="mp-gh-strip" data-role="ghStrip" aria-hidden="true" hidden></span>
+    <span class="mp-gh-empty" data-role="ghEmptyNote">Wat je hoort, komt hier vanzelf bij.</span>
+  </button>
+  <div class="mp-sep" aria-hidden="true"></div>
   <div class="mp-head" data-role="mpHead"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><b>Slaaptimer</b><span class="mp-left" data-role="mpLeft">uit</span></div>
   <div class="mp-chips" role="group" aria-label="Slaaptimer, in minuten">
     <button type="button" data-sleep="0" aria-pressed="true">Uit</button><button type="button" data-sleep="15" aria-pressed="false">15</button><button type="button" data-sleep="30" aria-pressed="false">30</button><button type="button" data-sleep="45" aria-pressed="false">45</button><button type="button" data-sleep="60" aria-pressed="false">60</button><button type="button" data-sleep="90" aria-pressed="false">90</button>
@@ -1728,6 +1793,17 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
   <div class="mp-sep" aria-hidden="true"></div>
   <button class="mp-item" type="button" data-act="remote"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg><span><b>Bedienen met je telefoon</b><small data-role="mpRemote">Scan een QR-code en je telefoon is de afstandsbediening.</small></span></button>
 </div>
+<!-- Net gehoord: de nummers die speelden terwijl jij luisterde, per zender, nieuwste bovenaan (zie ghRender) -->
+<div class="gh-scrim" id="ghScrim" aria-hidden="true" hidden></div>
+<section class="gh-panel" id="gehoordPanel" role="dialog" aria-modal="true" aria-labelledby="ghT" hidden>
+  <div class="gh-grab" aria-hidden="true"></div>
+  <div class="gh-head">
+    <div><h2 id="ghT">Net gehoord</h2><p>Wat speelde terwijl jij luisterde, op alle zenders.</p></div>
+    <button class="gh-x" type="button" data-gh="sluit" aria-label="Sluiten" title="Sluiten (Esc)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="gh-list" data-role="ghList"></div>
+  <div class="gh-foot"><span data-role="ghSub">Bewaard in je eigen browser, nergens anders.</span><button type="button" data-gh="wis" hidden>Lijst wissen</button></div>
+</section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- versienummer: een nieuwe site haalt zo altijd de nieuwe zenderdata op, niet een oude uit de cache -->
@@ -1800,6 +1876,7 @@ function logoHTML(st, size) {
 document.addEventListener('error', e => {
   const t = e.target;
   if (t && t.classList && t.classList.contains('logo-img')) { const span = t.parentElement; span.textContent = span.dataset.ini; }
+  else if (t && t.tagName === 'IMG' && t.closest && t.closest('.gh-cv, .mp-gh-strip')) t.remove();   /* Net gehoord: dan de kleur van de zender */
 }, true);
 
 /* ---------- echte FM-frequenties per locatie ---------- */
@@ -2744,10 +2821,12 @@ async function npRead(src, signal, st) {
   if (kind === 'dpg') {
     const [host, sid] = arg.split('/');
     const j = await (await fetch('https://' + host + '/2.4/tracks/plays?limit=2&next=true&_station_id=' + sid, { signal })).json();
-    /* Qmusic en JOE sturen hun eigen hoes mee, plus een Apple Music-link met het nummer van het lied bij Apple */
+    /* Qmusic en JOE sturen hun eigen hoes mee, plus links naar Apple Music en Spotify met het nummer van het lied daar
+       (Apple voor de hoes; beide voor Net gehoord) */
     const one = t => t ? {
       artist: npTidy(t.artist && t.artist.name), title: npTidy(t.title), start: Date.parse(t.played_at) || 0, dur: (t.duration || 0) * 1000,
       appleId: (/[?&]i=(\d+)/.exec(t.apple_music_url || '') || [])[1] || '',
+      spotId: (/^https?:\/\/open\.spotify\.com\/track\/([A-Za-z0-9]{10,40})/.exec(t.spotify_url || '') || [])[1] || '',
       ownCover: t.thumbnail ? (/^https:\/\//.test(t.thumbnail) ? t.thumbnail : 'https://' + host + t.thumbnail) : ''
     } : null;
     const pl = j.played_tracks || [];
@@ -4783,6 +4862,7 @@ document.addEventListener('click', e => {
   else if (act === 'tvInstall') tvInstall();
   else if (act === 'tvWake') tvRestSet(false);
   else if (act === 'remote') { const m = a.closest('#morePop') ? moreBtn : a; moreClose(false); rmOpen(m); }
+  else if (act === 'gehoord') { const m = a.closest('#morePop') ? moreBtn : a; moreClose(false); ghOpen(m); }
 });
 document.addEventListener('click', e => {
   const pop = $('#locPop');
@@ -4864,6 +4944,7 @@ syncVolUI();
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Escape') {
+    if (!$('#gehoordPanel').hidden) { ghClose(); return; }
     if (!$('#sharePop').hidden) { shareClose(true); return; }
     if ($('.volw.open')) { const b = $('.volw.open .volbtn'); closeVol(); b.focus(); return; }
     if (!$('#morePop').hidden) { moreClose(true); return; }
@@ -4945,8 +5026,8 @@ function renderSleep() {
     if (b.dataset.n === n) return;
     changed = true; b.dataset.n = n;
     b.classList.toggle('sleep-on', !!m);
-    b.setAttribute('aria-label', 'Meer: slaaptimer' + (m ? ' (' + left + ')' : '') + ' en bedienen met je telefoon');
-    b.title = m ? 'Slaaptimer: ' + left : 'Meer: slaaptimer en telefoon';
+    b.setAttribute('aria-label', 'Meer: net gehoord, slaaptimer' + (m ? ' (' + left + ')' : '') + ' en bedienen met je telefoon');
+    b.title = m ? 'Slaaptimer: ' + left : 'Meer: net gehoord, slaaptimer en telefoon';
     const s = $('.sleep-n', b); s.textContent = n; s.hidden = !n;
   });
   if (!changed) return;
@@ -4964,14 +5045,13 @@ function moreToggle(btn) {
   if (moreBtn === btn && !$('#morePop').hidden) { moreClose(true); return; }
   moreClose(false); closeVol();
   const pop = $('#morePop');
-  moreBtn = btn; pop.hidden = false;
+  moreBtn = btn; ghMenu(); pop.hidden = false;
   const b = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
   const below = innerHeight - b.bottom - 10 >= h || b.top - 10 < h;
-  pop.style.top = Math.round(below ? Math.min(b.bottom + 10, innerHeight - h - 8) : b.top - 10 - h) + 'px';
+  pop.style.top = Math.round(Math.max(8, below ? Math.min(b.bottom + 10, innerHeight - h - 8) : b.top - 10 - h)) + 'px';
   pop.style.left = Math.round(Math.max(12, Math.min(b.right - w, innerWidth - 12 - w))) + 'px';
   btn.setAttribute('aria-expanded', 'true');
-  const on = $('[data-sleep][aria-pressed="true"]', pop) || $('[data-sleep]', pop);
-  on.focus({ preventScroll: true });
+  $('.mp-gh', pop).focus({ preventScroll: true });   /* de bovenste keuze */
 }
 function moreClose(focusBack) {
   const pop = $('#morePop');
@@ -4986,6 +5066,161 @@ document.addEventListener('pointerdown', e => { if (!$('#morePop').hidden && !e.
 window.addEventListener('resize', () => moreClose(false));
 document.addEventListener('scroll', e => { if (!$('#morePop').hidden && !(e.target.closest && e.target.closest('#morePop'))) moreClose(false); }, true);
 window.matchMedia('(max-width: 720px)').addEventListener('change', () => renderList());
+
+/* ---------- Net gehoord: wat speelde terwijl jij luisterde ----------
+   Elk nummer dat je minstens 5 seconden hoort (de radio speelt en je stemt niet af), komt in een lijst in je eigen
+   browser (localStorage; niets gaat naar een server): zender, titel, artiest, tijd en een kleine hoes. Over alle zenders,
+   nieuwste bovenaan, hooguit 60 nummers. Hetzelfde nummer op dezelfde zender telt één keer, ook als je even wegzapt en
+   binnen 20 minuten terugkomt. Alleen de zender die je hoort: wat Shuffle vooruit bekijkt (npPeek) telt niet mee.
+   Bovenin het menu ⋯ staan het aantal en de hoesjes van de laatste vijf. Het paneel toont alles per zender, met per nummer
+   een link naar Apple Music en Spotify: het nummer zelf als de zender dat meestuurt (Qmusic en JOE), anders zoeken. */
+const GH_KEY = 'gehoord', GH_MAX = 60, GH_DWELL = 5000, GH_SAME = 20 * 60e3;
+const ghOk = x => !!x && typeof x === 'object' && typeof x.id === 'string' && typeof x.t === 'string' && !!x.t && Number.isFinite(x.at) && Number.isFinite(x.to);
+const ghLoad = () => { const r = restore(GH_KEY); return (Array.isArray(r) ? r : []).filter(ghOk).slice(0, GH_MAX); };
+let ghList = ghLoad(), ghCand = null, ghSaveT = 0, ghSig = '', ghBack = null;
+function ghSave() { clearTimeout(ghSaveT); ghSaveT = 0; store(GH_KEY, ghList); }
+addEventListener('pagehide', () => { if (ghSaveT) ghSave(); });
+/* een ander tabblad heeft de lijst bijgewerkt */
+addEventListener('storage', e => { if (e.key === 'zenderhopper.' + GH_KEY) { ghList = ghLoad(); ghRefresh(); } });
+const ghColor = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#2A3038';
+const ghGrad = c => 'linear-gradient(140deg,' + ghColor(c) + ',' + shade(ghColor(c), .55) + ')';
+/* de hoes klein bewaren (de lijst toont hem op 52 px): bij Apple, Deezer en de meeste andere bronnen een kleinere maat */
+const ghThumb = u => /^https:\/\//.test(u || '') ? coverAt(u, coverKind(u), 160).url : '';
+/* wat je nu hoort: de zender die speelt, met een nummer dat nog niet voorbij is */
+function ghHearing() {
+  const st = current, e = st && npMap[st.id];
+  return intent && !tuningTo && st && activeDeck() && e && e.kind === 'song' && e.title && !npPast(e) ? { st, e } : null;
+}
+const ghIsNow = (x, h) => !!(x && h && x.id === h.st.id && x.t === h.e.title && x.a === (h.e.artist || ''));
+/* elke seconde, ook als het tabblad op de achtergrond staat */
+function ghTick() {
+  const h = ghHearing(), now = Date.now();
+  if (!h) ghCand = null;
+  else {
+    const k = h.st.id + '\n' + (h.e.artist || '') + '\n' + h.e.title;
+    if (!ghCand || ghCand.k !== k) ghCand = { k, at: now };
+    else if (now - ghCand.at >= GH_DWELL) ghNote(h.st, h.e, now);
+  }
+  const top = ghList[0], sig = ghList.length + '|' + (top ? top.at + '|' + top.cv + '|' + Math.floor(top.to / 60e3) : '') + '|' + ghIsNow(top, h);
+  if (sig !== ghSig) { ghSig = sig; ghRefresh(); }
+}
+function ghNote(st, e, now) {
+  const a = e.artist || '', i = ghList.findIndex(x => x.id === st.id && x.a === a && x.t === e.title && now - x.to < GH_SAME);
+  let x, changed = false;
+  if (i >= 0) {
+    x = ghList[i];
+    if (i) { ghList.splice(i, 1); ghList.unshift(x); changed = true; }
+  } else {
+    x = { id: st.id, n: st.name, c: ghColor(st.color), m: st.mono || initials(st.name), a, t: e.title, at: ghCand.at, to: now, cv: '', ap: '', sp: '' };
+    ghList.unshift(x);
+    if (ghList.length > GH_MAX) ghList.length = GH_MAX;
+    changed = true;
+  }
+  x.to = now;
+  if (!x.cv && e.cover) { x.cv = ghThumb(e.cover); changed = changed || !!x.cv; }
+  if (!x.ap && e.appleId) { x.ap = e.appleId; changed = true; }
+  if (!x.sp && e.spotId) { x.sp = e.spotId; changed = true; }
+  if (changed) ghSave();
+  else if (!ghSaveT) ghSaveT = setTimeout(ghSave, 30000);   /* alleen de eindtijd: niet elke seconde opslaan */
+}
+function ghRefresh() {
+  if (!$('#morePop').hidden) ghMenu();
+  if (!$('#gehoordPanel').hidden) ghRender();
+}
+const ghNum = n => n + (n === 1 ? ' nummer' : ' nummers');
+const ghHm = t => new Date(t).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+/* niet van vandaag: de dag ervoor */
+function ghDay(t) {
+  const d = new Date(t), a = new Date(d.getFullYear(), d.getMonth(), d.getDate()), b = new Date(); b.setHours(0, 0, 0, 0);
+  const days = Math.round((b - a) / 864e5);
+  return days <= 0 ? '' : days === 1 ? 'gisteren ' : d.toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }) + ' ';
+}
+/* bovenin het menu ⋯: het aantal en de hoesjes van de laatste vijf */
+function ghMenu() {
+  const pop = $('#morePop'), n = ghList.length, strip = $('[data-role="ghStrip"]', pop);
+  $('[data-role="ghCount"]', pop).textContent = n;
+  $('.mp-gh', pop).setAttribute('aria-label', 'Net gehoord: ' + (n ? ghNum(n) : 'nog niets'));
+  strip.hidden = !n; $('[data-role="ghEmptyNote"]', pop).hidden = !!n;
+  const five = ghList.slice(0, 5), k = five.map(x => x.cv + x.c).join('|');
+  if (strip.dataset.k === k) return;
+  strip.dataset.k = k;
+  strip.innerHTML = five.map(x => '<i style="--g:' + ghGrad(x.c) + '">' + (x.cv ? '<img src="' + esc(x.cv) + '" alt="" referrerpolicy="no-referrer">' : '') + '</i>').join('');
+}
+const GH_NOTE = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>';
+const GH_AM = '<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3v11.5a3 3 0 1 1-2-2.83V6.8l-8 1.8v7.9a3 3 0 1 1-2-2.83V5z"/></svg>';
+const GH_SP = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6.5 9.2c3.9-1.1 8-.8 11.2 1.1"/><path d="M7.2 12.6c3.2-.8 6.4-.5 9 .9"/><path d="M7.9 15.8c2.5-.6 4.9-.4 6.9.7"/></svg>';
+const GH_HIST = '<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4h4"/><path d="M12 7.5v4.8l3 1.9"/></svg>';
+/* het paneel: per zender (zolang je op dezelfde zender bleef), nieuwste bovenaan; wat nu speelt met NU */
+function ghRender() {
+  const box = $('[data-role="ghList"]'), n = ghList.length, h = ghHearing(), nowOn = ghIsNow(ghList[0], h);
+  const groups = [];
+  ghList.forEach((x, i) => { const g = groups[groups.length - 1]; if (g && g.id === x.id) g.rows.push(x); else groups.push({ id: x.id, rows: [x], live: i === 0 && nowOn }); });
+  const top = box.scrollTop;
+  box.innerHTML = n ? groups.map(g => {
+    const x0 = g.rows[0], from = g.rows[g.rows.length - 1].at, to = x0.to;
+    const range = ghDay(from) + ghHm(from) + (g.live ? ' – nu' : ghHm(to) !== ghHm(from) ? ' – ' + ghHm(to) : '');
+    return '<h3 class="gh-st"><span class="gh-mono" style="--c:' + ghColor(x0.c) + '" aria-hidden="true">' + esc(x0.m) + '</span>' + esc(x0.n)
+      + '<time datetime="' + new Date(from).toISOString() + '">' + esc(range) + '</time></h3><ul>'
+      + g.rows.map((x, j) => {
+        const now = g.live && j === 0, q = encodeURIComponent(((x.a || '') + ' ' + x.t).trim()), wie = x.t + (x.a ? ' van ' + x.a : '');
+        const am = /^\d+$/.test(x.ap || '') ? 'https://music.apple.com/nl/song/' + x.ap : 'https://music.apple.com/nl/search?term=' + q;
+        const sp = /^[A-Za-z0-9]+$/.test(x.sp || '') ? 'https://open.spotify.com/track/' + x.sp : 'https://open.spotify.com/search/' + q;
+        return '<li class="gh-row' + (now ? ' now' : '') + '">'
+          + '<span class="gh-cv" style="--g:' + ghGrad(x.c) + '" aria-hidden="true">' + GH_NOTE + (x.cv ? '<img src="' + esc(x.cv) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') + '</span>'
+          + '<div class="gh-txt"><b title="' + esc(x.t) + '">' + esc(x.t) + '</b><div class="gh-sub">'
+          + (now ? '<em class="gh-nu"><span class="zh-eq on" aria-hidden="true"><i></i><i></i><i></i><i></i></span>NU</em>' : '')
+          + '<span title="' + esc(x.a) + '">' + esc(x.a || x.n) + '</span>'
+          + (now ? '' : '<time datetime="' + new Date(x.at).toISOString() + '">' + ghHm(x.at) + '</time>') + '</div></div>'
+          + '<a class="gh-svc gh-am" href="' + esc(am) + '" target="_blank" rel="noopener" aria-label="' + esc((x.ap ? 'Open in Apple Music: ' : 'Zoek in Apple Music: ') + wie) + '" title="' + (x.ap ? 'Open in Apple Music' : 'Zoek in Apple Music') + '">' + GH_AM + '</a>'
+          + '<a class="gh-svc gh-sp" href="' + esc(sp) + '" target="_blank" rel="noopener" aria-label="' + esc((x.sp ? 'Open in Spotify: ' : 'Zoek in Spotify: ') + wie) + '" title="' + (x.sp ? 'Open in Spotify' : 'Zoek in Spotify') + '">' + GH_SP + '</a>'
+          + '</li>';
+      }).join('') + '</ul>';
+  }).join('') : '<div class="gh-empty"><i>' + GH_HIST + '</i><b>Nog niets gehoord</b><span>'
+    + (intent ? 'Wat er speelt, komt hier vanzelf bij. Een zender die geen titels doorgeeft, staat er niet in.' : 'Zet de radio aan. Wat er speelt, komt hier vanzelf bij.') + '</span></div>';
+  box.scrollTop = top;
+  $('[data-role="ghSub"]').textContent = (n ? ghNum(n) + '. ' : '') + 'Bewaard in je eigen browser, nergens anders.';
+  $('[data-gh="wis"]').hidden = n === 0 || (n === 1 && nowOn);   /* wat nu speelt blijft staan */
+}
+function ghOpen(btn) {
+  ghBack = btn || null;
+  closeVol();
+  ghRender();
+  $('#ghScrim').hidden = false;
+  const p = $('#gehoordPanel'); p.hidden = false;
+  $('[data-role="ghList"]', p).scrollTop = 0;
+  $('[data-gh="sluit"]', p).focus({ preventScroll: true });
+}
+function ghClose() {
+  const p = $('#gehoordPanel');
+  if (p.hidden) return;
+  p.hidden = true; $('#ghScrim').hidden = true;
+  if (ghBack && ghBack.isConnected && ghBack.getClientRects().length) ghBack.focus({ preventScroll: true });
+  ghBack = null;
+}
+$('#ghScrim').addEventListener('click', ghClose);
+$('#gehoordPanel').addEventListener('click', e => {
+  const b = e.target.closest('button[data-gh]'); if (!b) return;
+  if (b.dataset.gh === 'sluit') { ghClose(); return; }
+  /* wissen: alles behalve het nummer dat nu speelt */
+  ghList = ghIsNow(ghList[0], ghHearing()) ? ghList.slice(0, 1) : [];
+  ghSave(); ghRender(); ghMenu();
+  $('[data-gh="sluit"]').focus({ preventScroll: true });
+  toast('Net gehoord is gewist.');
+});
+/* binnen het paneel blijven met Tab; pijltjes (ook op een afstandsbediening) gaan langs de knoppen */
+$('#gehoordPanel').addEventListener('keydown', e => {
+  const f = $$('a[href], button', e.currentTarget).filter(x => !x.hidden && x.getClientRects().length);
+  if (!f.length) return;
+  const i = f.indexOf(document.activeElement);
+  if (e.key === 'Tab') {
+    if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+  } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault(); e.stopPropagation();
+    const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1;
+    f[i < 0 ? 0 : (i + d + f.length) % f.length].focus();
+  }
+});
 
 /* ---------- bedienen met je telefoon ----------
    Bedienen met je telefoon (in het menu ⋯ bij de speler) maakt een koppelcode en laat een QR-code en een link zien. De telefoon opent
@@ -5484,9 +5719,9 @@ function tvTick() {
   tvTickAt = now;
   if (intent && !tuningTo && activeDeck()) tvListen += dt;
   if (!settings.tv.on && !tvAsked && tvListen >= TV_ASK_AFTER && settings.tvAsk !== 'nooit' && now >= settings.tvAsk
-    && $('#modal').hidden && $('#locPop').hidden && $('#helpPanel').hidden && $('#listAsk').hidden && $('#remoteCard').hidden) tvAskShow();
+    && $('#modal').hidden && $('#locPop').hidden && $('#helpPanel').hidden && $('#listAsk').hidden && $('#remoteCard').hidden && $('#gehoordPanel').hidden) tvAskShow();
   const rustMs = TV_FAST ? 20e3 : Number(settings.tv.rust) * 60e3;
-  if (!tvRest && tvFs() && settings.tv.rust !== 'uit' && !document.hidden && $('#modal').hidden && $('#tvAsk').hidden && $('#listAsk').hidden && $('#remoteCard').hidden && now - tvIdleAt >= rustMs) tvRestSet(true);
+  if (!tvRest && tvFs() && settings.tv.rust !== 'uit' && !document.hidden && $('#modal').hidden && $('#tvAsk').hidden && $('#listAsk').hidden && $('#remoteCard').hidden && $('#gehoordPanel').hidden && now - tvIdleAt >= rustMs) tvRestSet(true);
   if (tvRest && !document.hidden) tvRestRender(false);
 }
 
@@ -5541,8 +5776,8 @@ document.addEventListener('keydown', e => {
   }
   if (!settings.tv.on || e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target;
-  if (t.closest && t.closest('input, select, textarea, [contenteditable], #tvKeyBox, #tvAsk, #listAsk, #sharePop, #remoteCard')) return;
-  if (!$('#modal').hidden || !$('#locPop').hidden || !$('#helpPanel').hidden) return;
+  if (t.closest && t.closest('input, select, textarea, [contenteditable], #tvKeyBox, #tvAsk, #listAsk, #sharePop, #remoteCard, #gehoordPanel')) return;
+  if (!$('#modal').hidden || !$('#locPop').hidden || !$('#helpPanel').hidden || !$('#gehoordPanel').hidden) return;
   /* de eerste knop maakt het volle scherm echt schermvullend (dat mag de browser pas na een knop of klik) */
   if (view === 'fs' && tvWantFull && e.key !== 'Escape') {
     tvWantFull = false;
@@ -5631,6 +5866,7 @@ const shufWaiting = () => settings.mode === 'shuffle' && intent && !!nextAt && !
 setInterval(() => {
   if (shufWaiting() && dragF == null && dragP == null && Date.now() >= shufAt(Date.now())) { nextAt = 0; shufW = null; hop(); }
   npCheck();
+  ghTick();
   vizWatch();
   syncFocus();
   if (!document.hidden) { renderClock(); renderNp(); }

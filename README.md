@@ -31,7 +31,7 @@ Er zitten 122 zenders in. 101 daarvan zijn Nederlands, van NPO, Qmusic en Radio 
 
 De schaal laat de zenders zien op de frequentie waarop jij ze via FM ontvangt, op de plek waar je woont. Onder de zendernaam staat zelfs via welke zendmast. Schuif je voorbij 108 MHz, dan kom je bij de zenders die je hier alleen via internet hoort. Met één schakelaar wissel je tussen de Nederlandse en de buitenlandse zenders, elk met een eigen lijst.
 
-Je ziet ook wat er speelt: titel, artiest en de hoes, als de zender die doorgeeft. Waar het kan, komt de titel rechtstreeks van de zender zelf, zodat hij gelijk wisselt met wat je hoort. Bij reclame of een praatprogramma staat dat er gewoon bij.
+Je ziet ook wat er speelt: titel, artiest en de hoes, als de zender die doorgeeft. Waar het kan, komt de titel rechtstreeks van de zender zelf, zodat hij gelijk wisselt met wat je hoort. Bij reclame of een praatprogramma staat dat er gewoon bij. Hoorde je net een mooi nummer en ben je de titel kwijt? Tik op ⋯ en kies Net gehoord. Daar staat alles wat speelde terwijl jij luisterde, op alle zenders, en met één tik zoek je het op in Apple Music of Spotify.
 
 ## Op het grote scherm
 
@@ -67,7 +67,7 @@ Van elke zender zijn alle streams getest. Zenderhopper speelt de best klinkende,
 
 ## Je gegevens blijven bij jou
 
-Je hebt geen account nodig. Je lijst en je instellingen blijven in je eigen browser. Wil je je zenders ook op een ander apparaat, dan deel je ze met een link; je locatie en instellingen gaan niet mee. Met *Lijst exporteren* maak je een reservekopie. Zenderhopper telt alleen anoniem hoeveel mensen luisteren en uit welk land, zonder cookies en zonder IP-adres.
+Je hebt geen account nodig. Je lijst, je instellingen en wat je hoorde blijven in je eigen browser. Wil je je zenders ook op een ander apparaat, dan deel je ze met een link; je locatie en instellingen gaan niet mee. Met *Lijst exporteren* maak je een reservekopie. Zenderhopper telt alleen anoniem hoeveel mensen luisteren en uit welk land, zonder cookies en zonder IP-adres.
 
 ## Handig om te weten
 
