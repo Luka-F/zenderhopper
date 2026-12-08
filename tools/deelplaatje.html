@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<!-- Ontwerp van het deelplaatje. tools/beelden.js maakt er een schermafbeelding van:
+     deelplaatje.png (1200 x 630, Open Graph van de site) en beelden/github-preview.png (1280 x 640, de maat die GitHub
+     aanraadt voor Settings > Social preview). De maat komt uit het adres: deelplaatje.html?w=1280&h=640 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@500&display=block">
+<style>
+html,body{margin:0;width:var(--w);height:var(--h);overflow:hidden}
+body{position:relative;background:radial-gradient(ellipse 620px 420px at 80% 46%,rgba(244,162,30,.30),rgba(244,162,30,0) 70%),linear-gradient(#1D232B,#0B0E11);color:#F2EFE7;font-family:"IBM Plex Sans",sans-serif;-webkit-font-smoothing:antialiased}
+.head{position:absolute;left:var(--m);top:92px;display:flex;align-items:center;gap:34px}
+.icon{width:132px;height:132px;border-radius:31px;background:radial-gradient(ellipse 60% 60% at 62% 50%,rgba(244,162,30,.55),rgba(244,162,30,0)),linear-gradient(#1D232B,#0B0E11);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12),0 18px 40px rgba(0,0,0,.45)}
+.icon svg{display:block;width:100%;height:100%}
+h1{margin:0;font:800 112px/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em}
+.sub{position:absolute;left:var(--m);top:270px;margin:0;font-size:40px;line-height:1.3;font-weight:500;color:#C9CED4;max-width:900px}
+.sub b{color:#F6B54A;font-weight:500}
+.scale{position:absolute;left:var(--m);right:var(--m);bottom:66px;height:132px}
+/* 20 MHz over de breedte: een streepje per 0,5 MHz, een lange per 4 MHz (bij de getallen) */
+.ticks{position:absolute;left:-1px;right:-3px;bottom:46px;height:40px;background:
+  repeating-linear-gradient(90deg,rgba(242,239,231,.45) 0 2px,transparent 2px calc(var(--sw) / 40)) bottom/100% 18px no-repeat,
+  repeating-linear-gradient(90deg,rgba(242,239,231,.9) 0 3px,transparent 3px calc(var(--sw) / 5)) bottom/100% 40px no-repeat}
+.nums{position:absolute;left:0;right:0;bottom:0;height:34px;font:500 26px/34px "IBM Plex Mono",monospace;color:#8C959F}
+.nums span{position:absolute;transform:translateX(-50%)}
+.mhz{position:absolute;right:-4px;top:2px;font:500 22px "IBM Plex Mono",monospace;color:#6B747E}
+.needle{position:absolute;bottom:40px;width:8px;height:120px;border-radius:4px;background:#F4A21E;box-shadow:0 0 22px 6px rgba(255,216,146,.45);transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="head">
+  <div class="icon"><svg viewBox="0 0 64 64"><path d="M13 34v16M25 40v10M53 34v16" stroke="#C9CED4" stroke-width="5" stroke-linecap="round"/><rect x="35" y="8" width="10" height="48" rx="5" fill="#F4A21E"/></svg></div>
+  <h1>Zenderhopper</h1>
+</div>
+<p class="sub">Radio online luisteren. Kies je zender, of laat hem <b>vanzelf wisselen</b> tussen jouw favorieten.</p>
+<div class="scale">
+  <div class="mhz">MHz</div>
+  <div class="ticks"></div>
+  <div class="nums" id="nums"></div>
+  <div class="needle" style="left:61.5%"></div>
+</div>
+<script>
+const q = new URLSearchParams(location.search), w = +q.get('w') || 1200, h = +q.get('h') || 630, m = Math.round(88 + (w - 1200) / 2);
+const r = document.documentElement.style;
+r.setProperty('--w', w + 'px'); r.setProperty('--h', h + 'px'); r.setProperty('--m', m + 'px'); r.setProperty('--sw', (w - 2 * m) + 'px');
+/* 88 tot 108 MHz over de breedte van de schaal */
+const n = document.getElementById('nums');
+[88, 92, 96, 100, 104, 108].forEach((f, i) => { const s = document.createElement('span'); s.textContent = f; s.style.left = (i * 20) + '%'; n.appendChild(s); });
+</script>
+</body>
+</html>

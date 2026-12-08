@@ -22,6 +22,9 @@ In de kop van `index.html`:
 
 Het plaatje is gemaakt in de stijl van de site: het icoon, de naam, een regel uitleg en de FM-schaal met de naald. Bij een eigen domein moeten de adressen in canonical en `og:` mee veranderen. `bedien.html` had al `noindex`.
 
+## GitHub-pagina met beelden: gebouwd
+De README begint met een schermafbeelding (licht of donker, net als GitHub), een knop naar de site en een korte uitleg. Daarna volgen bewegende beelden van de draaiknop en het stuiteren, Zenders kiezen, bedienen met je telefoon en een tabel met alles wat je zelf instelt. De beelden staan in `beelden/` en komen uit `node tools/beelden.js`. Dat script gebruikt de instellingen en Mijn lijst uit `tools/beelden-instellingen.json`, overgenomen uit de eigen Chrome. De animaties zijn bewegende WebP: een GIF gaf ringen in de wazige hoes van Sfeer en was drie keer zo groot. De repo heeft een website-link, een beschrijving en onderwerpen. `beelden/github-preview.png` moet nog met de hand bij Settings → Social preview.
+
 ## Slim wisselen: gebouwd
 In Shuffle wisselt hij nooit midden in een nummer. Is de wisseltijd om terwijl er een nummer speelt, dan wacht hij tot het uit is; bij Hierna staat dan *Na dit nummer*, met de resterende tijd als die bekend is (`shufAt` in `index.html`).
 - **Zender meldt begin en lengte** (Talpa, Qmusic/JOE, Radioplayer, Classic): wisselen 1 s voordat het nummer afloopt in wat je hoort. Het geluid loopt achter op de begintijd: Talpa 10 s, Qmusic/JOE 26 s (`NP_HEAR`, gemeten; los van `NP_LAG`, dat voor de titel blijft uitstaan). Bij Radioplayer en Classic is dat niet gemeten en rekent hij met 0: daar kan hij een paar seconden te vroeg wisselen. Meldt de zender het volgende nummer al terwijl je het vorige nog hoort, dan wisselt hij als dat volgende begint.

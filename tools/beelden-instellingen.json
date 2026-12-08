@@ -1,0 +1,14 @@
+{
+  "uitleg": "Instellingen en Mijn lijst voor de beelden van de GitHub-pagina (tools/beelden.js), overgenomen uit de eigen Chrome van de maker op 7 december 2026. Een id met een min ervoor staat in Mijn lijst maar niet in rotatie. Bewust niet overgenomen: de koppelcode van de telefoonbediening en de teller.",
+  "settings": {
+    "minutes": 30, "volume": 0.8, "listOpen": true, "compactListOpen": false, "mode": "radio", "source": "fm",
+    "myLoc": { "name": "Amsterdam", "lat": 52.373, "lon": 4.905 }, "asked": true, "quality": "hoog", "region": "nl",
+    "player": "plaat", "fsLook": "sfeer", "glow": true, "lite": false, "viz": true, "covers": "cloudflare",
+    "coverQ": { "gewoon": "max", "fs": "max" }, "coverPx": { "gewoon": 600, "fs": 1000 }, "motion": "vol",
+    "tv": { "on": true, "start": "speel", "scherm": "vol", "rust": "15", "saver": "minuut" }, "tvAsk": 0
+  },
+  "nl": ["r2", "3fm", "funx", "-r1", "-klas", "538", "q", "sky", "r10", "ver", "slam", "joe", "nl", "kink", "sub", "arrow", "-bnr"],
+  "int": ["i-stubru", "i-mnm", "i-1live", "i-bbc1", "i-bbc6", "i-fip", "i-kexp", "i-paradise"],
+  "last": "slam",
+  "lastInt": "i-stubru"
+}
