@@ -27,7 +27,7 @@ Meer uitleg staat hieronder bij elk punt.
 
 **Draai aan de knop.** In volledig scherm draai je met de knop, de pijltjes of de afstandsbediening langs de schaal naar de volgende zender. Hier in de stand Sfeer, waarin de hoes het hele scherm kleurt.
 
-<img src="beelden/draaiknop.webp" alt="Volledig scherm: de naald schuift over de schaal van NPO Radio 1 via Qmusic naar Sky Radio, de knop draait mee en de achtergrond kleurt naar de hoes van het nummer" width="800">
+<img src="beelden/draaiknop.webp" alt="Volledig scherm: de naald schuift over de schaal langs drie zenders, de knop draait mee en de achtergrond kleurt naar de hoes van het nummer dat speelt" width="800">
 
 **Stuiteren op de tv.** In de rustige stand van de tv-stand glijden klok, hoes en titel over het scherm en kaatsen tegen de randen. Komt hij precies in een hoek, dan flitst er een kader omheen.
 
