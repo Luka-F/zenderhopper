@@ -73,9 +73,9 @@ Je hebt geen account nodig. Je lijst en je instellingen blijven in je eigen brow
 
 Met het toetsenbord: `spatie` speelt of pauzeert, `N` gaat naar de volgende zender, `F` zet volledig scherm aan, `Esc` gaat terug, en met `↑` `↓` regel je het volume. Op een iPhone regel je het volume met de knoppen van je telefoon. Het vraagteken rechtsonder op de site legt uit hoe alles werkt.
 
-## Wat is er nieuw?
+## Nieuws, uitleg en vragen
 
-Elke nieuwe versie staat bij [Releases](https://github.com/Luka-F/zenderhopper/releases), met wat er veranderd is.
+Elke nieuwe versie staat bij [Releases](https://github.com/Luka-F/zenderhopper/releases), met wat er veranderd is. In de [Wiki](https://github.com/Luka-F/zenderhopper/wiki) lees je stap voor stap hoe je Zenderhopper op je tv zet of met je telefoon bedient, en wat je doet als een zender niet werkt. Een vraag, een idee of wil je laten zien hoe jij luistert? Dat kan bij [Discussies](https://github.com/Luka-F/zenderhopper/discussions). Werkt een zender niet, meld het dan met het formulier bij [Issues](https://github.com/Luka-F/zenderhopper/issues/new/choose).
 
 ## Voor wie eraan werkt
 
@@ -92,3 +92,5 @@ Bedienen met je telefoon gebruikt `bedien.html` (de pagina op de telefoon) en de
 **Tv-stand testen:** met `?tvsnel` achter het adres komen de vraag na 2 uur luisteren en de rustige stand al na 20 seconden, en komt het stuiterende blok veel vaker in een hoek.
 
 **Een nieuwe versie:** zet wat er nieuw is in een release (v1.5, v1.6, …) met een kort verhaal. De README verandert alleen bij een belangrijk onderdeel.
+
+**Licentie:** de code valt onder de [MIT-licentie](LICENSE): je mag hem gebruiken, aanpassen en delen, zolang de licentie erbij blijft. Zendernamen, logo's en streams zijn van de zenders zelf, en de gegevens uit de bronnen hierboven vallen onder hun eigen voorwaarden. Een beveiligingsprobleem meld je privé, zie [SECURITY.md](SECURITY.md).

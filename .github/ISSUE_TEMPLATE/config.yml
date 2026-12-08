@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Vraag stellen
+    url: https://github.com/Luka-F/zenderhopper/discussions
+    about: Hoe werkt iets? Stel je vraag bij Discussies.
+  - name: Zenderhopper openen
+    url: https://luka-f.github.io/zenderhopper/
+    about: Naar de radio.

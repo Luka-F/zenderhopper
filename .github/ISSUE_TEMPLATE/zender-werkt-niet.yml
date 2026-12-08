@@ -1,0 +1,48 @@
+name: Zender werkt niet
+description: Een zender speelt niet, valt weg, of laat de verkeerde titel of hoes zien.
+title: "Zender werkt niet: "
+labels: ["zender"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bedankt voor het melden! Met deze gegevens kan ik het snel nakijken.
+  - type: input
+    id: zender
+    attributes:
+      label: Welke zender?
+      description: De naam zoals Zenderhopper hem laat zien.
+      placeholder: bijvoorbeeld Radio 10 of Studio Brussel
+    validations:
+      required: true
+  - type: dropdown
+    id: wat
+    attributes:
+      label: Wat gaat er mis?
+      options:
+        - Hij speelt helemaal niet
+        - Hij speelt even en valt dan weg
+        - Het geluid hapert of klinkt slecht
+        - Verkeerde of geen titel
+        - Verkeerde of geen hoes
+        - Iets anders
+    validations:
+      required: true
+  - type: textarea
+    id: uitleg
+    attributes:
+      label: Wat zie of hoor je?
+      description: Hoe vaker het gebeurt, hoe meer het helpt. Zie je een melding op het scherm, zet die er dan bij.
+  - type: input
+    id: apparaat
+    attributes:
+      label: Op welk apparaat en in welke browser?
+      placeholder: bijvoorbeeld iPhone met Safari, of laptop met Chrome
+    validations:
+      required: true
+  - type: input
+    id: wanneer
+    attributes:
+      label: Wanneer was dat?
+      description: Datum en ongeveer hoe laat. Titels en streams kunnen per uur verschillen.
+      placeholder: bijvoorbeeld 8 december rond 15:00

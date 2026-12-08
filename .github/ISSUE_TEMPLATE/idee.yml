@@ -1,0 +1,18 @@
+name: Idee
+description: Iets wat Zenderhopper zou moeten kunnen, of een zender die je mist.
+title: "Idee: "
+labels: ["idee"]
+body:
+  - type: textarea
+    id: idee
+    attributes:
+      label: Wat zou je willen?
+      description: Vertel wat je wilt doen, niet per se hoe het moet werken.
+      placeholder: bijvoorbeeld "Ik wil 's avonds in slaap vallen met de radio aan, en dat hij dan vanzelf uitgaat."
+    validations:
+      required: true
+  - type: input
+    id: zender
+    attributes:
+      label: Mis je een zender?
+      description: Naam, en als je hem weet het adres van de stream of de website.
