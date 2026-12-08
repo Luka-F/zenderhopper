@@ -37,7 +37,7 @@ Je ziet ook wat er speelt: titel, artiest en de hoes, als de zender die doorgeef
 
 <img src="beelden/draaiknop.webp" alt="Volledig scherm: de naald schuift over de schaal langs drie zenders, de knop draait mee en de achtergrond kleurt naar de hoes van het nummer dat speelt" width="800">
 
-In volledig scherm wordt de radio één grote draaiknop. Draai eraan, gebruik de pijltjes of de afstandsbediening, en de naald schuift naar de volgende zender. In de stand Sfeer kleurt de hoes het hele scherm. Zolang je in volledig scherm luistert, blijft je scherm aan, zodat je tv, monitor of tablet niet op zwart gaat.
+In volledig scherm wordt de radio één grote draaiknop. Draai eraan, gebruik de pijltjes of de afstandsbediening, en de naald schuift naar de volgende zender. In de stand Sfeer kleurt de hoes het hele scherm. Zolang je in volledig scherm luistert, blijft je scherm aan, zodat je tv, monitor of tablet niet op zwart gaat. Luister je in bed, tik dan op ⋯ naast de afspeelknop en zet de slaaptimer. Je kiest een kwartier tot anderhalf uur, en daarna wordt de radio langzaam zachter tot hij uit is. Dan mag je scherm ook weer op zwart.
 
 Ben je ondertussen aan het werk, dan zet je de radio als kleine speler in een hoek van je scherm. Die blijft zweven, ook boven je andere vensters.
 
@@ -51,7 +51,7 @@ Staat Zenderhopper op een tv of een computer die de hele dag aan is, zet dan de 
 
 <img src="beelden/telefoon.jpg" alt="Links de radio op de computer met de QR-code, rechts de telefoon die ermee verbonden is, met de hoes, de titel en grote knoppen">
 
-Speelt de radio op je computer of tv, scan dan de QR-code met je telefoon en je hebt meteen een afstandsbediening. Je wisselt van zender, pauzeert, regelt het volume en ziet wat er speelt. Het werkt via wifi en 4G, dus ook vanuit een andere kamer. Als je wilt, staan de knoppen zelfs op het vergrendelscherm van je telefoon. Ben je klaar, dan stop je de koppeling en werkt de oude code niet meer.
+Speelt de radio op je computer of tv, scan dan de QR-code met je telefoon en je hebt meteen een afstandsbediening. Je wisselt van zender, pauzeert, regelt het volume, zet de slaaptimer en ziet wat er speelt. Het werkt via wifi en 4G, dus ook vanuit een andere kamer. Als je wilt, staan de knoppen zelfs op het vergrendelscherm van je telefoon. Ben je klaar, dan stop je de koppeling en werkt de oude code niet meer.
 
 ## Maak hem zoals jij wilt
 
@@ -71,7 +71,7 @@ Je hebt geen account nodig. Je lijst en je instellingen blijven in je eigen brow
 
 ## Handig om te weten
 
-Met het toetsenbord: `spatie` speelt of pauzeert, `N` gaat naar de volgende zender, `F` zet volledig scherm aan, `Esc` gaat terug, en met `↑` `↓` regel je het volume. Op een iPhone regel je het volume met de knoppen van je telefoon. Het vraagteken rechtsonder op de site legt uit hoe alles werkt.
+Met het toetsenbord: `spatie` speelt of pauzeert, `N` gaat naar de volgende zender, `F` zet volledig scherm aan, `S` zet de slaaptimer, `Esc` gaat terug, en met `↑` `↓` regel je het volume. Op een iPhone regel je het volume met de knoppen van je telefoon. Het vraagteken rechtsonder op de site legt uit hoe alles werkt.
 
 ## Nieuws, uitleg en vragen
 

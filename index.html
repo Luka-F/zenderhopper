@@ -134,8 +134,12 @@ body.mode-radio .only-shuffle, body.mode-shuffle .only-radio{display:none!import
 .loc-quick{display:flex;flex-wrap:wrap;gap:6px}
 .loc-quick button{height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#E8E4DA;font-size:13px;font-weight:500}
 
-.main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 40px;align-items:center;margin-top:26px}
-.idcol{min-width:0;display:flex;flex-direction:column;gap:16px}
+/* frequentie en naam links, de speler rechts, maar alleen als ze er allebei naast elkaar passen; anders schuift de speler eronder.
+   420px is wat de frequentie nodig heeft bij de breedste stand (107.5 MHz), zodat de plaat er nooit overheen valt */
+.main{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:center;margin-top:26px}
+.idcol{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:16px}
+/* bij Shuffle mist één knop (vorige en volgende worden één knop); zelfde omslagpunt als bij Radio, anders verspringt de radio als je wisselt */
+body.mode-shuffle .idcol{flex-basis:calc(420px + 52px + 14px)}
 .freq{display:flex;align-items:flex-end;gap:12px}
 .unit{padding-bottom:.9em;font:500 14px var(--f-mono);letter-spacing:.22em;color:var(--lcd-soft)}
 .readout{font:500 112px/.86 var(--f-mono);letter-spacing:-.05em;color:var(--amber);text-shadow:0 0 40px rgba(244,162,30,.35)}
@@ -147,13 +151,13 @@ body.mode-radio .only-shuffle, body.mode-shuffle .only-radio{display:none!import
 .name.lit{color:#F7F3EA}
 .meta{margin-top:6px;font:14px/1.4 var(--f-mono);color:#B3BAC2}
 .tcol{display:flex;flex-direction:column;align-items:center;gap:16px}
-.trow{display:flex;align-items:center;gap:18px}
+.trow{display:flex;align-items:center;gap:14px}
 .ring{width:120px;height:120px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12)}
 .ring-in{width:108px;height:108px;border-radius:50%;display:grid;place-items:center;background:#0D1013}
 .play{width:92px;height:92px;flex:none;border:0;border-radius:50%;background:var(--amber);display:grid;place-items:center;box-shadow:0 14px 34px -10px rgba(244,162,30,.7);transition:transform .12s}
 .play:active{transform:scale(.95)}
 .play svg{width:40%;height:40%;fill:var(--amber-dark)}
-.rbtn{width:58px;height:58px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);color:var(--lcd-ink)}
+.rbtn{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);color:var(--lcd-ink)}
 .rbtn:hover{background:rgba(255,255,255,.12)}
 /* volume: rond luidsprekerknopje; tik erop en het schuift zelf uit tot een balk, naar de kant waar ruimte is */
 .volw{position:relative;flex:none;display:inline-grid}
@@ -162,7 +166,7 @@ body.mode-radio .only-shuffle, body.mode-shuffle .only-radio{display:none!import
 .volbtn .v-off,.volbtn.off .v-on{display:none}
 .volbtn.off .v-off{display:block}
 .volbtn[aria-expanded="true"],.volbtn[aria-pressed="true"]{background:rgba(244,162,30,.16);border-color:var(--amber);color:var(--amber)}
-.volbar{--vb:58px;position:absolute;top:0;bottom:0;z-index:1;box-sizing:border-box;border-radius:999px;display:flex;align-items:center;background:#1B2026;border:1px solid rgba(244,162,30,.5);box-shadow:0 14px 30px -10px rgba(0,0,0,.75)}
+.volbar{--vb:52px;position:absolute;top:0;bottom:0;z-index:1;box-sizing:border-box;border-radius:999px;display:flex;align-items:center;background:#1B2026;border:1px solid rgba(244,162,30,.5);box-shadow:0 14px 30px -10px rgba(0,0,0,.75)}
 .volbar[hidden]{display:none}
 .volbar.r{left:0;padding:0 18px 0 calc(var(--vb) + 12px);animation:zhVolR .3s cubic-bezier(.2,.8,.2,1) both}
 .volbar.l{right:0;padding:0 calc(var(--vb) + 12px) 0 18px;animation:zhVolL .3s cubic-bezier(.2,.8,.2,1) both}
@@ -173,6 +177,43 @@ body.mode-radio .only-shuffle, body.mode-shuffle .only-radio{display:none!import
 @keyframes zhVolL{from{clip-path:inset(0 0 0 calc(100% - var(--vb)) round 999px)}to{clip-path:inset(0 0 0 0 round 999px)}}
 /* op de grote radio staat het knopje links van de afspeelknop, daar is ruimte om uit te schuiven */
 .trow .volw{order:-1}
+/* Meer (⋯): slaaptimer en bedienen met je telefoon achter één knop, zodat de rij rustig blijft.
+   Loopt de slaaptimer, dan wordt de knop een amber maantje met de minuten die nog over zijn */
+.morebtn{position:relative}
+.morebtn .mb-moon,.morebtn.sleep-on .mb-dots{display:none}
+.morebtn.sleep-on .mb-moon{display:block}
+.morebtn.sleep-on,.morebtn[aria-expanded="true"]{background:rgba(244,162,30,.16);border-color:var(--amber);color:var(--amber)}
+.morebtn.rm-on:not(.sleep-on){border-color:rgba(244,162,30,.55)}
+.sleep-n{position:absolute;top:-5px;right:-7px;min-width:24px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--amber);color:var(--amber-dark);font:700 11px/20px var(--f-mono);text-align:center;box-shadow:0 0 0 2px #0D1013;pointer-events:none}
+.sleep-n[hidden]{display:none}
+/* het menu zelf: één voor de gewone weergave en volledig scherm, vast op het scherm naast de knop */
+.more-pop{position:fixed;z-index:70;width:min(300px,calc(100vw - 24px));box-sizing:border-box;padding:16px;border-radius:18px;background:#161B21;color:var(--lcd-ink);box-shadow:0 30px 60px -20px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,255,255,.12);display:flex;flex-direction:column;gap:10px;animation:zhFade .16s ease-out both}
+.more-pop[hidden]{display:none}
+.mp-head{display:flex;align-items:center;gap:9px;font-size:15px}
+.mp-head svg{flex:none;color:var(--lcd-muted)}
+.mp-head.on svg,.mp-left{color:var(--amber)}
+.mp-left{margin-left:auto;font:600 13px var(--f-mono)}
+.mp-chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.mp-chips button{height:40px;padding:0;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--lcd-ink);font:600 14px var(--f-mono)}
+.mp-chips button:hover{background:rgba(255,255,255,.12)}
+.mp-chips button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:var(--amber-dark)}
+.mp-vol{display:none;align-items:center;gap:12px}
+.mp-vol input{flex:1;min-width:0;margin:0;accent-color:var(--amber);cursor:pointer}
+.mp-vol .mp-vol-ic{flex:none;color:var(--lcd-muted)}
+.mp-vol .rbtn{width:44px;height:44px}
+.mp-vol .volbtn,.mp-ios,body.ios .mp-vol input,body.ios .mp-vol .mp-vol-ic{display:none}
+body.ios .mp-vol .volbtn{display:grid}
+body.ios .mp-ios{display:block;font-size:13px;line-height:1.4;color:var(--lcd-muted)}
+@media (hover:none) and (pointer:coarse){ .mp-key{display:none} }
+.mp-note{margin:0;font-size:13px;line-height:1.4;color:var(--lcd-muted)}
+.mp-sep{height:1px;margin:2px 0;background:rgba(255,255,255,.1)}
+.mp-item{display:flex;align-items:center;gap:12px;width:100%;padding:8px;margin:0 -8px;width:calc(100% + 16px);border:0;border-radius:12px;background:none;color:var(--lcd-ink);text-align:left}
+.mp-item:hover{background:rgba(255,255,255,.07)}
+.mp-item svg{flex:none;color:var(--lcd-muted)}
+.mp-item.rm-on svg{color:var(--amber)}
+.mp-item span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mp-item b{font-weight:600;font-size:15px}
+.mp-item small{font-size:13px;line-height:1.35;color:var(--lcd-muted)}
 /* een iPhone laat een website het volume niet regelen: daar is het knopje geluid uit/aan */
 body.ios .volbar{display:none!important}
 .presets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:24px}
@@ -364,6 +405,7 @@ body.mode-shuffle .row.off .row-name{color:var(--muted)}
 .fs-next{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font:15px var(--f-mono);color:var(--lcd-soft)}
 .fs-next b{font-weight:500;color:var(--lcd-ink)}
 .fs-transport{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.fs-transport .tgrp{display:flex;align-items:center;gap:inherit}
 .fs .play{width:clamp(72px,10vh,96px);height:clamp(72px,10vh,96px);box-shadow:0 0 0 8px rgba(244,162,30,.14),0 18px 40px -12px rgba(244,162,30,.65)}
 .fs .presets{margin-top:0}
 .fs .rbtn{width:64px;height:64px}
@@ -431,7 +473,6 @@ body.mode-shuffle .row.off .row-name{color:var(--muted)}
 
 /* ---------- smal venster / telefoon ---------- */
 @media (max-width:820px){
-  .main{grid-template-columns:minmax(0,1fr)}
   .tcol{align-items:flex-start}
   .trow .volw{order:0}
   .presets{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -669,7 +710,7 @@ body.fs-on #screenKiezen *,body.fs-on #screenKiezen *::before,body.fs-on #screen
 .zh-eq.on i:nth-child(4){animation:zhBar4 .4s ease-in -.05s infinite alternate}
 .zh-eq-l{height:14px}.zh-eq-l i{width:calc(1px / var(--dpr, 1) * var(--eqwl, 3))}
 /* rechterkant van de radio: plaat, titel en bediening */
-.deck{display:grid;grid-template-columns:auto auto;grid-template-areas:"plaat now" "plaat ctl";column-gap:22px;row-gap:14px;align-items:center;justify-content:end}
+.deck{flex:none;display:grid;grid-template-columns:auto auto;grid-template-areas:"plaat now" "plaat ctl";column-gap:22px;row-gap:14px;align-items:center;justify-content:end}
 .deck .plaat{grid-area:plaat}
 .deck .np-now{grid-area:now;align-self:end;min-width:0;max-width:300px;padding-left:4px}
 .deck .trow{grid-area:ctl;align-self:start}
@@ -755,6 +796,28 @@ body.fs-on #screenKiezen *,body.fs-on #screenKiezen *::before,body.fs-on #screen
 @media (max-height:820px){ .fs .fs-next-s{display:none} }
 @media (max-width:980px){ .fs .fs-next-s{display:none} .fs .nring.sm{transform:scale(.8);margin:-5px} }
 @media (max-width:820px){ .deck{justify-content:start} }
+@media (max-width:520px){
+  body.look-sfeer .deck{grid-template-columns:minmax(0,1fr)}
+}
+/* smalle telefoon: vijf knoppen met de ring om de afspeelknop passen pas vanaf 412 px (de radio is dan 328 px breed).
+   Daaronder staat het volume in het menu Meer: op een telefoon regel je het meestal met de knoppen aan de zijkant */
+@media (max-width:411px){
+  .trow .volw,.fs-transport .volw{display:none}
+  .mp-vol{display:flex}
+  .mp-sep.mp-vol{display:block}
+}
+/* heel smal (onder 360 px): de knoppen en de ring iets kleiner, zodat ze op één rij blijven */
+@media (max-width:359px){
+  .trow{gap:8px}
+  .ring{width:76px;height:76px}
+  .ring-in{width:68px;height:68px}
+  .play{width:58px;height:58px}
+  .rbtn{width:44px;height:44px}
+}
+/* tablet rechtop (721-820 px): de speler staat onder de frequentie, de knoppen naast de plaat of hoes */
+@media (min-width:721px) and (max-width:820px){
+  body:not(.look-sfeer) .deck{grid-template-columns:auto minmax(0,1fr);width:100%}
+}
 @media (max-width:720px){
   .deck{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"plaat now" "ctl ctl";column-gap:16px;row-gap:12px;width:100%}
   .deck .np-now{align-self:center;max-width:none}
@@ -1226,8 +1289,10 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
                 <svg class="v-off" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
               </button>
             </span>
-            <button class="rbtn" type="button" data-act="remote" aria-label="Bedienen met je telefoon" title="Bedienen met je telefoon">
-              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>
+            <button class="rbtn morebtn" type="button" data-act="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="morePop" aria-label="Meer: slaaptimer en bedienen met je telefoon" title="Meer: slaaptimer en telefoon">
+              <svg class="mb-dots" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
+              <svg class="mb-moon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+              <span class="sleep-n" hidden></span>
             </button>
           </div>
         </div>
@@ -1420,16 +1485,21 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
           <button class="rbtn only-shuffle" type="button" data-act="hop" aria-label="Willekeurige zender" title="Willekeurige zender">
             <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
           </button>
-          <span class="volw">
-            <span class="volbar" hidden><input type="range" min="0" max="1" step="0.01" data-role="vol" aria-label="Volume"></span>
-            <button class="rbtn volbtn" type="button" data-act="vol" aria-label="Volume" aria-expanded="false" title="Volume">
-              <svg class="v-on" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg>
-              <svg class="v-off" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+          <!-- volume en Meer blijven bij elkaar: past de rij niet, dan schuiven ze samen naar een tweede rij -->
+          <span class="tgrp">
+            <span class="volw">
+              <span class="volbar" hidden><input type="range" min="0" max="1" step="0.01" data-role="vol" aria-label="Volume"></span>
+              <button class="rbtn volbtn" type="button" data-act="vol" aria-label="Volume" aria-expanded="false" title="Volume">
+                <svg class="v-on" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg>
+                <svg class="v-off" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+              </button>
+            </span>
+            <button class="rbtn morebtn" type="button" data-act="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="morePop" aria-label="Meer: slaaptimer en bedienen met je telefoon" title="Meer: slaaptimer en telefoon">
+              <svg class="mb-dots" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
+              <svg class="mb-moon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+              <span class="sleep-n" hidden></span>
             </button>
           </span>
-          <button class="rbtn" type="button" data-act="remote" aria-label="Bedienen met je telefoon" title="Bedienen met je telefoon">
-            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>
-          </button>
         </div>
       </div>
       <div class="knob-area">
@@ -1632,7 +1702,7 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
       <dt>Gebouwd met</dt><dd>HTML, CSS en JavaScript zonder framework, op GitHub Pages.</dd>
     </dl>
     <div class="help-foot">
-      <span>Sneltoetsen: <b>spatie · N · F · Esc</b></span>
+      <span>Sneltoetsen: <b>spatie · N · F · S · Esc</b></span>
       <a href="https://github.com/Luka-F/zenderhopper" target="_blank" rel="noopener">Broncode op GitHub
         <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
       </a>
@@ -1640,6 +1710,24 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
   </div>
 </div>
 
+<!-- Meer: de slaaptimer en bedienen met je telefoon (zie moreOpen) -->
+<div class="more-pop" id="morePop" role="dialog" aria-label="Meer" hidden>
+  <!-- op een smalle telefoon staat het volume hier in plaats van in de rij; op een iPhone alleen geluid uit/aan -->
+  <div class="mp-vol">
+    <button class="rbtn volbtn" type="button" data-act="vol" aria-label="Volume" title="Volume"><svg class="v-on" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg><svg class="v-off" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    <svg class="mp-vol-ic" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg>
+    <input type="range" min="0" max="1" step="0.01" data-role="vol" aria-label="Volume">
+    <small class="mp-ios">Het volume regel je met de knoppen van je iPhone.</small>
+  </div>
+  <div class="mp-sep mp-vol" aria-hidden="true"></div>
+  <div class="mp-head" data-role="mpHead"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><b>Slaaptimer</b><span class="mp-left" data-role="mpLeft">uit</span></div>
+  <div class="mp-chips" role="group" aria-label="Slaaptimer, in minuten">
+    <button type="button" data-sleep="0" aria-pressed="true">Uit</button><button type="button" data-sleep="15" aria-pressed="false">15</button><button type="button" data-sleep="30" aria-pressed="false">30</button><button type="button" data-sleep="45" aria-pressed="false">45</button><button type="button" data-sleep="60" aria-pressed="false">60</button><button type="button" data-sleep="90" aria-pressed="false">90</button>
+  </div>
+  <p class="mp-note">Minuten. Aan het eind wordt de radio langzaam zachter tot hij uit is.<span class="mp-key"> Toets S zet hem ook.</span></p>
+  <div class="mp-sep" aria-hidden="true"></div>
+  <button class="mp-item" type="button" data-act="remote"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg><span><b>Bedienen met je telefoon</b><small data-role="mpRemote">Scan een QR-code en je telefoon is de afstandsbediening.</small></span></button>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- versienummer: een nieuwe site haalt zo altijd de nieuwe zenderdata op, niet een oude uit de cache -->
@@ -1961,6 +2049,9 @@ async function vizReady() {
 }
 /* volume van een deck: bij een meet-deck via de versterker, zodat de analyser het hele geluid blijft zien */
 function setVol(el, v) { if (el._gain) el._gain.gain.value = v; else el.volume = v; }
+/* wat de speler krijgt: je eigen volume, en terwijl de slaaptimer het geluid laat wegzakken minder (sleepK van 1 naar 0) */
+let sleepK = 1, sleepAt = 0, sleepIdx = -1, sleepTimer = 0, sleptOut = false;   /* slaaptimer: zie sleepNext */
+function outVol() { return clamp01(settings.volume * sleepK); }
 let activeIdx = -1, current = null, intent = false;
 let tuneToken = 0, tuningTo = null, failStreak = 0;
 let nextAt = 0, pausedRemaining = 0, fadeTimer = null, stallTimer = null;
@@ -2066,15 +2157,15 @@ function finishFade() {
   clearInterval(fadeTimer); fadeTimer = null;
   const a = activeDeck();
   decks.forEach(d => { if (d !== a) resetDeck(d); });
-  if (a) setVol(a, settings.volume);
+  if (a) setVol(a, outVol());
 }
 function crossfade(oldEl, newEl) {
   finishFade();
   const dur = oldEl ? 3500 : 200, t0 = performance.now();
   const step = () => {
     const k = Math.min(1, (performance.now() - t0) / dur);
-    setVol(newEl, clamp01(settings.volume * Math.sin(k * Math.PI / 2)));
-    if (oldEl) setVol(oldEl, clamp01(settings.volume * Math.cos(k * Math.PI / 2)));
+    setVol(newEl, outVol() * Math.sin(k * Math.PI / 2));
+    if (oldEl) setVol(oldEl, outVol() * Math.cos(k * Math.PI / 2));
     if (k >= 1) { clearInterval(fadeTimer); fadeTimer = null; if (oldEl) resetDeck(oldEl); }
   };
   fadeTimer = setInterval(step, 40); step();
@@ -2094,6 +2185,7 @@ function setBandFor(st) {
 async function tuneTo(st, opts = {}) {
   if (!st) return;
   intent = true;
+  sleepWake(opts.manual || opts.resume);
   const token = ++tuneToken;
   finishFade(); clearStall();
   tuningTo = st; nextAt = 0; dragF = null; dragP = null;
@@ -4109,7 +4201,7 @@ function go(to) {
   if (to === 'kiezen') setTimeout(() => $('#q').focus({ preventScroll: true }), 50);
 }
 function enterFs() {
-  closeVol();
+  closeVol(); moreClose(false);
   view = 'fs';
   document.body.classList.add('fs-on');
   $('#screenFs').hidden = false;
@@ -4130,7 +4222,7 @@ async function keepAwake(on) {
   if (!('wakeLock' in navigator)) return;
   try {
     if (on) {
-      if (wakeLock || wakeBusy || document.hidden) return;
+      if (wakeLock || wakeBusy || document.hidden || sleptOut) return;
       wakeBusy = true;
       const w = await navigator.wakeLock.request('screen');
       wakeBusy = false;
@@ -4670,6 +4762,7 @@ document.addEventListener('click', e => {
   const tsv = e.target.closest('[data-tvsaver]'); if (tsv) { setTv('saver', tsv.dataset.tvsaver); return; }
   const tq = e.target.closest('[data-tvask]'); if (tq) { tvAskAnswer(tq.dataset.tvask); return; }
   const lq = e.target.closest('[data-listask]'); if (lq) { linkAnswer(lq.dataset.listask); return; }
+  const sp = e.target.closest('#morePop [data-sleep]'); if (sp) { sleepPick(Number(sp.dataset.sleep)); moreClose(true); return; }
   const a = e.target.closest('button[data-act]'); if (!a) return;
   if (a.closest('#list') || a.closest('.tile')) return;
   const act = a.dataset.act;
@@ -4680,6 +4773,7 @@ document.addEventListener('click', e => {
   else if (act === 'smartNext') smartNext();
   else if (act === 'fs') (view === 'fs' ? exitFs : enterFs)();
   else if (act === 'vol') volButton(a);
+  else if (act === 'more') moreToggle(a);
   else if (act === 'mini') openMini();
   else if (act === 'geo') useGeo();
   else if (act === 'minLess') stepMinutes(-1);
@@ -4688,7 +4782,7 @@ document.addEventListener('click', e => {
   else if (act === 'tvKeys') tvKeyTest($('#tvKeyBox').hidden);
   else if (act === 'tvInstall') tvInstall();
   else if (act === 'tvWake') tvRestSet(false);
-  else if (act === 'remote') rmOpen(a);
+  else if (act === 'remote') { const m = a.closest('#morePop') ? moreBtn : a; moreClose(false); rmOpen(m); }
 });
 document.addEventListener('click', e => {
   const pop = $('#locPop');
@@ -4705,7 +4799,7 @@ $$('[data-role="vol"]').forEach(v => {
   v.addEventListener('input', () => {
     settings.volume = Number(v.value);
     $$('[data-role="vol"]').forEach(o => { if (o !== v) o.value = settings.volume; });
-    const a = activeDeck(); if (a && !fadeTimer) setVol(a, settings.volume);
+    const a = activeDeck(); if (a && !fadeTimer) setVol(a, outVol());
     saveSettings(); syncVolUI(); volLater();
   });
 });
@@ -4739,8 +4833,10 @@ function volRoom(btn) {
   const box = btn.closest('.fs-left, .lcd');
   const c = box ? box.getBoundingClientRect() : { left: 0, right: innerWidth };
   let lo = c.left + 12, hi = c.right - 12;
-  const p = btn.closest('.volw').parentElement.querySelector('.play');
-  if (p) { const r = p.getBoundingClientRect(); if (r.right <= b.left) lo = Math.max(lo, r.right + 8); else if (r.left >= b.right) hi = Math.min(hi, r.left - 8); }
+  const row = btn.closest('.trow, .fs-transport'), p = row && row.querySelector('.play');
+  /* alleen als de afspeelknop op dezelfde rij staat; staan de knoppen in twee rijen, dan mag de balk over de knoppen ernaast heen */
+  const p0 = p && p.getBoundingClientRect(), sameRow = p0 && p0.top < b.bottom && b.top < p0.bottom;
+  if (sameRow) { const r = p0; if (r.right <= b.left) lo = Math.max(lo, r.right + 8); else if (r.left >= b.right) hi = Math.min(hi, r.left - 8); }
   const right = hi - b.left, left = b.right - lo;
   if (right >= 200) return { dir: 'r', w: Math.min(240, right) };
   if (left >= 160 && left >= right) return { dir: 'l', w: left <= 300 ? left : 240 };
@@ -4757,7 +4853,7 @@ function volButton(btn) {
   bar.style.setProperty('--vb', btn.offsetWidth + 'px');
   bar.style.width = Math.round(room.w) + 'px';
   /* onder de hele rij, dus ook onder de ring van de afspeelknop */
-  bar.style.top = room.dir === 'd' ? Math.round(w.parentElement.getBoundingClientRect().bottom - w.getBoundingClientRect().top + 8) + 'px' : '';
+  bar.style.top = room.dir === 'd' ? Math.round(w.closest('.trow, .fs-transport').getBoundingClientRect().bottom - w.getBoundingClientRect().top + 8) + 'px' : '';
   bar.classList.add(room.dir); bar.hidden = false;
   w.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
   volLater();
@@ -4770,6 +4866,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (!$('#sharePop').hidden) { shareClose(true); return; }
     if ($('.volw.open')) { const b = $('.volw.open .volbtn'); closeVol(); b.focus(); return; }
+    if (!$('#morePop').hidden) { moreClose(true); return; }
     if (!$('#helpPanel').hidden) { setHelp(false); $('#helpBtn').focus(); return; }
     if (!$('#locPop').hidden) { closeLocPop(); return; }
     if (!$('#modal').hidden) { closeModal(); return; }
@@ -4779,20 +4876,119 @@ document.addEventListener('keydown', e => {
   if (e.key === ' ' && !e.target.closest('button, a, summary')) { e.preventDefault(); toggle(); }
   else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); smartNext(); }
   else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); (view === 'fs' ? exitFs : enterFs)(); }
+  else if (e.key === 's' || e.key === 'S') { e.preventDefault(); sleepNext(); }
   else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.target.closest('button')) { e.preventDefault(); volStep(e.key === 'ArrowUp' ? 1 : -1); }
 });
 /* volume in stapjes van 5%; met de tv-stand in volledig scherm ook de grote volumebalk */
 function volStep(dir) {
   settings.volume = clamp01(Math.round((settings.volume + dir * .05) * 100) / 100);
   $$('[data-role="vol"]').forEach(v => v.value = settings.volume);
-  const a = activeDeck(); if (a && !fadeTimer) setVol(a, settings.volume);
+  const a = activeDeck(); if (a && !fadeTimer) setVol(a, outVol());
   saveSettings(); syncVolUI();
   tvVolShow();
 }
+
+/* ---------- slaaptimer: zoals de sleep-knop op een wekkerradio ----------
+   In het menu Meer (en op de telefoon) kies je 15, 30, 45, 60 of 90 minuten, of uit; de toets S gaat telkens een stap
+   verder, zoals de sleep-knop op een wekkerradio. In de laatste
+   30 seconden zakt het geluid weg (kwadratisch: dat klinkt gelijkmatiger dan rechtlijnig) en dan gaat de radio uit. Het
+   scherm mag daarna op zwart, ook in volledig scherm, tot je weer gaat luisteren. Speel je tijdens het wegzakken zelf iets
+   (afspelen of een zender kiezen), dan gaat de timer uit. Alleen voor dit bezoek: na herladen staat hij uit. Een iPhone
+   laat een website het volume niet regelen: daar gaat de radio aan het eind meteen uit. */
+const SLEEP_STEPS = [15, 30, 45, 60, 90], SLEEP_FADE = 30e3;
+function sleepNext() {
+  sleepIdx = sleepIdx + 1 < SLEEP_STEPS.length ? sleepIdx + 1 : -1;
+  sleepSet(sleepIdx < 0 ? 0 : SLEEP_STEPS[sleepIdx]);
+  toast(sleepAt ? 'Slaaptimer: over ' + SLEEP_STEPS[sleepIdx] + ' minuten gaat de radio zachtjes uit.' : 'Slaaptimer uit.');
+}
+/* een tijd uit het menu of van de telefoon: alleen de vaste stappen, of 0 voor uit */
+function sleepPick(min) {
+  if (min !== 0 && !SLEEP_STEPS.includes(min)) return;
+  sleepIdx = SLEEP_STEPS.indexOf(min);
+  sleepSet(min);
+  toast(min ? 'Slaaptimer: over ' + min + ' minuten gaat de radio zachtjes uit.' : 'Slaaptimer uit.');
+}
+function sleepSet(min) {
+  clearInterval(sleepTimer); sleepTimer = 0;
+  sleepAt = min ? Date.now() + min * 60e3 : 0;
+  if (!min) sleepIdx = -1;
+  if (sleepK !== 1) { sleepK = 1; const a = activeDeck(); if (a && !fadeTimer) setVol(a, outVol()); }
+  if (sleepAt) sleepTimer = setInterval(sleepTick, 250);
+  renderSleep();
+}
+function sleepTick() {
+  const left = sleepAt - Date.now();
+  if (left <= 0) { sleepEnd(); return; }
+  const r = Math.min(1, left / SLEEP_FADE), k = r * r;
+  if (k !== sleepK) { sleepK = k; const a = activeDeck(); if (a && !fadeTimer) setVol(a, outVol()); }
+  renderSleep();
+}
+function sleepEnd() {
+  clearInterval(sleepTimer); sleepTimer = 0; sleepAt = 0; sleepIdx = -1;
+  const was = intent;
+  if (was) { stop(); sleptOut = true; keepAwake(false); }
+  sleepK = 1;   /* de spelers zijn leeg; bij de volgende keer spelen is het volume weer gewoon */
+  renderSleep();
+  if (was) toast('Slaaptimer: de radio is uit. Welterusten!');
+}
+/* zelf weer gaan luisteren: tijdens het wegzakken gaat de timer uit, en na het uitgaan mag het scherm weer aan blijven */
+function sleepWake(manual) {
+  if (sleepAt && sleepK < 1 && manual) { sleepSet(0); toast('Slaaptimer uit: je luistert verder.'); }
+  if (sleptOut) { sleptOut = false; if (view === 'fs') keepAwake(true); }
+}
+const sleepLeft = () => sleepAt ? Math.max(1, Math.ceil((sleepAt - Date.now()) / 60e3)) : 0;
+function renderSleep() {
+  const m = sleepLeft(), n = m ? String(m) : '';
+  const left = m ? 'nog ' + (m === 1 ? '1 minuut' : m + ' minuten') : '';
+  let changed = false;
+  $$('.morebtn').forEach(b => {
+    if (b.dataset.n === n) return;
+    changed = true; b.dataset.n = n;
+    b.classList.toggle('sleep-on', !!m);
+    b.setAttribute('aria-label', 'Meer: slaaptimer' + (m ? ' (' + left + ')' : '') + ' en bedienen met je telefoon');
+    b.title = m ? 'Slaaptimer: ' + left : 'Meer: slaaptimer en telefoon';
+    const s = $('.sleep-n', b); s.textContent = n; s.hidden = !n;
+  });
+  if (!changed) return;
+  const pop = $('#morePop'), pick = sleepIdx < 0 || !m ? 0 : SLEEP_STEPS[sleepIdx];
+  $('[data-role="mpHead"]', pop).classList.toggle('on', !!m);
+  $('[data-role="mpLeft"]', pop).textContent = m ? (m === 1 ? 'nog 1 min' : 'nog ' + m + ' min') : 'uit';
+  $$('[data-sleep]', pop).forEach(c => c.setAttribute('aria-pressed', String(Number(c.dataset.sleep) === pick)));
+  rmSend();   /* de telefoon laat de minuten ook zien */
+}
+
+/* ---------- Meer (⋯): het menu naast de knop, onder of boven de knop waar plek is ----------
+   Eén menu voor beide rijen (gewoon en volledig scherm). Ernaast tikken, Esc, scrollen of een keuze sluit het. */
+let moreBtn = null;
+function moreToggle(btn) {
+  if (moreBtn === btn && !$('#morePop').hidden) { moreClose(true); return; }
+  moreClose(false); closeVol();
+  const pop = $('#morePop');
+  moreBtn = btn; pop.hidden = false;
+  const b = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+  const below = innerHeight - b.bottom - 10 >= h || b.top - 10 < h;
+  pop.style.top = Math.round(below ? Math.min(b.bottom + 10, innerHeight - h - 8) : b.top - 10 - h) + 'px';
+  pop.style.left = Math.round(Math.max(12, Math.min(b.right - w, innerWidth - 12 - w))) + 'px';
+  btn.setAttribute('aria-expanded', 'true');
+  const on = $('[data-sleep][aria-pressed="true"]', pop) || $('[data-sleep]', pop);
+  on.focus({ preventScroll: true });
+}
+function moreClose(focusBack) {
+  const pop = $('#morePop');
+  if (pop.hidden) return;
+  pop.hidden = true;
+  if (moreBtn) {
+    moreBtn.setAttribute('aria-expanded', 'false');
+    if (focusBack && moreBtn.isConnected && moreBtn.getClientRects().length) moreBtn.focus({ preventScroll: true });
+  }
+}
+document.addEventListener('pointerdown', e => { if (!$('#morePop').hidden && !e.target.closest('#morePop, .morebtn')) moreClose(false); }, true);
+window.addEventListener('resize', () => moreClose(false));
+document.addEventListener('scroll', e => { if (!$('#morePop').hidden && !(e.target.closest && e.target.closest('#morePop'))) moreClose(false); }, true);
 window.matchMedia('(max-width: 720px)').addEventListener('change', () => renderList());
 
 /* ---------- bedienen met je telefoon ----------
-   De knop met de telefoon bij de speler maakt een koppelcode en laat een QR-code en een link zien. De telefoon opent
+   Bedienen met je telefoon (in het menu ⋯ bij de speler) maakt een koppelcode en laat een QR-code en een link zien. De telefoon opent
    bedien.html met die code en praat via een kamertje in de Worker (worker/src/kamer.js) met deze radio: spelen of
    pauze, vorige of volgende zender (zoals ← → op de afstandsbediening), volume. De radio stuurt terug wat er speelt,
    maar alleen zolang er een telefoon verbonden is en alleen als het veranderd is. De code blijft bewaard: bij het
@@ -4970,6 +5166,7 @@ function rmMsg(s) {
   if (m.c === 'toggle') toggle();
   else if (m.c === 'next' || m.c === 'prev') step(m.c === 'next' ? 1 : -1);
   else if (m.c === 'vol') volStep(m.d > 0 ? 1 : -1);
+  else if (m.c === 'sleep') { if (typeof m.m === 'number') sleepPick(m.m); else sleepNext(); }
   else if (m.c !== 'hallo') return;
   setTimeout(() => rmSend(true), 60);
 }
@@ -4981,7 +5178,7 @@ function rmStatus() {
   const e = st && v.song && !v.past ? npMap[st.id] : null;
   const tijd = e && e.start && e.dur ? { start: e.start + (e.lag || 0), dur: e.dur } : {};
   return {
-    t: 'status', on: !!intent, tuning: !!tuningTo, vol: Math.round(settings.volume * 100),
+    t: 'status', on: !!intent, tuning: !!tuningTo, vol: Math.round(settings.volume * 100), sleep: sleepLeft(),
     st: st ? { name: st.name, logo: isWeb(st.favicon) ? https(st.favicon) : '', color: st.color || '', mono: st.mono || initials(st.name), mhz: fmMap[st.id] ? fmMap[st.id].mhz.toFixed(1) : '' } : null,
     np: st && v.st !== 'laden' ? Object.assign({ label: v.label, title: v.title, artist: v.artist, cover: https(v.cover) }, tijd) : null
   };
@@ -4999,10 +5196,9 @@ function rmSend(force) {
 function rmSay(msg) { if (rmWs && rmWs.readyState === 1 && rmTel) try { rmWs.send(JSON.stringify({ t: 'melding', m: msg })); } catch (e) {} }
 function rmUi() {
   const on = !!(rmWs && rmWs.readyState === 1), tel = on && rmTel > 0;
-  $$('button[data-act="remote"]').forEach(b => {
-    b.classList.toggle('rm-on', tel);
-    b.title = tel ? 'Telefoon verbonden: bedienen met je telefoon' : 'Bedienen met je telefoon';
-  });
+  $$('.morebtn, #morePop [data-act="remote"]').forEach(b => b.classList.toggle('rm-on', tel));
+  $('[data-role="mpRemote"]').textContent = tel ? (rmTel === 1 ? 'Je telefoon is verbonden.' : rmTel + ' telefoons zijn verbonden.')
+    : 'Scan een QR-code en je telefoon is de afstandsbediening.';
   const card = $('#remoteCard');
   if (card.hidden) return;
   const st = $('[data-role="rmStatus"]', card);
