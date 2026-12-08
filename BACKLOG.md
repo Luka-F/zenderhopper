@@ -23,7 +23,7 @@ In de kop van `index.html`:
 Het plaatje is gemaakt in de stijl van de site: het icoon, de naam, een regel uitleg en de FM-schaal met de naald. Bij een eigen domein moeten de adressen in canonical en `og:` mee veranderen. `bedien.html` had al `noindex`.
 
 ## GitHub-pagina met beelden: gebouwd
-De README begint met een schermafbeelding (licht of donker, net als GitHub), een knop naar de site en een korte uitleg. Daarna volgen bewegende beelden van de draaiknop en het stuiteren, Zenders kiezen, bedienen met je telefoon en een tabel met alles wat je zelf instelt. De beelden staan in `beelden/` en komen uit `node tools/beelden.js`. Dat script gebruikt de instellingen en Mijn lijst uit `tools/beelden-instellingen.json`, overgenomen uit de eigen Chrome. De animaties zijn bewegende WebP: een GIF gaf ringen in de wazige hoes van Sfeer en was drie keer zo groot. De repo heeft een website-link, een beschrijving en onderwerpen. `beelden/github-preview.png` moet nog met de hand bij Settings → Social preview.
+De README is een lopend verhaal: wat mensen willen weten dat Zenderhopper kan, met Shuffle voorop, en bij elk hoofdstuk een beeld (bewegende beelden van de draaiknop en het stuiteren). Wat nieuw is staat bij Releases (v1.0 tot en met v1.4, met tags op de commits van toen). De beelden staan in `beelden/` en komen uit `node tools/beelden.js`. Dat script gebruikt de instellingen en Mijn lijst uit `tools/beelden-instellingen.json`, overgenomen uit de eigen Chrome. De animaties zijn bewegende WebP: een GIF gaf ringen in de wazige hoes van Sfeer en was drie keer zo groot. De repo heeft een website-link, een beschrijving en onderwerpen. `beelden/github-preview.png` moet nog met de hand bij Settings → Social preview.
 
 ## Slim wisselen: gebouwd
 In Shuffle wisselt hij nooit midden in een nummer. Is de wisseltijd om terwijl er een nummer speelt, dan wacht hij tot het uit is; bij Hierna staat dan *Na dit nummer*, met de resterende tijd als die bekend is (`shufAt` in `index.html`).
@@ -64,3 +64,4 @@ Getest met een nagebootste klok en nagebootste titels van 538, Qmusic en NPO Rad
 - De wachttijd bij een nummerwissel blijft uit (`NP_LAG` 0): Qmusic en JOE wisselen de titel zo'n 24 s vóór het geluid.
 - De hoezenroute "In de browser" blijft: dezelfde zoekfuncties zijn ook de reserve als Cloudflare niets vindt of niet bereikbaar is.
 - Na een wijziging die de snelheid kan raken: `node tools/meet.js` (zie README).
+- Iets nieuws komt in een release (v1.5, v1.6, …) met een kort verhaal, niet in de README. De README verandert alleen bij een belangrijk onderdeel, en vertelt wat je ermee kunt, zonder opsomming.
