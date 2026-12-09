@@ -522,6 +522,50 @@ body.mode-shuffle .row.off .row-name{color:var(--muted)}
 .tile-play.live svg{fill:var(--amber-dark)}
 .section-h{margin:8px 0 0;font:700 20px/1.2 var(--f-display);letter-spacing:-.01em}
 /* kant-en-klare lijsten: kaarten met de zenders erop, in een rij die op een smal scherm opzij schuift */
+/* Mijn lijsten: de rij onder Mijn lijst, het paneel (zoals de slaaptimer) en de kaarten in Zenders kiezen */
+.lj-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.lj-chips{display:flex;flex-wrap:wrap;gap:8px}
+.lj-chip{height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:14px;white-space:nowrap;transition:border-color .15s,background .15s}
+.lj-chip:hover{border-color:var(--amber)}
+.lj-chip .lj-v{display:none}
+.lj-chip[aria-pressed="true"]{background:rgba(244,162,30,.16);border-color:var(--amber);color:var(--amber-ink)}
+.lj-chip[aria-pressed="true"] .lj-v{display:block}
+.lj-n{font:500 12px var(--f-mono);opacity:.72}
+.lj-add{border-style:dashed;background:transparent;color:var(--amber-ink)}
+.lj-edit{border-color:transparent;background:transparent;color:var(--amber-ink);padding:0 10px}
+.lj-edit:hover{border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+.lj-prows{display:flex;flex-direction:column;gap:8px}
+.lj-prow{display:flex;align-items:center;gap:4px;padding:4px 6px 4px 4px;border-radius:14px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.lj-prow.on{background:rgba(244,162,30,.08);box-shadow:inset 0 0 0 1px rgba(244,162,30,.55)}
+.lj-prow.ed{gap:8px;padding:6px}
+.lj-prow.ed .wk-field{flex:1;min-width:0}
+.lj-prow.ed .wk-go{margin-left:0}
+.lj-pick{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px;border:0;border-radius:10px;background:none;color:var(--lcd-ink);text-align:left}
+.lj-dot{width:20px;height:20px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.35);display:grid;place-items:center}
+.lj-dot::after{content:"";width:10px;height:10px;border-radius:50%}
+[aria-pressed="true"]>.lj-dot{border-color:var(--amber)}
+[aria-pressed="true"]>.lj-dot::after{background:var(--amber)}
+.lj-pick .pk-monos i{width:26px;height:26px;font-size:8px;box-shadow:0 0 0 2px #161B21}
+.lj-txt{flex:1;min-width:0}
+.lj-txt b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lj-txt small,.lj-mode small{display:block;margin-top:2px;font:12px/1.35 var(--f-mono);color:var(--lcd-muted)}
+.lj-ic{width:38px;height:38px;flex:none;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:#C9CED4}
+.lj-ic:hover{background:rgba(255,255,255,.08)}
+.lj-undo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.05);font-size:14px;color:#C9CED4}
+.lj-undo span{flex:1;min-width:0}
+.lj-undo button{padding:0;border:0;background:none;color:var(--amber);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.lj-new{padding-top:18px;border-top:1px solid rgba(255,255,255,.1)}
+.lj-new .wk-field{width:100%}
+.lj-modes{display:flex;flex-direction:column;gap:6px}
+.lj-mode{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:transparent;color:var(--lcd-ink);text-align:left;transition:border-color .15s,background .15s}
+.lj-mode:hover{border-color:rgba(244,162,30,.55)}
+.lj-mode[aria-pressed="true"]{border-color:var(--amber);background:rgba(244,162,30,.1)}
+.lj-mode b{display:block;font-weight:600;font-size:14px}
+.lj-new .wk-go{align-self:flex-start;margin-left:0}
+.lj-kz-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:4px 16px}
+.pk-card.lj-newcard{background:transparent;border:1.5px dashed var(--line);color:var(--ink);box-shadow:none}
+.pk-card.lj-newcard .pk-sub{color:var(--muted)}
+.lj-plus{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(244,162,30,.16);color:var(--amber-ink)}
 .pk{display:flex;flex-direction:column;gap:10px}
 .pk .section-h{margin:0}
 .pk-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(158px,1fr);gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin:-6px -6px 0;padding:6px 6px 8px}
@@ -1572,6 +1616,12 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
         </div>
       </div>
     </div>
+    <!-- Mijn lijsten: met één tik naar een andere eigen lijst; Nieuwe lijst en Bewerken openen het paneel -->
+    <div class="lj-row" id="ljRow">
+      <div class="lj-chips" role="group" aria-label="Mijn lijsten: welke staat aan" data-role="ljChips"></div>
+      <button class="lj-chip lj-add" type="button" data-lj="nieuw" aria-haspopup="dialog"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nieuwe lijst</button>
+      <button class="lj-chip lj-edit" type="button" data-lj="bewerk" aria-haspopup="dialog"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Bewerken</button>
+    </div>
     <div class="list-grid" id="list"></div>
   </section>
 </div>
@@ -1585,7 +1635,7 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
       </button>
       <div>
         <h1>Zenders kiezen</h1>
-        <p>Tik op een tegel om hem in Mijn lijst te zetten of eruit te halen. Met de afspeelknop luister je eerst even.</p>
+        <p id="kzHint">Tik op een tegel om hem in Mijn lijst te zetten of eruit te halen. Met de afspeelknop luister je eerst even.</p>
       </div>
     </div>
     <div class="np-pill">
@@ -1608,10 +1658,22 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
     <div class="chips" role="group" aria-label="Filter op zendergroep" id="fams"></div>
   </div>
 
+  <!-- Mijn lijsten: je eigen lijsten als kaarten; de lijst met het vinkje staat aan, en daar gaan de tegels in -->
+  <section class="pk" id="ljSection" aria-labelledby="ljKop" hidden>
+    <div class="lj-kz-head">
+      <div>
+        <h2 class="section-h" id="ljKop">Mijn lijsten</h2>
+        <p class="section-p" data-role="ljKzSub"></p>
+      </div>
+      <button class="linkbtn" type="button" data-lj="bewerk" aria-haspopup="dialog"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Bewerken</button>
+    </div>
+    <div class="pk-row" role="group" aria-label="Mijn lijsten" data-role="ljCards"></div>
+  </section>
+
   <section class="pk" id="pkSection" aria-labelledby="pkTitle" hidden>
     <div>
       <h2 class="section-h" id="pkTitle">Kant-en-klare lijsten</h2>
-      <p class="section-p">Snel een begin voor je smaak. Je kiest daarna of hij Mijn lijst vervangt of erbij komt.</p>
+      <p class="section-p" id="pkSub">Snel een begin voor je smaak. Je kiest daarna of hij Mijn lijst vervangt, erbij komt of een eigen lijst wordt.</p>
     </div>
     <div class="pk-row" id="pkRow"></div>
   </section>
@@ -1648,7 +1710,7 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
   </div>
 
   <div class="dockbar">
-    <span><b id="dockCount">0 zenders</b> in Mijn lijst · <span id="dockRot">0</span> in rotatie</span>
+    <span><b id="dockCount">0 zenders</b> <span id="dockWhere">in Mijn lijst</span> · <span id="dockRot">0</span> in rotatie</span>
     <button class="cta" type="button" data-go="radio">Klaar, naar de radio
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </button>
@@ -2020,6 +2082,32 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
   </div></div>
   <div class="gh-foot"><span class="mp-key">Toets S zet hem ook, in stappen.</span><button class="wk-klaar" type="button" data-sl="sluit">Klaar</button></div>
 </section>
+<!-- Mijn lijsten: wisselen, een naam wijzigen, verwijderen (met Ongedaan maken) en een nieuwe lijst, leeg of als kopie.
+     Rechts een paneel; op een telefoon van onderen -->
+<div class="gh-scrim" id="ljScrim" aria-hidden="true" hidden></div>
+<section class="gh-panel" id="lijstPanel" role="dialog" aria-modal="true" aria-labelledby="ljT" hidden>
+  <div class="gh-grab" aria-hidden="true"></div>
+  <div class="gh-head">
+    <div><h2 id="ljT">Mijn lijsten</h2><p data-role="ljSub"></p></div>
+    <button class="gh-x" type="button" data-lj="sluit" aria-label="Sluiten" title="Sluiten (Esc)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="gh-list"><div class="wk-body">
+    <div class="wk-grp" role="group" aria-labelledby="ljWelke">
+      <div class="wk-cap" id="ljWelke">Welke lijst staat aan</div>
+      <div class="lj-prows" data-role="ljRows"></div>
+      <div class="lj-undo" data-role="ljUndo" role="status" hidden><span data-role="ljUndoT"></span><button type="button" data-lj="terug">Ongedaan maken</button></div>
+    </div>
+    <div class="wk-grp lj-new" role="group" aria-labelledby="ljNieuwT">
+      <div class="wk-cap" id="ljNieuwT">Nieuwe lijst</div>
+      <input class="wk-field txt" type="text" maxlength="30" autocomplete="off" data-lj="naam" placeholder="Naam, bijvoorbeeld Werk of Zondag" aria-label="Naam van de nieuwe lijst">
+      <div class="lj-modes" role="group" aria-label="Waarmee begint de nieuwe lijst">
+        <button class="lj-mode" type="button" data-lj="mode" data-v="kopie" aria-pressed="true"><span class="lj-dot" aria-hidden="true"></span><span><b data-role="ljKopieT">Een kopie van Mijn lijst</b><small data-role="ljKopieS"></small></span></button>
+        <button class="lj-mode" type="button" data-lj="mode" data-v="leeg" aria-pressed="false"><span class="lj-dot" aria-hidden="true"></span><span><b>Leeg</b><small>Je kiest daarna zelf de zenders, in Zenders kiezen</small></span></button>
+      </div>
+      <button class="wk-go" type="button" data-lj="maak">Lijst maken</button>
+    </div>
+  </div></div>
+</section>
 <!-- Wekker: het moment dat hij afgaat. De zender begint heel zacht en wordt langzaam harder; met de nachtklok aan wordt het
      scherm zelf de wekker (zie wkShow) -->
 <div class="ask-card" id="wkCard" role="alertdialog" aria-labelledby="wkCardT" hidden>
@@ -2231,6 +2319,39 @@ function loadIntList() { const v = restore('list2int'); return Array.isArray(v) 
 /* elke kant (Nederland, Internationaal) heeft een eigen Mijn lijst; 'list' is die van de kant die nu aanstaat */
 let listNl = loadList(), listInt = loadIntList();
 let list = listNl;
+/* ---------- Mijn lijsten ----------
+   Per kant (Nederland, Internationaal) kun je meer eigen lijsten hebben, bijvoorbeeld Werk en Zondag. Er staat er altijd
+   één aan: dat is Mijn lijst, die de radio speelt, en elke wijziging (een tegel, rotatie aan of uit) gaat daar meteen in.
+   De lijst die aanstaat blijft in list2 / list2int, zoals altijd; de andere bewaren we in 'lijsten', met hun zenders in
+   hetzelfde formaat. Wie nooit een tweede lijst maakt, merkt er niets van. */
+const LJ_MAX = 20;
+function ljLoad() {
+  const d = restore('lijsten') || {}, out = {};
+  for (const r of ['nl', 'int']) {
+    const x = d[r] || {}, all = [];
+    for (const l of Array.isArray(x.all) ? x.all : []) {
+      if (!l || typeof l.id !== 'string' || typeof l.name !== 'string' || all.some(y => y.id === l.id)) continue;
+      all.push({ id: l.id, name: l.name.trim().slice(0, 30) || 'Lijst', list: Array.isArray(l.list) ? l.list : null });
+    }
+    if (!all.length) all.push({ id: 'mijn', name: 'Mijn lijst', list: null });
+    const on = all.some(l => l.id === x.on) ? x.on : all[0].id;
+    all.forEach(l => { if (l.id === on) l.list = null; });   /* die staat in list2 */
+    out[r] = { on, all };
+  }
+  return out;
+}
+let lj = ljLoad(), ljUndo = null, ljBack = null, ljEditId = '', ljMode = 'kopie';
+const ljCache = new WeakMap();
+/* functies, geen pijlen: render() kan al lopen voordat de code verderop (bij Zenders kiezen) aan de beurt is */
+function ljR() { return settings.region === 'int' ? 'int' : 'nl'; }
+function ljSide(r) { return lj[r || ljR()]; }
+function ljCur(r) { const x = ljSide(r); return x.all.find(l => l.id === x.on); }
+function ljMany() { return ljSide().all.length > 1; }
+function ljRef() { return ljMany() ? ljCur().name : 'Mijn lijst'; }
+function ljSave() { store('lijsten', lj); }
+function ljNorm(n) { return String(n || '').trim().replace(/\s+/g, ' ').slice(0, 30); }
+function ljTaken(r, name, not) { return lj[r].all.find(l => l.id !== not && l.name.toLowerCase() === name.toLowerCase()); }
+function ljId() { return 'l' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
 const old = restore('settings') || {};
 const settings = {
   minutes: Number(old.minutes) > 0 ? Number(old.minutes) : (Number(old.min) > 0 ? Number(old.min) : 30),
@@ -2603,7 +2724,7 @@ function retuneSame() {
 function start() {
   if (intent) return;
   const first = current || (settings.mode === 'radio' ? dialState().seq[0] : takeNext());
-  if (!first) { toast('Zet eerst minstens één zender in Mijn lijst.'); return; }
+  if (!first) { toast('Zet eerst minstens één zender in ' + ljRef() + '.'); return; }
   failStreak = 0;
   tuneTo(first, { resume: true });
 }
@@ -3963,7 +4084,7 @@ function buildDial(d) {
   d.er.hidden = band !== 'fm';
   d.el.hidden = band !== 'online' || !ds.fm.length;
   d.er.setAttribute('aria-label', 'Naar de ' + ds.online.length + ' online zenders');
-  d.el.setAttribute('aria-label', 'Terug naar de ' + ds.fm.length + ' FM-zenders');
+  d.el.setAttribute('aria-label', (ds.fm.length === 1 ? 'Terug naar de FM-zender' : 'Terug naar de ' + ds.fm.length + ' FM-zenders'));
 }
 function beginDrag(f, p) {
   fsPick();
@@ -4280,9 +4401,9 @@ function renderStatic() {
   $$('[data-role="cntFm"]').forEach(el => el.textContent = CATALOG.filter(c => c.set === 'fm').length);
   $$('[data-role="cntAll"]').forEach(el => el.textContent = CATALOG.length);
   $$('[data-role="tagline"]').forEach(el => el.textContent = radio ? 'Gewoon radio: kies een zender en hij blijft spelen.' : 'Je eigen zenders, om de paar minuten willekeurig gewisseld.');
-  $$('[data-role="modeInfo"]').forEach(el => el.textContent = radio ? 'Je kiest zelf de zender' : enabled().length + ' zenders in rotatie');
+  $$('[data-role="modeInfo"]').forEach(el => el.textContent = radio ? 'Je kiest zelf de zender' : enabled().length + (enabled().length === 1 ? ' zender' : ' zenders') + ' in rotatie');
   $$('[data-role="locName"]').forEach(el => el.textContent = effLoc().name);
-  $$('[data-role="dialCount"]').forEach(el => el.textContent = settings.region === 'int' ? ds.online.length + ' internationale zenders · via internet' : ds.fm.length + ' FM-zenders in ' + effLoc().name + (ds.online.length ? ' · ' + ds.online.length + ' zonder FM, via internet' : ''));
+  $$('[data-role="dialCount"]').forEach(el => el.textContent = settings.region === 'int' ? ds.online.length + ' internationale zenders · via internet' : ds.fm.length + (ds.fm.length === 1 ? ' FM-zender in ' : ' FM-zenders in ') + effLoc().name + (ds.online.length ? ' · ' + ds.online.length + ' zonder FM, via internet' : ''));
 }
 function renderList() {
   const radio = settings.mode === 'radio';
@@ -4294,7 +4415,11 @@ function renderList() {
   $('#listSub').hidden = !open;
   $('#listAdd').hidden = !open;
   $('#shareBtn').hidden = !open; if (!open) shareClose();
-  if (!list.length) { $('#list').innerHTML = '<div class="empty">Mijn lijst is leeg. Kies zenders via "Zenders toevoegen".</div>'; return; }
+  $('#ljRow').hidden = !open;
+  if (open) ljRenderRow();
+  /* met meer lijsten: welke aanstaat ook in de titel, als de rij met lijsten er niet staat of op een telefoon */
+  $('.list-title', $('#listToggle')).textContent = ljMany() && (isNarrow() || !open) ? 'Mijn lijst: ' + ljCur().name : 'Mijn lijst';
+  if (!list.length) { $('#list').innerHTML = '<div class="empty">' + esc(ljMany() ? ljCur().name : 'Mijn lijst') + ' is leeg. Kies zenders via "Zenders toevoegen".</div>'; return; }
   $('#list').innerHTML = list.map(s => {
     const isNow = current && s.id === current.id && (intent || tuningTo);
     const bits = [fmMap[s.id] ? fmMap[s.id].mhz.toFixed(1) + ' MHz' : 'geen FM hier · via internet', s.genre].filter(Boolean);
@@ -4687,7 +4812,7 @@ function addToList(item) {
   else list.push(st);
   addToBag(st.id);
   saveList(); dialCache = null; render();
-  toast(st.name + ' staat nu in Mijn lijst.');
+  toast(st.name + ' staat nu in ' + ljRef() + '.');
 }
 function removeFromList(id) {
   const st = byId(id); if (!st) return;
@@ -4774,10 +4899,222 @@ $('#pkRow').addEventListener('click', e => {
   const r = pkSide(), p = (PRESETS[r] || []).find(x => x.id === b.dataset.preset); if (!p) return;
   const l = presetList(p);
   if (!l.length) return;
-  if (sameSet(l, list)) { toast('Mijn lijst is al de lijst ' + p.name + '.'); return; }
+  if (sameSet(l, list)) { toast(!ljMany() ? 'Mijn lijst is al de lijst ' + p.name + '.' : ljCur().name === p.name ? 'De lijst ' + p.name + ' staat al aan.' : ljCur().name + ' heeft al dezelfde zenders als ' + p.name + '.'); return; }
   linkIn = { [r]: { list: l, unknown: 0 } }; linkUndo = null; linkFrom = p;
   linkDraw('vraag');
 });
+
+/* ---------- Mijn lijsten: wisselen, maken, een naam wijzigen, verwijderen ----------
+   Zie ljLoad. Elke lijst die niet aanstaat, onthoudt zijn zenders (l.list); bij wisselen bewaren we eerst de lijst die
+   aanstond en wordt de andere Mijn lijst. Verwijderen kan zolang er nog een lijst overblijft, en is daarna nog even
+   ongedaan te maken. */
+/* de zenders van een lijst: van de lijst die aanstaat is dat Mijn lijst zelf; de rest één keer opbouwen */
+function ljStations(l, r) {
+  r = r || ljR();
+  if (l.id === lj[r].on) return sideList(r);
+  const raw = l.list || [];
+  if (!ljCache.has(raw)) ljCache.set(raw, sanitizeList(raw));
+  return ljCache.get(raw);
+}
+function ljRefresh() { linkRefresh(); ljPanelRender(); rmSend(); }
+/* naar lijst id (op kant r): de lijst die aanstond bewaren, de andere wordt Mijn lijst */
+function ljUse(r, id) {
+  const side = lj[r], was = ljCur(r), to = side.all.find(l => l.id === id);
+  if (!to || to === was) return false;
+  was.list = sideList(r).slice();
+  const next = ljStations(to, r).map(st => Object.assign({}, st));
+  side.on = to.id; to.list = null;
+  ljSave();
+  setSideList(r, next);
+  return true;
+}
+function ljSwitch(id) {
+  if (!ljUse(ljR(), id)) return;
+  ljRefresh();
+  const l = ljCur(), gone = settings.mode === 'shuffle' && intent && current && list.length && !list.some(st => st.id === current.id);
+  toast(!list.length ? l.name + ' staat aan en is nog leeg. Zet er zenders in via Zenders kiezen.'
+    : l.name + ' staat aan: ' + nZ(list.length) + '.' + (gone ? ' Bij de volgende wissel speelt er een zender uit.' : ''));
+}
+/* een nieuwe lijst op kant r, met deze zenders; hij gaat meteen aan. Geeft de nieuwe lijst, of null */
+function ljAdd(r, name, stations) {
+  const side = lj[r];
+  if (side.all.length >= LJ_MAX) { toast('Je hebt al ' + LJ_MAX + ' lijsten. Gooi er eerst een weg.'); return null; }
+  const was = ljCur(r), l = { id: ljId(), name, list: null };
+  was.list = sideList(r).slice();
+  side.all.push(l); side.on = l.id;
+  ljSave();
+  setSideList(r, stations.map(st => Object.assign({}, st)));
+  return { l, prev: was };
+}
+function ljMake() {
+  const p = $('#lijstPanel'), inp = $('[data-lj="naam"]', p), name = ljNorm(inp.value), r = ljR(), leeg = ljMode === 'leeg';
+  const bad = msg => { inp.setAttribute('aria-invalid', 'true'); toast(msg); inp.focus(); };
+  if (!name) { bad('Geef je nieuwe lijst eerst een naam.'); return; }
+  const dup = ljTaken(r, name);
+  if (dup) { bad('Je hebt al een lijst ' + dup.name + '. Kies een andere naam.'); return; }
+  const made = ljAdd(r, name, leeg ? [] : list);
+  if (!made) return;
+  inp.value = ''; inp.removeAttribute('aria-invalid'); ljMode = 'kopie'; ljUndo = null; ljEditId = '';
+  if (leeg) {
+    ljClose(true); linkRefresh(); rmSend();
+    go('kiezen');
+    toast(name + ' staat aan en is nog leeg. Tik op de tegels om er zenders in te zetten.');
+    return;
+  }
+  ljRefresh();
+  toast(name + ' staat aan: een kopie met ' + nZ(list.length) + '. Haal eruit wat je niet wilt.');
+  const b = $('.lj-pick[data-id="' + made.l.id + '"]', p); if (b) b.focus({ preventScroll: true });
+}
+function ljRename(id, name) {
+  const r = ljR(), l = ljSide().all.find(x => x.id === id);
+  name = ljNorm(name);
+  if (!l) return;
+  if (name && name !== l.name) {
+    const dup = ljTaken(r, name, id);
+    if (dup) { toast('Je hebt al een lijst ' + dup.name + '. Kies een andere naam.'); return; }
+    l.name = name; ljSave();
+  }
+  ljEditId = '';
+  ljRefresh();
+  const b = $('.lj-pick[data-id="' + id + '"]', $('#lijstPanel')); if (b) b.focus({ preventScroll: true });
+}
+function ljDelete(id) {
+  const r = ljR(), side = ljSide();
+  if (side.all.length < 2) return;
+  const i = side.all.findIndex(l => l.id === id), l = side.all[i], wasOn = id === side.on;
+  if (i < 0) return;
+  if (wasOn) {
+    l.list = list.slice();
+    const to = side.all[i ? 0 : 1];
+    ljUse(r, to.id);
+  }
+  side.all.splice(side.all.indexOf(l), 1);
+  ljSave();
+  ljUndo = { r, l, i, wasOn };
+  ljEditId = '';
+  ljRefresh();
+  $('[data-lj="terug"]', $('#lijstPanel')).focus({ preventScroll: true });
+}
+function ljUndoDel() {
+  const u = ljUndo; ljUndo = null;
+  if (!u || u.r !== ljR()) { ljPanelRender(); return; }
+  const side = ljSide();
+  side.all.splice(Math.min(u.i, side.all.length), 0, u.l);
+  if (u.wasOn) ljUse(u.r, u.l.id); else ljSave();
+  ljRefresh();
+  toast(u.l.name + ' is terug.');
+  const b = $('.lj-pick[data-id="' + u.l.id + '"]', $('#lijstPanel')); if (b) b.focus({ preventScroll: true });
+}
+/* de rondjes van een lijst: vier verschillende afkortingen */
+function ljMonos(st, k) {
+  const show = st.filter((x, i) => st.findIndex(y => y.mono === x.mono) === i).slice(0, k);
+  return { html: show.map(x => '<i style="--m:' + esc(x.color) + '">' + esc(x.mono) + '</i>').join(''), rest: st.length - show.length };
+}
+/* de rij onder Mijn lijst */
+function ljRenderRow() {
+  const side = ljSide(), box = $('[data-role="ljChips"]');
+  const html = side.all.map(l => {
+    const on = l.id === side.on, n = ljStations(l).length;
+    return '<button class="lj-chip" type="button" data-lj="kies" data-id="' + esc(l.id) + '" aria-pressed="' + on + '" aria-label="' + esc(l.name + ', ' + nZ(n) + (on ? ', staat aan' : '')) + '">'
+      + '<svg class="lj-v" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+      + '<span>' + esc(l.name) + '</span><span class="lj-n" aria-hidden="true">' + n + '</span></button>';
+  }).join('');
+  if (box.dataset.h !== html) { box.innerHTML = html; box.dataset.h = html; }   /* niet elke keer opnieuw: dan blijft de focus staan */
+}
+/* Zenders kiezen: de kaarten, zolang je niet zoekt of filtert */
+function ljRenderKz(q) {
+  const sec = $('#ljSection'), side = ljSide(), many = ljMany(), name = ljCur().name;
+  $('#kzHint').textContent = 'Tik op een tegel om hem in ' + (many ? name : 'Mijn lijst') + ' te zetten of eruit te halen. Met de afspeelknop luister je eerst even.';
+  $('#pkSub').textContent = 'Snel een begin voor je smaak. Je kiest daarna of hij ' + ljRef() + ' vervangt, erbij komt of een eigen lijst wordt.';
+  sec.hidden = !!q || fam !== 'Alle zenders';
+  if (sec.hidden) return;
+  $('[data-role="ljKzSub"]', sec).textContent = many ? 'De tegels hieronder gaan in de lijst die aanstaat: ' + name + '. Tik op een andere lijst om die te vullen.'
+    : 'Maak een tweede lijst, bijvoorbeeld voor je werk of de zondag. Er staat er altijd één aan.';
+  const html = side.all.map(l => {
+    const on = l.id === side.on, st = ljStations(l), m = ljMonos(st, 4);
+    const c1 = st[0] ? st[0].color : '#3A4250', c2 = st[1] ? shade(st[1].color, .55) : st[0] ? shade(c1, .45) : '#20262E';
+    const lw = Math.max.apply(null, l.name.split(' ').map(w => w.length));
+    return '<button type="button" class="pk-card' + (on ? ' in' : '') + '" data-lj="kies" data-id="' + esc(l.id) + '" aria-pressed="' + on + '" style="--c:' + esc(c1) + ';--c2:' + esc(c2) + '" aria-label="'
+      + esc('Lijst ' + l.name + ': ' + (st.length ? nZ(st.length) : 'nog leeg') + (on ? '. Staat aan: de tegels hieronder gaan in deze lijst.' : '. Tik om hem aan te zetten.')) + '">'
+      + '<span class="pk-top"><span class="pk-monos" aria-hidden="true">' + m.html + (m.rest > 0 ? '<i class="n">+' + m.rest + '</i>' : '') + '</span>'
+      + '<span class="badge" aria-hidden="true">' + ICON_PLUS + ICON_CHECK + '</span></span>'
+      + '<span><span class="pk-name' + (lw >= 13 ? ' long' : '') + '">' + esc(l.name) + '</span><span class="pk-sub">' + (st.length ? nZ(st.length) : 'Nog leeg') + (on ? ' · staat aan' : '') + '</span></span></button>';
+  }).join('') + '<button type="button" class="pk-card lj-newcard" data-lj="nieuw" aria-haspopup="dialog"><span class="lj-plus" aria-hidden="true">'
+    + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>'
+    + '<span><span class="pk-name">Nieuwe lijst</span><span class="pk-sub">Leeg, of een kopie van deze</span></span></button>';
+  const row = $('[data-role="ljCards"]', sec);
+  if (row.dataset.h !== html) { row.innerHTML = html; row.dataset.h = html; }
+}
+/* het paneel */
+function ljOpen(btn, nieuw) {
+  ljBack = btn || null; ljUndo = null; ljEditId = '';
+  closeVol(); moreClose(false); shareClose();
+  $('#ljScrim').hidden = false;
+  const p = $('#lijstPanel'); p.hidden = false;
+  ljPanelRender();
+  $('.gh-list', p).scrollTop = 0;
+  if (nieuw) { $('[data-lj="naam"]', p).focus(); $('.lj-new', p).scrollIntoView({ block: 'nearest' }); }
+  else $('[data-lj="sluit"]', p).focus({ preventScroll: true });
+}
+function ljClose(quiet) {
+  const p = $('#lijstPanel');
+  if (p.hidden) return;
+  p.hidden = true; $('#ljScrim').hidden = true;
+  ljUndo = null; ljEditId = '';
+  if (!quiet && ljBack && ljBack.isConnected && ljBack.getClientRects().length) ljBack.focus({ preventScroll: true });
+  ljBack = null;
+}
+function ljPanelRender() {
+  const p = $('#lijstPanel');
+  if (p.hidden) return;
+  const r = ljR(), side = ljSide(), cur = ljCur(), many = side.all.length > 1;
+  $('[data-role="ljSub"]', p).textContent = 'Je lijsten voor ' + SIDE_NAME[r] + '. De lijst die aanstaat speelt de radio; wat je erin verandert, wordt meteen bewaard.';
+  $('[data-role="ljRows"]', p).innerHTML = side.all.map(l => {
+    const on = l.id === side.on, st = ljStations(l), id = esc(l.id);
+    if (l.id === ljEditId) return '<div class="lj-prow ed' + (on ? ' on' : '') + '"><input class="wk-field txt" type="text" maxlength="30" autocomplete="off" data-lj="hernoem" data-id="' + id + '" value="' + esc(l.name) + '" aria-label="' + esc('Nieuwe naam voor ' + l.name) + '">'
+      + '<button class="wk-go" type="button" data-lj="bewaar" data-id="' + id + '">Bewaren</button></div>';
+    const m = ljMonos(st, 3);
+    return '<div class="lj-prow' + (on ? ' on' : '') + '"><button class="lj-pick" type="button" data-lj="kies" data-id="' + id + '" aria-pressed="' + on + '">'
+      + '<span class="lj-dot" aria-hidden="true"></span>' + (m.html ? '<span class="pk-monos" aria-hidden="true">' + m.html + '</span>' : '')
+      + '<span class="lj-txt"><b>' + esc(l.name) + '</b><small>' + (st.length ? nZ(st.length) : 'nog leeg') + '</small></span></button>'
+      + '<button class="lj-ic" type="button" data-lj="wijzig" data-id="' + id + '" aria-label="' + esc('Naam van ' + l.name + ' wijzigen') + '" title="Naam wijzigen">' + LJ_PEN + '</button>'
+      + (many ? '<button class="lj-ic" type="button" data-lj="weg" data-id="' + id + '" aria-label="' + esc(l.name + ' verwijderen') + '" title="Verwijderen">' + LJ_BIN + '</button>' : '') + '</div>';
+  }).join('');
+  const u = ljUndo && ljUndo.r === r ? ljUndo : null;
+  $('[data-role="ljUndo"]', p).hidden = !u;
+  if (u) $('[data-role="ljUndoT"]', p).textContent = u.l.name + ' is verwijderd' + (u.wasOn ? '; nu staat ' + cur.name + ' aan.' : '.');
+  $('[data-role="ljKopieT"]', p).textContent = 'Een kopie van ' + cur.name;
+  $('[data-role="ljKopieS"]', p).textContent = nZ(list.length) + '; daarna haal je eruit wat je niet wilt';
+  $$('[data-lj="mode"]', p).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === ljMode)));
+}
+const LJ_PEN = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+const LJ_BIN = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>';
+$('#ljScrim').addEventListener('click', () => ljClose());
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-lj]'); if (!b || b.matches('input')) return;
+  const w = b.dataset.lj, id = b.dataset.id, inPanel = !!b.closest('#lijstPanel');
+  if (w === 'kies') {
+    ljSwitch(id);
+    if (inPanel) { const f = $('.lj-pick[data-id="' + id + '"]', $('#lijstPanel')); if (f) f.focus({ preventScroll: true }); }
+  }
+  else if (w === 'nieuw') ljOpen(b, true);
+  else if (w === 'bewerk') ljOpen(b);
+  else if (w === 'sluit') ljClose();
+  else if (w === 'wijzig') { ljEditId = id; ljUndo = null; ljPanelRender(); const i = $('[data-lj="hernoem"]', $('#lijstPanel')); if (i) { i.focus(); i.select(); } }
+  else if (w === 'bewaar') ljRename(id, $('[data-lj="hernoem"]', $('#lijstPanel')).value);
+  else if (w === 'weg') ljDelete(id);
+  else if (w === 'terug') ljUndoDel();
+  else if (w === 'mode') { ljMode = b.dataset.v; ljPanelRender(); }
+  else if (w === 'maak') ljMake();
+});
+$('#lijstPanel').addEventListener('keydown', e => {
+  const t = e.target;
+  if (e.key === 'Enter' && t.dataset.lj === 'naam') { e.preventDefault(); ljMake(); }
+  else if (e.key === 'Enter' && t.dataset.lj === 'hernoem') { e.preventDefault(); ljRename(t.dataset.id, t.value); }
+  else if (e.key === 'Escape' && t.dataset.lj === 'hernoem') { e.preventDefault(); e.stopPropagation(); ljEditId = ''; ljPanelRender(); const b = $('.lj-pick[data-id="' + t.dataset.id + '"]', e.currentTarget); if (b) b.focus(); }
+  else panelTab(e);
+});
+$('#lijstPanel').addEventListener('input', e => { if (e.target.dataset.lj === 'naam') e.target.removeAttribute('aria-invalid'); });
 
 /* ---------- Zenders kiezen ---------- */
 let fam = 'Alle zenders', query = '', dbResults = [], dbState = 'idle', dbTimer = null, dbToken = 0;
@@ -4789,7 +5126,7 @@ function tileHTML(item, inList, src) {
   const nameCls = lw >= 12 ? ' xlong' : lw >= 10 ? ' long' : '';
   const famText = isPlaying ? '● speelt nu' : (fm ? 'FM ' + fm.mhz.toFixed(1) : (item.famLabel || item.fam || ''));
   return '<div class="tile' + (inList ? ' in' : '') + '" data-id="' + esc(item.id) + '" data-src="' + src + '" style="--c:' + esc(item.color) + ';--c2:' + shade(item.color, 0.5) + '">' +
-    '<button type="button" class="tile-main" data-act="tile" aria-pressed="' + inList + '" aria-label="' + esc(inList ? item.name + ' staat in Mijn lijst. Klik om hem eruit te halen.' : item.name + ' in Mijn lijst zetten') + '">' +
+    '<button type="button" class="tile-main" data-act="tile" aria-pressed="' + inList + '" aria-label="' + esc(inList ? item.name + ' staat in ' + ljRef() + '. Klik om hem eruit te halen.' : item.name + ' in ' + ljRef() + ' zetten') + '">' +
       '<span class="wm" aria-hidden="true">' + esc(item.mono) + '</span>' +
       '<span class="tile-top"><span class="fam">' + esc(famText) + '</span><span class="badge" aria-hidden="true">' + ICON_PLUS + ICON_CHECK + '</span></span>' +
       '<span class="tile-bottom"><span class="tname' + nameCls + '">' + esc(item.name) + '</span><span class="tgenre">' + esc(item.genre || '') + '</span></span>' +
@@ -4802,6 +5139,7 @@ function renderKiezen() {
   const hasEigen = list.some(s => s.custom);
   $('#fams').innerHTML = (settings.region === 'int' ? INT_FAMS : FAMS).filter(f => (f !== 'Eigen' || hasEigen) && (f !== 'Regionaal' || settings.source === 'alles')).map(f => '<button type="button" class="chip-f" data-fam="' + esc(f) + '" aria-pressed="' + (f === fam) + '">' + esc(f) + '</button>').join('');
   const inListIds = new Set(list.map(s => s.id));
+  ljRenderKz(q);
   renderPresets(q);
   /* ook zenders uit Mijn lijst die buiten de gekozen bron vallen (Alle zenders terwijl je Nederland.FM toont),
      bijvoorbeeld uit een kant-en-klare of gedeelde lijst: anders zou je ze hier niet terugvinden */
@@ -4813,6 +5151,7 @@ function renderKiezen() {
   $('#tilesEmpty').hidden = items.length > 0;
   $('#dockCount').textContent = list.length + (list.length === 1 ? ' zender' : ' zenders');
   $('#dockRot').textContent = enabled().length;
+  $('#dockWhere').textContent = 'in ' + ljRef();
   const info = $('#dbInfo');
   /* zoekresultaten uit de database pas tonen als je zoekt; Nederland of buitenland volgt de schakelaar op het startscherm */
   $('#dbSection').hidden = !q || q.length < 2;
@@ -4903,7 +5242,7 @@ $('#customForm').addEventListener('submit', e => {
   e.preventDefault();
   const name = $('#cName').value.trim(), url = $('#cUrl').value.trim();
   if (!name || !isWeb(url)) { toast('Vul een naam en een stream-adres dat met http:// of https:// begint in.'); return; }
-  if (list.some(s => normUrl(s.url) === normUrl(url))) { toast('Die stream staat al in Mijn lijst.'); return; }
+  if (list.some(s => normUrl(s.url) === normUrl(url))) { toast('Die stream staat al in ' + ljRef() + '.'); return; }
   addToList({ id: 'u-' + Date.now().toString(36), name, url, genre: 'Eigen stream', hls: /\.m3u8(\?|$)/i.test(url) });
   $('#cName').value = ''; $('#cUrl').value = '';
 });
@@ -4925,7 +5264,7 @@ $('#importFile').addEventListener('change', async e => {
     let added = 0;
     for (const s of incoming) if (!list.some(x => x.id === s.id || normUrl(x.url) === normUrl(s.url))) { list.push(s); added++; }
     bag = []; saveList(); dialCache = null; render();
-    toast(added ? added + (added === 1 ? ' zender' : ' zenders') + ' geïmporteerd.' : 'Alle zenders uit dat bestand stonden al in Mijn lijst.');
+    toast(added ? added + (added === 1 ? ' zender' : ' zenders') + ' geïmporteerd.' : 'Alle zenders uit dat bestand stonden al in ' + ljRef() + '.');
   } catch (err) { toast('Dat bestand kon ik niet lezen. Kies een export van Zenderhopper.'); }
 });
 let resetArmed = null;
@@ -5010,7 +5349,8 @@ function shareRefresh() {
   if (!box || box.hidden) return;
   const s = listShare();
   $('#shareUrl').value = s.url;
-  $('[data-role="shareNote"]', box).textContent = 'In deze link: Mijn lijst ' + s.sides.map(r => SIDE_NAME[r] + ' (' + nZ(sideList(r).length) + ')').join(' en ')
+  $('#sharePopT').textContent = ljRef() + ' als link';
+  $('[data-role="shareNote"]', box).textContent = 'In deze link: ' + (ljMany() ? 'de lijst die aanstaat, ' : 'Mijn lijst ') + s.sides.map(r => SIDE_NAME[r] + ' (' + (lj[r].all.length > 1 ? ljCur(r).name + ', ' : '') + nZ(sideList(r).length) + ')').join(' en ')
     + '. Open hem op de andere computer of tv: daar vraagt Zenderhopper of hij de lijst overneemt. Je locatie en instellingen gaan niet mee.';
 }
 async function shareCopy() {
@@ -5027,7 +5367,7 @@ function shareClose(back) {
 }
 $('#shareBtn').addEventListener('click', async () => {
   if (!$('#sharePop').hidden) { shareClose(); return; }
-  if (!list.length) { toast('Mijn lijst is leeg. Zet er eerst zenders in.'); return; }
+  if (!list.length) { toast(ljRef() + ' is leeg. Zet er eerst zenders in.'); return; }
   $('#sharePop').hidden = false; $('#shareBtn').setAttribute('aria-expanded', 'true'); shareRefresh();
   /* onderaan het scherm: het venster in beeld schuiven, vrij van het vraagteken en de mini-speler */
   $('#sharePop').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -5075,20 +5415,21 @@ function linkDraw(state, msg) {
     $('#listAskT').textContent = 'Lijst ' + linkFrom.name + ' gebruiken?';
     $('#listAskD').textContent = nZ(l.length) + ': ' + listNames(l) + '.'
       + (linkFrom.regio && !settings.myLoc ? ' Kies je plaats op de radio, dan komt je regionale omroep erbij.' : '')
-      + ' Vervangen maakt Mijn lijst gelijk aan deze lijst; Toevoegen zet er alleen de zenders bij die er nog niet in staan.';
-    $('[data-role="listAskBtns"]', box).innerHTML = btn('vervang', 'note-primary', 'Vervangen') + btn('voegtoe', 'note-secondary', 'Toevoegen') + btn('niet', 'note-link', 'Niet nu');
+      + ' Vervangen maakt ' + ljRef() + ' gelijk aan deze lijst; Toevoegen zet er alleen de zenders bij die er nog niet in staan. Als nieuwe lijst laat ' + ljRef() + ' zoals hij is.';
+    $('[data-role="listAskBtns"]', box).innerHTML = btn('vervang', 'note-primary', 'Vervangen') + btn('voegtoe', 'note-secondary', 'Toevoegen') + btn('nieuw', 'note-secondary', 'Als nieuwe lijst') + btn('niet', 'note-link', 'Niet nu');
   } else if (state === 'vraag') {
     const sides = Object.keys(linkIn), unk = sides.reduce((n, r) => n + linkIn[r].unknown, 0);
     $('[data-role="listAskCap"]', box).textContent = 'Zenderlijst ontvangen';
     $('#listAskT').textContent = 'Wil je deze lijst hier gebruiken?';
     $('#listAskD').textContent = sides.map(r => sideSummary(r, linkIn[r].list)).join(' ')
       + (unk ? ' ' + nZ(unk) + ' uit de link ken ik hier niet; die laat ik weg.' : '')
-      + ' Vervangen maakt Mijn lijst hier gelijk aan die uit de link; Toevoegen zet er alleen de zenders bij die er nog niet in staan.';
-    $('[data-role="listAskBtns"]', box).innerHTML = btn('vervang', 'note-primary', 'Vervangen') + btn('voegtoe', 'note-secondary', 'Toevoegen') + btn('niet', 'note-link', 'Niet nu');
+      + ' Vervangen maakt ' + ljRef() + ' hier gelijk aan die uit de link; Toevoegen zet er alleen de zenders bij die er nog niet in staan. Als nieuwe lijst laat ' + ljRef() + ' zoals hij is.';
+    $('[data-role="listAskBtns"]', box).innerHTML = btn('vervang', 'note-primary', 'Vervangen') + btn('voegtoe', 'note-secondary', 'Toevoegen') + btn('nieuw', 'note-secondary', 'Als nieuwe lijst') + btn('niet', 'note-link', 'Niet nu');
   } else {
-    $('[data-role="listAskCap"]', box).textContent = 'Mijn lijst bijgewerkt';
+    const nw = linkUndo && linkUndo.nieuw;
+    $('[data-role="listAskCap"]', box).textContent = nw ? 'Nieuwe lijst' : 'Mijn lijst bijgewerkt';
     $('#listAskT').textContent = msg;
-    $('#listAskD').textContent = 'Toch liever je oude lijst? Dat kan hier nog even.';
+    $('#listAskD').textContent = nw ? 'Toch niet? Dan is hij weer weg en staat ' + nw[Object.keys(nw)[0]].prev.name + ' weer aan.' : 'Toch liever je oude lijst? Dat kan hier nog even.';
     $('[data-role="listAskBtns"]', box).innerHTML = btn('sluit', 'note-primary', 'Klaar') + btn('terug', 'note-secondary', 'Ongedaan maken');
     linkT = setTimeout(() => linkAnswer('sluit'), 15000);
   }
@@ -5103,12 +5444,26 @@ function linkAnswer(a) {
   const box = $('#listAsk');
   if (a === 'niet' || a === 'sluit') {
     clearTimeout(linkT); box.hidden = true; linkIn = null; linkUndo = null; linkFrom = null;
-    if (a === 'niet') toast('Mijn lijst is niet veranderd.');
+    if (a === 'niet') toast(ljRef() + ' is niet veranderd.');
     return;
   }
   if (a === 'terug') {
     if (!linkUndo) return;
     const u = linkUndo; linkUndo = null;
+    if (u.nieuw) {
+      /* de nieuwe lijst weer weg, de lijst van daarvoor weer aan */
+      for (const r in u.nieuw) {
+        const m = u.nieuw[r], side = lj[r];
+        if (side.on === m.l.id) ljUse(r, m.prev.id);
+        side.all = side.all.filter(l => l !== m.l);
+      }
+      ljSave();
+      if (u.region !== settings.region) setRegion(u.region);
+      ljRefresh();
+      clearTimeout(linkT); box.hidden = true;
+      toast(u.nieuw[Object.keys(u.nieuw)[0]].prev.name + ' staat weer aan.');
+      return;
+    }
     for (const r in u.lists) setSideList(r, u.lists[r]);
     if (u.region !== settings.region) setRegion(u.region);
     linkRefresh();
@@ -5117,6 +5472,26 @@ function linkAnswer(a) {
     return;
   }
   if (!linkIn) return;
+  if (a === 'nieuw') {
+    /* als eigen lijst, naast de andere: per kant uit de link een nieuwe lijst, die meteen aangaat */
+    const made = {}, base = linkFrom ? linkFrom.name : 'Uit een link';
+    for (const r of Object.keys(linkIn)) {
+      let name = base, k = 2;
+      while (ljTaken(r, name)) name = base + ' ' + k++;
+      const m = ljAdd(r, name, linkIn[r].list);
+      if (m) made[r] = m;
+    }
+    const rs = Object.keys(made);
+    if (!rs.length) return;
+    const other = made[settings.region] ? null : rs[0];
+    linkIn = null; linkFrom = null;
+    linkUndo = { nieuw: made, region: settings.region };
+    if (other) setRegion(other);
+    ljRefresh();
+    linkDraw('klaar', rs.length > 1 ? 'Je nieuwe lijsten staan aan: ' + rs.map(r => SIDE_NAME[r] + ' ' + made[r].l.name + ', ' + nZ(sideList(r).length)).join('; ') + '.'
+      : 'Je nieuwe lijst ' + made[rs[0]].l.name + ' staat aan: ' + nZ(sideList(rs[0]).length) + '.');
+    return;
+  }
   const sides = Object.keys(linkIn), before = {};
   let added = 0;
   for (const r of sides) {
@@ -5134,19 +5509,20 @@ function linkAnswer(a) {
     : (sides[0] === 'int' ? 'Internationaal ' : '') + 'is vervangen: ' + nZ(linkIn[sides[0]].list.length);
   const other = linkIn[settings.region] ? null : sides[0], from = linkFrom;
   linkIn = null; linkFrom = null;
-  if (a === 'voegtoe' && !added) { box.hidden = true; toast(from ? 'Alle zenders uit de lijst ' + from.name + ' stonden al in Mijn lijst.' : 'Alle zenders uit de link stonden al in Mijn lijst.'); return; }
+  if (a === 'voegtoe' && !added) { box.hidden = true; toast(from ? 'Alle zenders uit de lijst ' + from.name + ' stonden al in ' + ljRef() + '.' : 'Alle zenders uit de link stonden al in ' + ljRef() + '.'); return; }
   linkUndo = { lists: before, region: settings.region };
   if (other) setRegion(other);   /* de link had alleen de andere kant: laat die meteen zien */
   linkRefresh();
-  linkDraw('klaar', a === 'vervang' ? (from ? 'Mijn lijst is nu de lijst ' + from.name + ': ' + nZ(sideList(sides[0]).length) + '.' : 'Mijn lijst ' + counts + '.') : nZ(added) + ' toegevoegd aan Mijn lijst.');
+  linkDraw('klaar', a === 'vervang' ? (from ? ljRef() + ' is nu de lijst ' + from.name + ': ' + nZ(sideList(sides[0]).length) + '.' : 'Mijn lijst ' + counts + '.') : nZ(added) + ' toegevoegd aan ' + ljRef() + '.');
 }
 window.addEventListener('hashchange', listLinkCheck);   /* link geplakt in een tabblad waar de radio al openstond */
 /* een ander venster van de radio heeft Mijn lijst veranderd: die lijst overnemen */
 window.addEventListener('storage', e => {
-  if (e.key !== 'zenderhopper.list2' && e.key !== 'zenderhopper.list2int') return;
+  if (e.key !== 'zenderhopper.list2' && e.key !== 'zenderhopper.list2int' && e.key !== 'zenderhopper.lijsten') return;
+  if (e.key === 'zenderhopper.lijsten') { lj = ljLoad(); ljUndo = null; ljEditId = ''; }
   listNl = loadList(); listInt = loadIntList();
   list = settings.region === 'int' ? listInt : listNl;
-  linkRefresh();
+  linkRefresh(); ljPanelRender();
 });
 
 /* ---------- bediening ---------- */
@@ -5280,6 +5656,7 @@ document.addEventListener('keydown', e => {
     if (wkNight && !wkRing) { nkClose(); return; }
     if (!$('#wekkerPanel').hidden) { wkClose(); return; }
     if (!$('#slaapPanel').hidden) { slClose(); return; }
+    if (!$('#lijstPanel').hidden) { ljClose(); return; }
     if (!$('#gehoordPanel').hidden) { ghClose(); return; }
     if (!$('#sharePop').hidden) { shareClose(true); return; }
     if ($('.volw.open')) { const b = $('.volw.open .volbtn'); closeVol(); b.focus(); return; }
@@ -5570,7 +5947,7 @@ async function wkFire(id) {
   if (!a) { wkStatus(); return; }
   if (a.rep.m === 'een' && a.on) { a.on = false; store('wekkers', wkList); }   /* één keer: daarna staat hij uit, zoals op een telefoon */
   wkRing = { id: a.id, t: hhmm(Date.now()) };
-  moreClose(false); closeVol(); wkClose(); slClose(); ghClose();
+  moreClose(false); closeVol(); wkClose(); slClose(); ghClose(); ljClose(true);
   if (sleepAt) sleepSet(0);
   const st = intent ? null : wkStObj(a, true);
   if (st) {
@@ -6594,9 +6971,9 @@ function tvTick() {
   tvTickAt = now;
   if (intent && !tuningTo && activeDeck()) tvListen += dt;
   if (!settings.tv.on && !tvAsked && tvListen >= TV_ASK_AFTER && settings.tvAsk !== 'nooit' && now >= settings.tvAsk
-    && $('#modal').hidden && $('#locPop').hidden && $('#helpPanel').hidden && $('#listAsk').hidden && $('#remoteCard').hidden && $('#appCard').hidden && $('#gehoordPanel').hidden) tvAskShow();
+    && $('#modal').hidden && $('#locPop').hidden && $('#helpPanel').hidden && $('#listAsk').hidden && $('#remoteCard').hidden && $('#appCard').hidden && $('#gehoordPanel').hidden && $('#lijstPanel').hidden) tvAskShow();
   const rustMs = TV_FAST ? 20e3 : Number(settings.tv.rust) * 60e3;
-  if (!tvRest && tvFs() && settings.tv.rust !== 'uit' && !document.hidden && $('#modal').hidden && $('#tvAsk').hidden && $('#listAsk').hidden && $('#remoteCard').hidden && $('#appCard').hidden && $('#gehoordPanel').hidden && now - tvIdleAt >= rustMs) tvRestSet(true);
+  if (!tvRest && tvFs() && settings.tv.rust !== 'uit' && !document.hidden && $('#modal').hidden && $('#tvAsk').hidden && $('#listAsk').hidden && $('#remoteCard').hidden && $('#appCard').hidden && $('#gehoordPanel').hidden && $('#lijstPanel').hidden && now - tvIdleAt >= rustMs) tvRestSet(true);
   if (tvRest && !document.hidden) tvRestRender(false);
 }
 
@@ -6708,8 +7085,8 @@ document.addEventListener('keydown', e => {
   }
   if (!settings.tv.on || e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target;
-  if (t.closest && t.closest('input, select, textarea, [contenteditable], #tvKeyBox, #tvAsk, #listAsk, #sharePop, #remoteCard, #appCard, #gehoordPanel, #wekkerPanel, #slaapPanel, #nachtklok')) return;
-  if (!$('#modal').hidden || !$('#locPop').hidden || !$('#helpPanel').hidden || !$('#gehoordPanel').hidden || !$('#wekkerPanel').hidden || !$('#slaapPanel').hidden || wkNight) return;
+  if (t.closest && t.closest('input, select, textarea, [contenteditable], #tvKeyBox, #tvAsk, #listAsk, #sharePop, #remoteCard, #appCard, #gehoordPanel, #wekkerPanel, #slaapPanel, #lijstPanel, #nachtklok')) return;
+  if (!$('#modal').hidden || !$('#locPop').hidden || !$('#helpPanel').hidden || !$('#gehoordPanel').hidden || !$('#wekkerPanel').hidden || !$('#slaapPanel').hidden || !$('#lijstPanel').hidden || wkNight) return;
   /* de eerste knop maakt het volle scherm echt schermvullend (dat mag de browser pas na een knop of klik) */
   if (view === 'fs' && tvWantFull && e.key !== 'Escape') {
     tvWantFull = false;
