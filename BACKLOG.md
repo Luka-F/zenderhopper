@@ -56,6 +56,10 @@ Nachtklok in het menu ⋯: een donker scherm met een grote, zwakke klok en de vo
 Grenzen: de pagina moet open blijven en het apparaat mag niet slapen. Een vergrendelde telefoon stopt de site, en de browser laat alleen geluid starten als je eerder op de pagina klikte. Op een iPhone geen harder worden (geen volume).
 Getest op de computer en op 375 px breed met het geluid op 0: elke herhaling, afgaan, harder worden, sluimeren met de nachtklok, Radio uit, de slaaptimer naar de nachtklok, en de toetsen.
 
+## Mini-speler met de echte schaal: gebouwd
+De zwevende mini-speler had een lijntje met stippen. Nu staat er de echte schaal in het klein: dezelfde `makeDial` als de grote schaal (`#dialMini`, de derde in `dials`), met streepjes, om de 4 MHz een getal, de naald met de frequentie of zendernaam, en online › en ‹ fm. Slepen, het scrollwiel en de pijltjestoetsen stemmen af, ook als de mini-speler in een eigen venster staat (Document Picture-in-Picture); de stijl staat onder `#mini .dial`, de labels boven de schaal zijn verborgen. `renderStrip` en de `.strip`-stijl zijn weg. In mockup D heeft ook de telefoonweergave dit schaaltje gekregen.
+Getest in de pagina (slepen naar JOE, online en terug) en in een nagebootst eigen venster (een iframe zoals de Picture-in-Picture-code het doet); het echte zwevende venster van Chrome nog niet.
+
 ## Later
 - **Search Console:** pas aanmelden als het adres vaststaat (zie Eigen domeinnaam). Op github.io kan alleen een URL-voorvoegsel (`https://luka-f.github.io/zenderhopper/`), en een `robots.txt` in deze repo telt daar niet mee (Google kijkt op `luka-f.github.io/robots.txt`).
 

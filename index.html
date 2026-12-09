@@ -654,12 +654,19 @@ body.mode-shuffle .row.off .row-name{color:var(--muted)}
 .mini-st{font:10px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--lcd-muted)}
 .mini-st.live{color:var(--amber)}
 .mini-name{font:700 24px/1.1 var(--f-display);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.strip{position:relative;height:26px}
-.strip .ln{position:absolute;left:0;right:0;top:12px;height:2px;border-radius:1px;background:rgba(255,255,255,.14)}
-.strip .d{position:absolute;top:10px;width:6px;height:6px;transform:translateX(-50%);border-radius:50%;background:rgba(255,255,255,.45)}
-.strip .d.minor{top:11px;width:4px;height:4px;background:rgba(255,255,255,.2)}
-.strip .d.air{top:8px;width:10px;height:10px;background:var(--amber)}
-.strip .nd{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--amber);box-shadow:0 0 8px var(--amber);transition:left 1.1s cubic-bezier(.2,.8,.2,1)}
+/* de echte schaal in het klein: streepjes, om de 4 MHz een getal, de naald met de frequentie; slepen stemt af */
+#mini .dial{--lab:0px;height:62px;margin:0}
+#mini .dial .lbl,#mini .dial .stem,#mini .dial .mhz,#mini .dial .num.odd{display:none}
+#mini .dial .tick{top:4px;height:7px}
+#mini .dial .tick.mid{height:11px}
+#mini .dial .tick.major{height:18px}
+#mini .dial .num{top:27px;font-size:10px}
+#mini .dial .needle{top:0;bottom:0}
+#mini .needle .line{bottom:24px;left:-1.5px;width:3px;box-shadow:0 0 8px var(--amber),0 0 22px rgba(244,162,30,.45)}
+#mini .needle .grip{height:22px;min-width:52px;padding:0 9px;font-size:12px}
+#mini .dial .edgebtn{top:13px;font-size:10px}
+#mini input.freq::-webkit-slider-thumb{height:62px}
+#mini input.freq::-moz-range-thumb{height:62px}
 .mini-ctrl{display:flex;align-items:center;gap:10px}
 .mini-ctrl .play{width:46px;height:46px;box-shadow:none}
 .mini-ctrl .icon-dark{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2)}
@@ -854,7 +861,7 @@ body.mini-floating .help-panel{bottom:314px}
 .switch{transition:background .25s,transform .14s cubic-bezier(.3,1.4,.6,1)}
 .switch::after{transition:left .32s cubic-bezier(.34,1.5,.5,1)}
 /* naald en knop: komen met een klein beetje doorschieten tot rust, zoals aan een snaar */
-.dial .needle,.strip .nd{transition:left 1.3s cubic-bezier(.34,1.22,.52,1)}
+.dial .needle{transition:left 1.3s cubic-bezier(.34,1.22,.52,1)}
 .knob{transition:transform 1.15s cubic-bezier(.34,1.22,.52,1)}
 /* de schijf in de knop draait rond zolang de radio speelt; de knop zelf wijst de frequentie aan */
 @keyframes zhSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
@@ -1868,7 +1875,7 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
           <div class="mini-np" data-role="miniNp" hidden><span class="zh-eq" data-role="npEq"><i></i><i></i><i></i><i></i></span><span class="np-tag" data-role="npTag" hidden></span><span data-role="miniNpText"></span></div>
         </div>
       </div>
-      <div class="strip" data-role="strip" aria-hidden="true"></div>
+      <div class="dial" id="dialMini"></div>
       <div class="mini-ctrl">
         <button class="play" type="button" data-act="toggle" aria-label="Afspelen"></button>
         <button class="icon-dark" type="button" data-act="smartNext" aria-label="Volgende zender">
@@ -4170,7 +4177,7 @@ function renderNow() {
     buildDial(d);
     d.needle.style.left = t.pos.toFixed(2) + '%';
     d.grip.textContent = grip;
-    if (document.activeElement !== d.range || !t.dragging) d.range.value = band === 'online' ? Math.round(((t.pos - 2) / 96) * 1000) : Math.round((dragF != null ? dragF : (t.online ? 109.5 : t.f)) * 10);
+    if (d.range.ownerDocument.activeElement !== d.range || !t.dragging) d.range.value = band === 'online' ? Math.round(((t.pos - 2) / 96) * 1000) : Math.round((dragF != null ? dragF : (t.online ? 109.5 : t.f)) * 10);
     d.range.setAttribute('aria-valuetext', band === 'online' ? (st ? st.name : 'geen zender') + ', online' : (st && t.locked ? st.name + ', ' : 'geen zender, ') + Math.min(t.f, HI).toFixed(1) + ' megahertz');
     d.labels.querySelectorAll('.lbl').forEach(b => b.classList.toggle('air', b.dataset.id === sid));
     d.scale.querySelectorAll('.stem').forEach(b => b.classList.toggle('air', b.dataset.id === sid));
@@ -4182,7 +4189,6 @@ function renderNow() {
   updateDisk(view === 'fs' && live);
   knob.setAttribute('aria-valuetext', (st ? st.name + ', ' : '') + readout);
   $$('.ringchip').forEach(b => b.classList.toggle('air', b.dataset.id === sid));
-  renderStrip(t.pos, sid);
   document.title = live && current ? current.name + ' · Zenderhopper' : BASE_TITLE;
   renderClock();
   renderNp();
@@ -4281,18 +4287,6 @@ function renderList() {
     return '<div class="row' + (isNow ? ' now' : '') + (s.on ? '' : ' off') + '" data-id="' + esc(s.id) + '">' + logoHTML(s) +
       '<button type="button" class="row-main" data-act="open"><span class="row-name">' + esc(s.name) + '</span><span class="row-sub">' + esc(bits.join(' · ')) + fail + '</span></button>' + ctrl + '</div>';
   }).join('');
-}
-function renderStrip(pos, sid) {
-  const strip = mini.querySelector('[data-role="strip"]');
-  const ds = dialState();
-  const items = band === 'fm' ? ds.fm : ds.online;
-  const key = band + ds.key;
-  if (strip.dataset.k !== key) {
-    strip.dataset.k = key;
-    strip.innerHTML = '<span class="ln"></span>' + items.map((s, i) => '<span class="d' + (isFav(s) ? '' : ' minor') + '" data-id="' + esc(s.id) + '" style="left:' + (band === 'fm' ? pctNum(fmMap[s.id].mhz) : oPos(i)).toFixed(2) + '%"></span>').join('') + '<span class="nd"></span>';
-  }
-  strip.querySelectorAll('.d').forEach(d => d.classList.toggle('air', d.dataset.id === sid));
-  strip.querySelector('.nd').style.left = pos.toFixed(2) + '%';
 }
 function render() {
   renderStatic();
@@ -6740,6 +6734,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) rend
 
 makeDial($('#dialMain'));
 makeDial($('#dialFs'));
+makeDial($('#dialMini'));
 $$('.seg').forEach(s => s.insertAdjacentHTML('afterbegin', '<span class="seg-thumb" aria-hidden="true"></span>'));
 render();
 placeSeg(false);
