@@ -24,6 +24,7 @@
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Zenderhopper">
 <!-- om Zenderhopper als app te installeren (tv-stand); er is bewust geen service worker: Chrome op de computer
      installeert sinds versie 112 ook zonder, en zo kan er nooit een oude versie blijven hangen -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -1206,6 +1207,16 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
 /* bedienen met je telefoon: de QR-code naast de uitleg (op een smal scherm erboven), de link om te kopiëren, en hoe
    het ervoor staat; bij de speler kleurt de knop amber zolang er een telefoon verbonden is */
 #remoteCard{max-height:calc(100dvh - 56px);overflow-y:auto}
+/* als app: de stappen per apparaat, met een nummer in een rondje en de knoppen zoals je ze op je scherm ziet */
+#appCard{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 56px);overflow-y:auto}
+.app-steps{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.app-steps li{display:flex;align-items:flex-start;gap:12px}
+.app-steps i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#14181D;color:#F2EFE7;font:600 13px var(--f-mono);font-style:normal}
+.app-steps span{display:flex;flex-direction:column;gap:2px;padding-top:2px;min-width:0}
+.app-steps b{font-size:15px;line-height:1.4}
+.app-steps b svg{vertical-align:-3px;margin-left:5px}
+.app-steps small{font-size:13px;line-height:1.45;color:#3B424A}
+.ask-card .app-na{margin-top:2px;font-size:13px;line-height:1.45}
 .rm-row{display:flex;gap:18px;align-items:center}
 .rm-qr{flex:none;width:176px;height:176px;border-radius:12px;overflow:hidden;background:#FFFFFF}
 .rm-qr svg{display:block;width:100%;height:100%}
@@ -1814,6 +1825,13 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
     <button class="note-link" type="button" data-rm="stop">Koppeling stoppen</button>
   </div>
 </div>
+<div class="ask-card" id="appCard" role="dialog" aria-labelledby="appT" hidden>
+  <div class="ask-cap" data-role="appCap">Op je beginscherm</div>
+  <b id="appT">Zet Zenderhopper op je beginscherm</b>
+  <ol class="app-steps" role="list" data-role="appSteps"></ol>
+  <p class="app-na" data-role="appNa"></p>
+  <div class="note-btns"><button class="note-primary" type="button" data-app="klaar">Klaar</button></div>
+</div>
 
 <!-- ============ ZENDERPAGINA ============ -->
 <div class="modal" id="modal" hidden>
@@ -1949,6 +1967,7 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
   <button class="mp-item" type="button" data-act="nachtklok"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M8 12h1.5M11.25 12h1.5M14.5 12H16"/></svg><span class="mp-grow"><b>Nachtklok</b><small>Donker scherm met een grote klok</small></span></button>
   <div class="mp-sep" aria-hidden="true"></div>
   <button class="mp-item" type="button" data-act="remote"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg><span><b>Bedienen met je telefoon</b><small data-role="mpRemote">Scan een QR-code en je telefoon is de afstandsbediening.</small></span></button>
+  <button class="mp-item" type="button" data-act="app"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg><span><b data-role="mpAppT">Als app installeren</b><small data-role="mpAppS">Een eigen venster, zonder adresbalk</small></span></button>
 </div>
 <!-- Net gehoord: de nummers die speelden terwijl jij luisterde, per zender, nieuwste bovenaan (zie ghRender) -->
 <div class="gh-scrim" id="ghScrim" aria-hidden="true" hidden></div>
@@ -5175,6 +5194,7 @@ document.addEventListener('click', e => {
   else if (act === 'slaap') { const m = moreBtn; moreClose(false); slOpen(m); }
   else if (act === 'wekker') { const m = moreBtn; moreClose(false); wkOpen(m); }
   else if (act === 'nachtklok') nkOpen();
+  else if (act === 'app') { const m = moreBtn; moreClose(false); appGo(m); }
 });
 document.addEventListener('click', e => {
   const pop = $('#locPop');
@@ -5882,7 +5902,7 @@ function moreToggle(btn) {
   if (moreBtn === btn && !$('#morePop').hidden) { moreClose(true); return; }
   moreClose(false); closeVol();
   const pop = $('#morePop');
-  moreBtn = btn; ghMenu(); wkStatus(); pop.hidden = false;
+  moreBtn = btn; ghMenu(); wkStatus(); appRow(); pop.hidden = false;
   const b = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
   const below = innerHeight - b.bottom - 10 >= h || b.top - 10 < h;
   pop.style.top = Math.round(Math.max(8, below ? Math.min(b.bottom + 10, innerHeight - h - 8) : b.top - 10 - h)) + 'px';
@@ -6574,9 +6594,9 @@ function tvTick() {
   tvTickAt = now;
   if (intent && !tuningTo && activeDeck()) tvListen += dt;
   if (!settings.tv.on && !tvAsked && tvListen >= TV_ASK_AFTER && settings.tvAsk !== 'nooit' && now >= settings.tvAsk
-    && $('#modal').hidden && $('#locPop').hidden && $('#helpPanel').hidden && $('#listAsk').hidden && $('#remoteCard').hidden && $('#gehoordPanel').hidden) tvAskShow();
+    && $('#modal').hidden && $('#locPop').hidden && $('#helpPanel').hidden && $('#listAsk').hidden && $('#remoteCard').hidden && $('#appCard').hidden && $('#gehoordPanel').hidden) tvAskShow();
   const rustMs = TV_FAST ? 20e3 : Number(settings.tv.rust) * 60e3;
-  if (!tvRest && tvFs() && settings.tv.rust !== 'uit' && !document.hidden && $('#modal').hidden && $('#tvAsk').hidden && $('#listAsk').hidden && $('#remoteCard').hidden && $('#gehoordPanel').hidden && now - tvIdleAt >= rustMs) tvRestSet(true);
+  if (!tvRest && tvFs() && settings.tv.rust !== 'uit' && !document.hidden && $('#modal').hidden && $('#tvAsk').hidden && $('#listAsk').hidden && $('#remoteCard').hidden && $('#appCard').hidden && $('#gehoordPanel').hidden && now - tvIdleAt >= rustMs) tvRestSet(true);
   if (tvRest && !document.hidden) tvRestRender(false);
 }
 
@@ -6600,10 +6620,66 @@ $('#tvKeyBox').addEventListener('keydown', e => {
 /* als app installeren: Chrome en Edge op de computer bieden dat aan zodra de site een manifest heeft */
 const tvIsApp = () => !!(window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches);
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); tvInstallEv = e; });
-window.addEventListener('appinstalled', () => { tvInstallEv = null; toast('Zenderhopper staat nu als app op deze computer. Zet hem in chrome://apps (rechtsklik) op Starten bij inloggen.'); });
+/* Op je beginscherm / Als app installeren, in het menu ⋯. Chrome en Edge (computer en Android) geven een eigen venster
+   (beforeinstallprompt); een iPhone kan dat niet, dan een kaart met de stappen. Gebruik je hem al als app, dan staat de
+   regel er niet. */
+const APP_OS = IOS ? 'iphone' : /Android/i.test(navigator.userAgent) ? 'android' : 'computer';
+const IPAD = IOS && (/iPad/.test(navigator.userAgent) || navigator.platform === 'MacIntel');
+let appFrom = 'tv', appDone = false, appBack = null;
+function appRow() {
+  const row = $('#morePop [data-act="app"]');
+  row.hidden = tvIsApp() || appDone;
+  $('[data-role="mpAppT"]', row).textContent = APP_OS === 'computer' ? 'Als app installeren' : 'Op je beginscherm';
+  $('[data-role="mpAppS"]', row).textContent = APP_OS === 'computer' ? 'Een eigen venster, zonder adresbalk' : 'Zenderhopper als app, met een eigen icoon';
+}
+const APP_SHARE = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="M8 7.5l4-4 4 4"/><path d="M6 11.5H5.5A1.5 1.5 0 0 0 4 13v6.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V13a1.5 1.5 0 0 0-1.5-1.5H18"/></svg>';
+const APP_PLUS = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
+const APP_CARD = {
+  iphone: { cap: 'Op je beginscherm', t: 'Zet Zenderhopper op je beginscherm', steps: [
+    ['Tik op Deel' + APP_SHARE, IPAD ? 'In Safari rechtsboven, naast het adres.' : 'In Safari onderaan (soms achter ⋯), in Chrome bovenin bij het adres.'],
+    ['Kies Zet op beginscherm' + APP_PLUS, 'Staat hij er niet bij? Schuif de rij met keuzes omhoog.'],
+    ['Tik op Voeg toe', '']] },
+  android: { cap: 'Op je startscherm', t: 'Zet Zenderhopper op je startscherm', steps: [
+    ['Tik op het menu ⋮ van je browser', 'Rechtsboven, of onderin bij Samsung Internet.'],
+    ['Kies App installeren', 'Of Toevoegen aan startscherm.']] },
+  computer: { cap: 'Als app installeren', t: 'Zenderhopper als app op je computer', na: 'Dan krijgt hij een eigen venster en een icoon in je taakbalk of Dock.', steps: [
+    ['In Chrome of Edge', 'Klik rechts in de adresbalk op het installeer-icoontje, of kies Installeren in het menu.'],
+    ['In Safari op een Mac', 'Kies Archief, Voeg toe aan Dock.']] }
+};
+function appCardOpen(btn) {
+  const c = APP_CARD[APP_OS], card = $('#appCard');
+  appBack = btn || null;
+  $('[data-role="appCap"]', card).textContent = c.cap;
+  $('#appT').textContent = c.t;
+  $('[data-role="appSteps"]', card).innerHTML = c.steps.map((x, i) => '<li><i aria-hidden="true">' + (i + 1) + '</i><span><b>' + x[0] + '</b>' + (x[1] ? '<small>' + x[1] + '</small>' : '') + '</span></li>').join('');
+  $('[data-role="appNa"]', card).textContent = c.na || 'Daarna open je Zenderhopper met zijn eigen icoon, als een app zonder adresbalk.';
+  card.hidden = false;
+  $('[data-app="klaar"]', card).focus({ preventScroll: true });
+}
+function appClose() {
+  const card = $('#appCard');
+  if (card.hidden) return;
+  card.hidden = true;
+  if (appBack && appBack.isConnected && appBack.getClientRects().length) appBack.focus({ preventScroll: true });
+  appBack = null;
+}
+$('#appCard').addEventListener('click', e => { if (e.target.closest('[data-app="klaar"]')) appClose(); });
+async function appGo(btn) {
+  if (tvIsApp()) { toast('Je gebruikt Zenderhopper al als app.'); return; }
+  if (!tvInstallEv) { appCardOpen(btn); return; }
+  appFrom = 'menu';
+  const ev = tvInstallEv; tvInstallEv = null;
+  try { ev.prompt(); const r = await ev.userChoice; if (r && r.outcome !== 'accepted') toast('Niet geïnstalleerd. Het kan later nog via het menu ⋯.'); } catch (err) { appCardOpen(btn); }
+}
+window.addEventListener('appinstalled', () => {
+  tvInstallEv = null; appDone = true;
+  toast(appFrom === 'tv' ? 'Zenderhopper staat nu als app op deze computer. Zet hem in chrome://apps (rechtsklik) op Starten bij inloggen.'
+    : APP_OS === 'computer' ? 'Zenderhopper staat nu als app op je computer, met een eigen venster.' : 'Zenderhopper staat nu op je startscherm, met een eigen icoon.');
+});
 async function tvInstall() {
   if (tvIsApp()) { toast('Je gebruikt Zenderhopper al als app.'); return; }
   if (!tvInstallEv) { toast('Installeren kan in Chrome of Edge op een computer: klik op het installeer-icoontje rechts in de adresbalk, of kies Installeren in het menu.'); return; }
+  appFrom = 'tv';
   const ev = tvInstallEv; tvInstallEv = null;
   try { ev.prompt(); const r = await ev.userChoice; if (r && r.outcome !== 'accepted') toast('Niet geïnstalleerd. Het kan later nog via deze knop of de adresbalk.'); } catch (err) {}
 }
@@ -6614,12 +6690,12 @@ document.addEventListener('keydown', e => {
   /* rustige stand: elke knop maakt alleen wakker */
   if (tvRest) { e.preventDefault(); e.stopImmediatePropagation(); tvRestSet(false); return; }
   /* een vraag-kaart (de tv-stand na 2 uur, of een zenderlijst uit een link): Esc = nee, pijltjes langs de knoppen */
-  const ask = [$('#tvAsk'), $('#listAsk'), $('#remoteCard'), $('#wkCard'), wkNight && wkRing ? $('#nachtklok') : null].find(x => x && !x.hidden);
+  const ask = [$('#tvAsk'), $('#listAsk'), $('#remoteCard'), $('#appCard'), $('#wkCard'), wkNight && wkRing ? $('#nachtklok') : null].find(x => x && !x.hidden);
   if (ask) {
     if (e.key === 'Escape') {
       e.preventDefault(); e.stopImmediatePropagation();
       if (ask.id === 'wkCard' || ask.id === 'nachtklok') return;   /* de wekker gaat niet weg met Esc: kies een knop */
-      if (ask.id === 'tvAsk') tvAskAnswer('nee'); else if (ask.id === 'remoteCard') rmClose(); else linkAnswer($('[data-listask="niet"]', ask) ? 'niet' : 'sluit');
+      if (ask.id === 'tvAsk') tvAskAnswer('nee'); else if (ask.id === 'remoteCard') rmClose(); else if (ask.id === 'appCard') appClose(); else linkAnswer($('[data-listask="niet"]', ask) ? 'niet' : 'sluit');
       return;
     }
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
@@ -6632,7 +6708,7 @@ document.addEventListener('keydown', e => {
   }
   if (!settings.tv.on || e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target;
-  if (t.closest && t.closest('input, select, textarea, [contenteditable], #tvKeyBox, #tvAsk, #listAsk, #sharePop, #remoteCard, #gehoordPanel, #wekkerPanel, #slaapPanel, #nachtklok')) return;
+  if (t.closest && t.closest('input, select, textarea, [contenteditable], #tvKeyBox, #tvAsk, #listAsk, #sharePop, #remoteCard, #appCard, #gehoordPanel, #wekkerPanel, #slaapPanel, #nachtklok')) return;
   if (!$('#modal').hidden || !$('#locPop').hidden || !$('#helpPanel').hidden || !$('#gehoordPanel').hidden || !$('#wekkerPanel').hidden || !$('#slaapPanel').hidden || wkNight) return;
   /* de eerste knop maakt het volle scherm echt schermvullend (dat mag de browser pas na een knop of klik) */
   if (view === 'fs' && tvWantFull && e.key !== 'Escape') {

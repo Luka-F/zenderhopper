@@ -41,6 +41,8 @@ In volledig scherm wordt de radio één grote draaiknop. Draai eraan, gebruik de
 
 Ben je ondertussen aan het werk, dan zet je de radio als kleine speler in een hoek van je scherm. Die blijft zweven, ook boven je andere vensters.
 
+Op je telefoon kan Zenderhopper ook gewoon een app zijn. Tik op ⋯ en kies Op je beginscherm, dan staat hij tussen je andere apps, met een eigen icoon en zonder adresbalk.
+
 ## Radio op de tv
 
 <img src="beelden/stuiteren.webp" alt="Een zwart scherm met de klok, de hoes en de titel van het nummer, die schuin naar een hoek glijden; in de hoek verschijnt een wit kader" width="800">
