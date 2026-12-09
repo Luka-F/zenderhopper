@@ -189,7 +189,7 @@ body.mode-shuffle .idcol{flex-basis:calc(420px + 52px + 14px)}
 .sleep-n{position:absolute;top:-5px;right:-7px;min-width:24px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--amber);color:var(--amber-dark);font:700 11px/20px var(--f-mono);text-align:center;box-shadow:0 0 0 2px #0D1013;pointer-events:none}
 .sleep-n[hidden]{display:none}
 /* het menu zelf: één voor de gewone weergave en volledig scherm, vast op het scherm naast de knop */
-.more-pop{position:fixed;z-index:70;width:min(300px,calc(100vw - 24px));max-height:calc(100vh - 16px);overflow-y:auto;box-sizing:border-box;padding:16px;border-radius:18px;background:#161B21;color:var(--lcd-ink);box-shadow:0 30px 60px -20px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,255,255,.12);display:flex;flex-direction:column;gap:10px;animation:zhFade .16s ease-out both}
+.more-pop{position:fixed;z-index:70;width:min(300px,calc(100vw - 24px));max-height:calc(100vh - 16px);overflow-y:auto;box-sizing:border-box;padding:16px;border-radius:18px;background:#161B21;color:var(--lcd-ink);box-shadow:0 30px 60px -20px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,255,255,.12);display:flex;flex-direction:column;gap:10px;animation:zhMenu .22s cubic-bezier(.2,.8,.2,1) both}
 .more-pop[hidden]{display:none}
 .mp-vol{display:none;align-items:center;gap:12px}
 .mp-vol input{flex:1;min-width:0;margin:0;accent-color:var(--amber);cursor:pointer}
@@ -596,7 +596,7 @@ body.mode-shuffle .row.off .row-name{color:var(--muted)}
 .cta{height:46px;padding:0 22px;border:0;border-radius:999px;background:var(--amber);color:var(--amber-dark);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
 .more-links{display:flex;flex-wrap:wrap;gap:4px 18px}
 /* Delen bij Mijn lijst: een venstertje onder de kop, rechts uitgelijnd en nooit breder dan de kop */
-.share-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:20;scroll-margin:16px 0 88px;width:min(460px,100%);box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--panel);box-shadow:0 24px 48px -20px rgba(0,0,0,.55);animation:zhFade .18s ease-out both}
+.share-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:20;scroll-margin:16px 0 88px;width:min(460px,100%);box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--panel);box-shadow:0 24px 48px -20px rgba(0,0,0,.55);animation:zhPop .24s cubic-bezier(.2,.8,.2,1) both;transform-origin:100% 0}
 .share-pop b{font:600 15px var(--f-body)}
 .share-row{display:flex;gap:8px}
 .share-row .field{flex:1;font:13px var(--f-mono)}
@@ -895,9 +895,21 @@ body.mini-floating .help-panel{bottom:314px}
 .loc-pop,.note-card{animation:zhPop .24s cubic-bezier(.2,.8,.2,1) both;transform-origin:20px 0}
 .help-panel,.mini.floating,.sheet{animation:zhRise .38s cubic-bezier(.2,.8,.2,1) both}
 .modal,.fs{animation:zhFade .3s ease-out both}
+@keyframes zhMenu{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+/* weggaan (zie zhLeave): een kopie die nog even wegglijdt; daarin speelt niets opnieuw af */
+.zh-ghost{pointer-events:none!important;animation:none!important}
+.zh-ghost *{animation:none!important;transition:none!important}
+/* Mijn lijsten: Ongedaan maken springt op, een naam wijzigen komt zacht in beeld */
+.lj-undo{animation:zhPop .24s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 0}
+.lj-prow.ed{animation:zhFade .2s ease-out both}
+#dockCount{display:inline-block}
 /* knoppen zakken een fractie in en veren terug */
-.play,.rbtn,.ghost,.btn,.round,.seg button,.src button,.chip-f,.cta,.solid,.outline,.rowplay,.switch,.tile-main,.tile-play,.loc-quick button,.loc-form button,.loc-geo,.note-primary,.note-secondary,.help-btn,.icon-dark,.x-btn{transition:transform .14s cubic-bezier(.3,1.4,.6,1),filter .14s,background .25s,color .25s,border-color .25s,opacity .2s}
-.play:active,.rbtn:active,.ghost:active,.btn:active,.round:active,.seg button:active,.src button:active,.chip-f:active,.cta:active,.solid:active,.outline:active,.rowplay:active,.switch:active,.tile-main:active,.tile-play:active,.loc-quick button:active,.loc-form button:active,.loc-geo:active,.note-primary:active,.note-secondary:active,.help-btn:active,.icon-dark:active,.x-btn:active{transform:translateY(1px) scale(.96);filter:brightness(.94);transition-duration:.06s}
+.play,.rbtn,.ghost,.btn,.round,.seg button,.src button,.chip-f,.cta,.solid,.outline,.rowplay,.switch,.tile-main,.tile-play,.loc-quick button,.loc-form button,.loc-geo,.note-primary,.note-secondary,.help-btn,.icon-dark,.x-btn,.lj-chip,.lj-mode,.lj-ic,.wk-opt,.wk-go,.gh-x,.gh-svc,.gh-foot button,.mp-item,.note-link,.linkbtn,.wk-klaar{transition:transform .14s cubic-bezier(.3,1.4,.6,1),filter .14s,background .25s,color .25s,border-color .25s,opacity .2s}
+.play:active,.rbtn:active,.ghost:active,.btn:active,.round:active,.seg button:active,.src button:active,.chip-f:active,.cta:active,.solid:active,.outline:active,.rowplay:active,.switch:active,.tile-main:active,.tile-play:active,.loc-quick button:active,.loc-form button:active,.loc-geo:active,.note-primary:active,.note-secondary:active,.help-btn:active,.icon-dark:active,.x-btn:active,.lj-chip:active,.lj-mode:active,.lj-ic:active,.wk-opt:active,.wk-go:active,.gh-x:active,.gh-svc:active,.gh-foot button:active,.note-link:active,.linkbtn:active,.wk-klaar:active{transform:translateY(1px) scale(.96);filter:brightness(.94);transition-duration:.06s}
+/* rijen in een menu of paneel: alleen even induiken, niet verschuiven */
+.mp-item:active,.lj-pick:active{transform:scale(.985);transition-duration:.06s}
+.lj-pick{transition:transform .14s cubic-bezier(.3,1.4,.6,1)}
+.pk-card:active{transform:translateY(-1px) scale(.97);transition-duration:.06s}
 /* voorkeuzetoetsen: drukknoppen die induiken, met een lampje dat warm aangloeit */
 .preset{box-shadow:0 1px 0 rgba(255,255,255,.06),0 4px 10px -6px rgba(0,0,0,.6);transition:transform .16s cubic-bezier(.3,1.4,.6,1),box-shadow .25s,background .3s,border-color .3s}
 .preset:active{transform:translateY(2px);box-shadow:inset 0 3px 9px rgba(0,0,0,.5);transition-duration:.06s}
@@ -3747,6 +3759,64 @@ const VIZ_HZ = [[40, 160], [160, 650], [650, 2800], [2800, 12000]], VIZ_N = VIZ_
 let vizRaf = 0, vizEls = [], vizLast = 0, vizRate = 0, vizBandBins = null, vizFocused = true;
 const vizLvl = [0, 0, 0, 0], vizMean = [null, null, null, null], vizDev = [3, 3, 3, 3];
 const REDUCED = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+/* ---------- beweging bij openen, sluiten en wisselen ----------
+   Panelen, menu's en kaarten verdwijnen niet in één klap: op het moment dat ze dichtgaan (hidden = true) zet zhLeave er
+   een kopie neer die nog even wegglijdt of vervaagt. Het echte element is meteen weg, dus alle code die naar hidden kijkt,
+   werkt zoals altijd. Lijsten die opengaan of wisselen komen rij voor rij binnen (zhStagger), en wat je net aanzette,
+   tikt even aan (zhTap). Niet bij Beweging Uit, niet bij minder beweging in het systeem en niet in een verborgen tab. */
+const zhCalm = () => settings.motion === 'uit' || !!(REDUCED && REDUCED.matches) || document.hidden || !Element.prototype.animate;
+const ZH_EASE_OUT = 'cubic-bezier(.4,0,1,1)', ZH_EASE_IN = 'cubic-bezier(.2,.8,.2,1)';
+function zhLeave(el) {
+  if (zhCalm() || !el.isConnected || !el.getClientRects().length) return;
+  const cs = getComputedStyle(el), base = cs.transform === 'none' ? '' : cs.transform + ' ', r = el.getBoundingClientRect(), cl = el.classList;
+  /* waar hij heen gaat: een paneel terug naar rechts of naar beneden (op een telefoon), een kaart omlaag, een menu krimpt */
+  let to = '', ms = 200;
+  if (cl.contains('gh-panel')) to = r.bottom >= innerHeight - 2 && r.left <= 2 ? 'translateY(48px)' : 'translateX(28px)';
+  else if (cl.contains('ask-card') || cl.contains('help-panel')) to = 'translateY(16px)';
+  else if (cl.contains('more-pop') || cl.contains('share-pop') || cl.contains('loc-pop') || cl.contains('note-card')) { to = 'scale(.95)'; ms = 150; }
+  const g = el.cloneNode(true);
+  g.inert = true; g.setAttribute('aria-hidden', 'true'); g.classList.add('zh-ghost');
+  for (const a of ['role', 'aria-modal', 'aria-labelledby', 'aria-describedby', 'aria-label']) g.removeAttribute(a);
+  /* wat de kopie niet vanzelf meekrijgt: hoe ver je had gescrold en wat er in een veld stond */
+  const src = [el, ...el.querySelectorAll('*')], top = src.map(x => x.scrollTop);
+  const dst = [g, ...g.querySelectorAll('*')];
+  dst.forEach((x, i) => { if (i && x.id) x.removeAttribute('id'); if (x.tagName === 'INPUT' || x.tagName === 'TEXTAREA') { x.value = src[i].value; x.checked = src[i].checked; } });
+  el.after(g);
+  top.forEach((t, i) => { if (t) dst[i].scrollTop = t; });
+  const frames = to ? [{ opacity: 1, transform: base || 'none' }, { opacity: 0, transform: base + to }] : [{ opacity: 1 }, { opacity: 0 }];
+  const a = g.animate(frames, { duration: ms, easing: ZH_EASE_OUT, fill: 'forwards' });
+  const sheet = cl.contains('modal') && g.querySelector('.sheet');
+  if (sheet) sheet.animate([{ transform: 'none' }, { transform: 'translateY(14px) scale(.985)' }], { duration: ms, easing: ZH_EASE_OUT, fill: 'forwards' });
+  const done = () => g.remove();
+  a.onfinish = done; a.oncancel = done; setTimeout(done, ms + 300);
+}
+/* elk paneel, menu en elke kaart: dichtgaan loopt via zhLeave */
+const zhHidden = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden');
+function zhWatch(el) {
+  Object.defineProperty(el, 'hidden', {
+    configurable: true,
+    get() { return zhHidden.get.call(this); },
+    set(v) { if (v && !zhHidden.get.call(this)) zhLeave(this); zhHidden.set.call(this, v); }
+  });
+}
+document.querySelectorAll('.gh-panel, .gh-scrim, .ask-card, .more-pop, .share-pop, .loc-pop, .note-card, .help-panel, .help-scrim, .modal').forEach(zhWatch);
+/* rij voor rij binnen, de eerste paar; de rest staat er meteen */
+function zhStagger(box, max = 14, step = 22) {
+  if (!box || zhCalm() || !box.getClientRects().length) return;
+  [...box.children].slice(0, max).forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+    { duration: 320, delay: i * step, easing: ZH_EASE_IN, fill: 'backwards' }));
+}
+/* even aantikken: wat je net koos */
+function zhTap(el) {
+  if (!el || zhCalm()) return;
+  el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.14)', offset: .4 }, { transform: 'scale(.96)', offset: .72 }, { transform: 'scale(1)' }],
+    { duration: 380, easing: 'ease-out' });
+}
+/* een heel scherm (Zenders kiezen, terug naar de radio) komt zacht omhoog */
+function zhScreen(el) {
+  if (!el || zhCalm()) return;
+  el.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: ZH_EASE_IN });
+}
 function vizMeasure(an, bins, now) {
   if (vizRate !== an.context.sampleRate || !vizBandBins) {
     vizRate = an.context.sampleRate;
@@ -4488,6 +4558,7 @@ function setRegion(r) {
   else { current = next; if (current) setBandFor(current); render(); }
   /* pas na render(): daar krijgt de gekozen knop aria-checked, en daar schuift het blokje naartoe */
   placeSeg(true, 'region');
+  zhStagger($('#list'));
   if (query.trim().length >= 2) searchDb();
   shareRefresh();   /* staat het Delen-venster open, dan de link van deze kant */
 }
@@ -4647,7 +4718,8 @@ function go(to) {
   closeModal();
   window.scrollTo(0, 0);
   render();
-  if (to === 'kiezen') setTimeout(() => $('#q').focus({ preventScroll: true }), 50);
+  zhScreen(to === 'kiezen' ? $('#screenKiezen') : $('#screenRadio'));
+  if (to === 'kiezen') { zhStagger($('#tiles'), 18, 18); setTimeout(() => $('#q').focus({ preventScroll: true }), 50); }
 }
 function enterFs() {
   closeVol(); moreClose(false);
@@ -4832,6 +4904,7 @@ $('#list').addEventListener('click', e => {
 $('#listToggle').addEventListener('click', () => {
   if (isNarrow()) settings.compactListOpen = !settings.compactListOpen; else settings.listOpen = !settings.listOpen;
   saveSettings(); renderList();
+  if (!$('#list').hidden) { zhStagger($('#ljRow'), 6, 30); zhStagger($('#list')); }
 });
 
 /* ---------- kant-en-klare lijsten ----------
@@ -4931,6 +5004,10 @@ function ljUse(r, id) {
 function ljSwitch(id) {
   if (!ljUse(ljR(), id)) return;
   ljRefresh();
+  zhStagger($('#list'));
+  zhTap($('#ljRow .lj-chip[aria-pressed="true"]'));
+  zhTap($('[data-role="ljCards"] .pk-card.in .badge'));
+  if (screen === 'kiezen') zhStagger($('#tiles'), 18, 16);
   const l = ljCur(), gone = settings.mode === 'shuffle' && intent && current && list.length && !list.some(st => st.id === current.id);
   toast(!list.length ? l.name + ' staat aan en is nog leeg. Zet er zenders in via Zenders kiezen.'
     : l.name + ' staat aan: ' + nZ(list.length) + '.' + (gone ? ' Bij de volgende wissel speelt er een zender uit.' : ''));
@@ -5053,6 +5130,7 @@ function ljOpen(btn, nieuw) {
   const p = $('#lijstPanel'); p.hidden = false;
   ljPanelRender();
   $('.gh-list', p).scrollTop = 0;
+  zhStagger($('[data-role="ljRows"]', p), 10, 30);
   if (nieuw) { $('[data-lj="naam"]', p).focus(); $('.lj-new', p).scrollIntoView({ block: 'nearest' }); }
   else $('[data-lj="sluit"]', p).focus({ preventScroll: true });
 }
@@ -5222,7 +5300,7 @@ $('#q').addEventListener('input', e => {
   dbTimer = setTimeout(searchDb, 450);
   renderKiezen();
 });
-$('#fams').addEventListener('click', e => { const b = e.target.closest('[data-fam]'); if (b) { fam = b.dataset.fam; renderKiezen(); } });
+$('#fams').addEventListener('click', e => { const b = e.target.closest('[data-fam]'); if (b && b.dataset.fam !== fam) { fam = b.dataset.fam; renderKiezen(); zhStagger($('#tiles'), 18, 16); } });
 function onTileClick(e) {
   const tile = e.target.closest('.tile[data-id]'); if (!tile) return;
   const act = e.target.closest('[data-act]')?.dataset.act;
@@ -5230,7 +5308,12 @@ function onTileClick(e) {
   const item = tile.dataset.src === 'db' ? dbResults.find(x => x.id === id) : (catById(id) || byId(id));
   if (!item) return;
   const inList = byId(id) || list.find(s => normUrl(s.url) === normUrl(item.url));
-  if (act === 'tile') { if (inList) removeFromList(inList.id); else addToList(item); }
+  if (act === 'tile') {
+    if (inList) removeFromList(inList.id); else addToList(item);
+    const t = $('.tile[data-id="' + CSS.escape(id) + '"]', e.currentTarget);
+    if (!inList && t) zhTap($('.badge', t));
+    zhTap($('#dockCount'));
+  }
   if (act === 'listen') {
     if (current && current.id === item.id && intent) { stop(); return; }
     playStation(inList || (catById(id) ? fromCatalog(catById(id), true) : makeCustom(Object.assign({}, item))));
@@ -6091,6 +6174,7 @@ function wkOpen(btn) {
   $('#wkScrim').hidden = false;
   const p = $('#wekkerPanel'); p.hidden = false;
   $('[data-role="wkBody"]', p).scrollTop = 0;
+  zhStagger($('.wk-rows', p), 8, 30);
   $('[data-wk="sluit"]', p).focus({ preventScroll: true });
 }
 function wkClose() {
@@ -6284,6 +6368,8 @@ function moreToggle(btn) {
   const below = innerHeight - b.bottom - 10 >= h || b.top - 10 < h;
   pop.style.top = Math.round(Math.max(8, below ? Math.min(b.bottom + 10, innerHeight - h - 8) : b.top - 10 - h)) + 'px';
   pop.style.left = Math.round(Math.max(12, Math.min(b.right - w, innerWidth - 12 - w))) + 'px';
+  pop.style.transformOrigin = Math.round(b.left + b.width / 2 - parseFloat(pop.style.left)) + 'px ' + (below ? '0' : '100%');
+  zhStagger(pop, 10, 18);
   btn.setAttribute('aria-expanded', 'true');
   $('.mp-gh', pop).focus({ preventScroll: true });   /* de bovenste keuze */
 }
@@ -6438,6 +6524,7 @@ function ghOpen(btn) {
   $('#ghScrim').hidden = false;
   const p = $('#gehoordPanel'); p.hidden = false;
   $('[data-role="ghList"]', p).scrollTop = 0;
+  zhStagger($('[data-role="ghList"]', p), 8, 30);
   $('[data-gh="sluit"]', p).focus({ preventScroll: true });
 }
 function ghClose() {
