@@ -19,13 +19,13 @@ Hij kiest willekeurig uit je lijst, maar speelt eerst alle zenders één keer af
 
 Liever gewoon één zender? Zet hem op Radio en hij blijft spelen.
 
-<img src="beelden/zenders-kiezen.jpg" alt="Het scherm Zenders kiezen: tegels van Nederlandse zenders met een vinkje bij de zenders in Mijn lijst, filters en een zoekveld bovenin">
+<img src="beelden/zenders-kiezen.jpg" alt="Het scherm Zenders kiezen: bovenin een zoekveld en filters, daaronder kant-en-klare lijsten als gekleurde kaarten, en tegels van Nederlandse zenders met een vinkje bij de zenders in Mijn lijst">
 
-*Tik op de zenders die je in je lijst wilt. Met de afspeelknop luister je eerst even.*
+*Begin met een kant-en-klare lijst, of tik op de zenders die je in je lijst wilt. Met de afspeelknop luister je eerst even.*
 
 ## Meer dan 100 zenders, en altijd die van jou erbij
 
-Er zitten 122 zenders in. 101 daarvan zijn Nederlands, van NPO, Qmusic en Radio 538 tot de regionale omroepen. 21 komen uit het buitenland, zoals Studio Brussel, BBC Radio 6 Music, FIP en KEXP. Staat jouw favoriet er niet tussen, dan zoek je hem op in een open database met tienduizenden zenders van over de hele wereld, of plak je zelf het adres van een stream.
+Er zitten 122 zenders in. 101 daarvan zijn Nederlands, van NPO, Qmusic en Radio 538 tot de regionale omroepen. 21 komen uit het buitenland, zoals Studio Brussel, BBC Radio 6 Music, FIP en KEXP. Weet je niet waar je moet beginnen, kies dan een kant-en-klare lijst, zoals Hits, Rock, Nederlandstalig of Rustig, en pas hem daarna aan. Staat jouw favoriet er niet tussen, dan zoek je hem op in een open database met tienduizenden zenders van over de hele wereld, of plak je zelf het adres van een stream.
 
 ## Een echte radio, met echte frequenties
 
@@ -49,9 +49,9 @@ Staat Zenderhopper op een tv of een computer die de hele dag aan is, zet dan de 
 
 ## Bedien hem met je telefoon
 
-<img src="beelden/telefoon.jpg" alt="Links de radio op de computer met de QR-code, rechts de telefoon die ermee verbonden is, met de hoes, de titel en grote knoppen">
+<img src="beelden/telefoon.jpg" alt="Links de radio op de computer met de QR-code, rechts de telefoon die ermee verbonden is, met de hoes, de titel, grote knoppen en Net gehoord">
 
-Speelt de radio op je computer of tv, scan dan de QR-code met je telefoon en je hebt meteen een afstandsbediening. Je wisselt van zender, pauzeert, regelt het volume, zet de slaaptimer en ziet wat er speelt. Het werkt via wifi en 4G, dus ook vanuit een andere kamer. Als je wilt, staan de knoppen zelfs op het vergrendelscherm van je telefoon. Ben je klaar, dan stop je de koppeling en werkt de oude code niet meer.
+Speelt de radio op je computer of tv, scan dan de QR-code met je telefoon en je hebt meteen een afstandsbediening. Je wisselt van zender, pauzeert, regelt het volume, zet de slaaptimer en ziet wat er speelt, en wat er net speelde. Het werkt via wifi en 4G, dus ook vanuit een andere kamer. Als je wilt, staan de knoppen zelfs op het vergrendelscherm van je telefoon. Ben je klaar, dan stop je de koppeling en werkt de oude code niet meer.
 
 ## Maak hem zoals jij wilt
 

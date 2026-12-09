@@ -401,6 +401,27 @@ body.mode-shuffle .row.off .row-name{color:var(--muted)}
 .tile-play svg{width:13px;height:13px;fill:#FFFFFF}
 .tile-play.live svg{fill:var(--amber-dark)}
 .section-h{margin:8px 0 0;font:700 20px/1.2 var(--f-display);letter-spacing:-.01em}
+/* kant-en-klare lijsten: kaarten met de zenders erop, in een rij die op een smal scherm opzij schuift */
+.pk{display:flex;flex-direction:column;gap:10px}
+.pk .section-h{margin:0}
+.pk-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(158px,1fr);gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin:-6px -6px 0;padding:6px 6px 8px}
+.pk-row::-webkit-scrollbar{display:none}
+.pk-card{position:relative;min-height:124px;scroll-snap-align:start;border:0;border-radius:20px;padding:12px 14px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;overflow:hidden;text-align:left;color:#FFFFFF;background:radial-gradient(120% 90% at 85% 0%,rgba(255,255,255,.22),transparent 55%),linear-gradient(150deg,var(--c),var(--c2));box-shadow:0 10px 24px -16px rgba(0,0,0,.45);transition:transform .18s ease,box-shadow .18s ease}
+.pk-card:hover{transform:translateY(-3px)}
+.pk-card:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.pk-card.in{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--amber),0 14px 28px -14px rgba(0,0,0,.5)}
+.pk-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pk-monos{display:flex;padding-left:7px}
+.pk-monos i{width:28px;height:28px;margin-left:-7px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--m);color:#FFFFFF;font:800 8.5px var(--f-display);font-style:normal;white-space:nowrap;overflow:hidden;box-shadow:0 0 0 2px rgba(10,12,14,.35),inset 0 0 0 1px rgba(255,255,255,.2)}
+.pk-monos i.n{background:rgba(0,0,0,.32);font:600 10px var(--f-mono)}
+.pk-card .badge{width:24px;height:24px}
+.pk-card:not(.in) .badge{display:none}
+.pk-card.in .badge{background:var(--amber);border-color:var(--amber);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.pk-card.in .badge .chk{display:block}
+.pk-card .badge .plus{display:none}
+.pk-name{display:block;font:700 18px/1.1 var(--f-display);letter-spacing:-.015em}
+.pk-name.long{font-size:16px}
+.pk-sub{display:block;margin-top:4px;font:11px/1.35 var(--f-mono);color:rgba(255,255,255,.84)}
 .section-p{margin:0;font-size:14px;color:var(--muted)}
 .db-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
 .select{height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
@@ -1448,6 +1469,14 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
     <div class="chips" role="group" aria-label="Filter op zendergroep" id="fams"></div>
   </div>
 
+  <section class="pk" id="pkSection" aria-labelledby="pkTitle" hidden>
+    <div>
+      <h2 class="section-h" id="pkTitle">Kant-en-klare lijsten</h2>
+      <p class="section-p">Snel een begin voor je smaak. Je kiest daarna of hij Mijn lijst vervangt of erbij komt.</p>
+    </div>
+    <div class="pk-row" id="pkRow"></div>
+  </section>
+
   <div class="tiles" id="tiles"></div>
   <div class="empty" id="tilesEmpty" hidden>Geen zender gevonden. Kijk hieronder bij de zoekresultaten.</div>
 
@@ -1629,7 +1658,7 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
     <button class="note-link" type="button" data-tvask="nooit">Vraag het niet meer</button>
   </div>
 </div>
-<!-- een zenderlijst uit een link (Delen bij Mijn lijst): vervangen, toevoegen of niet; daarna nog even ongedaan maken -->
+<!-- een zenderlijst uit een link (Delen bij Mijn lijst) of een kant-en-klare lijst (Zenders kiezen): vervangen, toevoegen of niet; daarna nog even ongedaan maken -->
 <div class="ask-card" id="listAsk" role="dialog" aria-labelledby="listAskT" aria-describedby="listAskD" hidden>
   <div class="ask-cap" data-role="listAskCap">Zenderlijst ontvangen</div>
   <b id="listAskT"></b>
@@ -1756,7 +1785,7 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
       <dt>Frequenties</dt><dd><span data-role="helpMasts">83</span> zendmasten uit het Antenneregister van de RDI. Per zender kiest de site de mast die jij het best ontvangt.</dd>
       <dt>Locatie</dt><dd>Woonplaatsen en postcodes via PDOK (Kadaster). Standaard Amsterdam.</dd>
       <dt>Zenders</dt><dd>Lijsten van nederland.fm en radio.nl, plus de open database van radio-browser.info.</dd>
-      <dt>Privacy</dt><dd>Je lijst, je instellingen en wat je hoorde blijven in je eigen browser. Geen account, geen tracking. We tellen alleen anoniem hoeveel mensen per land de site openen en luisteren: zonder cookies en zonder je IP-adres te bewaren.</dd>
+      <dt>Privacy</dt><dd>Je lijst, je instellingen en wat je hoorde blijven in je eigen browser; koppel je je telefoon, dan gaat wat er speelt en wat je hoorde alleen daarheen, en onderweg wordt niets bewaard. Geen account, geen tracking. We tellen alleen anoniem hoeveel mensen per land de site openen en luisteren: zonder cookies en zonder je IP-adres te bewaren.</dd>
       <dt>Gebouwd met</dt><dd>HTML, CSS en JavaScript zonder framework, op GitHub Pages.</dd>
     </dl>
     <div class="help-foot">
@@ -4462,6 +4491,76 @@ $('#listToggle').addEventListener('click', () => {
   saveSettings(); renderList();
 });
 
+/* ---------- kant-en-klare lijsten ----------
+   Een begin voor je smaak, bovenaan Zenders kiezen (zolang je niet zoekt of filtert). Tik je op een lijst, dan krijg je
+   dezelfde vraag als bij een gedeelde lijst: Vervangen of Toevoegen, en daarna nog even Ongedaan maken (zie linkDraw).
+   Alle zenders van een lijst gaan in de rotatie. Bij Nieuws en sport komt je eigen regionale omroep erbij, als je je
+   plaats hebt gekozen: die van de provincie van de dichtstbijzijnde plaats (Zuid-Holland: Omroep West in het noorden,
+   Rijnmond in het zuiden). Een code die niet (meer) in de catalogus staat, slaan we stil over. */
+const PRESETS = {
+  nl: [
+    { id: 'hits', name: 'Hits', sub: 'De hits van nu', c: '#C0263E', c2: '#174C80', ids: ['538', 'q', 'sky', '3fm', 'slam', '538t50', 'qmusic-top-40', 'sky-radio-hits'] },
+    { id: 'nieuws', name: 'Nieuws en sport', sub: 'Nieuws, gesprekken en sport', c: '#3E5A78', c2: '#3F4A22', ids: ['r1', 'bnr', 'gpr-sportradio'], regio: true },
+    { id: 'rock', name: 'Rock', sub: 'Van classic rock tot metal', c: '#8A2E2E', c2: '#1E1E1E', ids: ['arrow', 'kink', 'ver', 'veronica-rock-radio', 'arrow-blues-rock', 'kink-90-s', 'kink-distortion'] },
+    { id: 'dance', name: 'Dance', sub: 'House, dance en eurodance', c: '#B02773', c2: '#2E3384', ids: ['slam', '538dd', 'slamns', 'slam-mixmarathon', '538-ibiza', 'funx-fissa', 'decibel-eurodance', 'deep-radio'] },
+    { id: 'nl', name: 'Nederlandstalig', sub: 'Alleen Nederlandse muziek', c: '#B5801A', c2: '#8A3F34', ids: ['nl', '100-nl-non-stop', 'npo-sterren-nl', 'radio-noordzee', 'radionl', '100-nl-90s-00s', '100-nl-70s-80s'] },
+    { id: 'classics', name: 'Terug in de tijd', sub: 'De jaren 60 tot en met 00', c: '#6B3590', c2: '#2F3D8C', ids: ['joe', 'r10', 'r5', 'r1060', 'r1080', 'r1090', 'veronica-beste-80s', 'qmusic-90s-00s', '538-greatest-hits'] },
+    { id: 'rustig', name: 'Rustig', sub: 'Soul, jazz en klassiek', c: '#3D7296', c2: '#4A2F63', ids: ['sub', 'sublime-jazz', 'sublime-sunday-chill', 'radio-10-soul-jazz', 'sky-radio-smooth-hits', 'klas', 'classicnl', 'candlelight-radio'] }
+  ],
+  int: [
+    { id: 'hits', name: 'Hits', sub: 'De hits van België tot Italië', c: '#D4357A', c2: '#175F86', ids: ['i-mnm', 'i-1live', 'i-bbc1', 'i-qbe', 'i-swr3', 'i-bayern3', 'i-rai2'] },
+    { id: 'alt', name: 'Alternatief', sub: 'Indie, rock en nieuwe muziek', c: '#C8102E', c2: '#174F49', ids: ['i-stubru', 'i-bbc6', 'i-kexp', 'i-rne3', 'i-absolute'] },
+    { id: 'ontdek', name: 'Ontdekken', sub: 'Eclectisch, van jazz tot groove', c: '#C2185B', c2: '#3E3270', ids: ['i-fip', 'i-paradise', 'i-kcrw', 'i-nova', 'i-swissjazz'] },
+    { id: 'nieuws', name: 'Nieuws en praat', sub: 'In het Vlaams, Duits en Frans', c: '#3B4A5A', c2: '#173B6B', ids: ['i-vrt1', 'i-wdr2', 'i-inter'] }
+  ]
+};
+/* de regionale omroep per provincie (de codes uit de plaatsenlijst) */
+const REGIO = { GR: 'rtv-noord', FR: 'omrop-frysl-n', DR: 'rtv-drenthe', OV: 'rtv-oost', GD: 'omroep-gelderland', FL: 'omroep-flevoland',
+  UT: 'rtv-utrecht', NH: 'nh-radio', ZL: 'omroep-zeeland', NB: 'omroep-brabant', LB: 'l1-limburg' };
+const pkSide = () => settings.region === 'int' ? 'int' : 'nl';
+function presetRegio() {
+  const l = settings.myLoc;
+  if (!l) return null;
+  let best = null, bd = 40;   /* verder dan 40 km van elke plaats: dan wonen we niet in Nederland */
+  for (const p of D.places) { const d = distKm(l.lat, l.lon, p[2], p[3]); if (d < bd) { bd = d; best = p; } }
+  if (!best) return null;
+  return catById(best[1] === 'ZH' ? (best[2] >= 51.98 ? 'omroep-west' : 'rijnmond') : REGIO[best[1]]) || null;
+}
+function presetList(p) {
+  const out = p.ids.map(catById).filter(Boolean);
+  const reg = p.regio && presetRegio();
+  if (reg) out.push(reg);
+  return out.map(c => fromCatalog(c, true));
+}
+const sameSet = (a, b) => a.length === b.length && a.every(s => b.some(x => x.id === s.id));
+function pkHTML(p) {
+  const l = presetList(p), inUse = sameSet(l, list);
+  /* vier verschillende rondjes: drie keer SL zegt niets */
+  const show = l.filter((s, i) => l.findIndex(x => x.mono === s.mono) === i).slice(0, 4), rest = l.length - show.length;
+  const lw = Math.max.apply(null, p.name.split(' ').map(w => w.length));
+  const label = 'Kant-en-klare lijst ' + p.name + ': ' + nZ(l.length) + ', ' + listNames(l) + '.' + (inUse ? ' Dit is nu Mijn lijst.' : '');
+  return '<button type="button" class="pk-card' + (inUse ? ' in' : '') + '" data-preset="' + esc(p.id) + '" style="--c:' + p.c + ';--c2:' + p.c2 + '" aria-label="' + esc(label) + '">'
+    + '<span class="pk-top"><span class="pk-monos" aria-hidden="true">' + show.map(s => '<i style="--m:' + esc(s.color) + '">' + esc(s.mono) + '</i>').join('') + (rest > 0 ? '<i class="n">+' + rest + '</i>' : '') + '</span>'
+    + '<span class="badge" aria-hidden="true">' + ICON_PLUS + ICON_CHECK + '</span></span>'
+    + '<span><span class="pk-name' + (lw >= 13 ? ' long' : '') + '">' + esc(p.name) + '</span><span class="pk-sub">' + nZ(l.length) + ' · ' + esc(p.sub) + '</span></span></button>';
+}
+function renderPresets(q) {
+  const ps = PRESETS[pkSide()] || [], sec = $('#pkSection');
+  sec.hidden = !!q || fam !== 'Alle zenders' || !ps.length;
+  if (sec.hidden) return;
+  const html = ps.map(pkHTML).join(''), row = $('#pkRow');
+  if (row.dataset.h !== html) { row.innerHTML = html; row.dataset.h = html; }   /* niet elke keer opnieuw: dan blijft de rij staan waar je hem heen schoof */
+}
+$('#pkRow').addEventListener('click', e => {
+  const b = e.target.closest('[data-preset]'); if (!b) return;
+  const r = pkSide(), p = (PRESETS[r] || []).find(x => x.id === b.dataset.preset); if (!p) return;
+  const l = presetList(p);
+  if (!l.length) return;
+  if (sameSet(l, list)) { toast('Mijn lijst is al de lijst ' + p.name + '.'); return; }
+  linkIn = { [r]: { list: l, unknown: 0 } }; linkUndo = null; linkFrom = p;
+  linkDraw('vraag');
+});
+
 /* ---------- Zenders kiezen ---------- */
 let fam = 'Alle zenders', query = '', dbResults = [], dbState = 'idle', dbTimer = null, dbToken = 0;
 function tileHTML(item, inList, src) {
@@ -4485,7 +4584,11 @@ function renderKiezen() {
   const hasEigen = list.some(s => s.custom);
   $('#fams').innerHTML = (settings.region === 'int' ? INT_FAMS : FAMS).filter(f => (f !== 'Eigen' || hasEigen) && (f !== 'Regionaal' || settings.source === 'alles')).map(f => '<button type="button" class="chip-f" data-fam="' + esc(f) + '" aria-pressed="' + (f === fam) + '">' + esc(f) + '</button>').join('');
   const inListIds = new Set(list.map(s => s.id));
-  const items = srcSet().concat(list.filter(s => s.custom)).filter(x =>
+  renderPresets(q);
+  /* ook zenders uit Mijn lijst die buiten de gekozen bron vallen (Alle zenders terwijl je Nederland.FM toont),
+     bijvoorbeeld uit een kant-en-klare of gedeelde lijst: anders zou je ze hier niet terugvinden */
+  const srcIds = new Set(srcSet().map(c => c.id));
+  const items = srcSet().concat(list.filter(s => s.custom || !srcIds.has(s.id))).filter(x =>
     (fam === 'Alle zenders' || (fam === 'Mijn lijst' ? inListIds.has(x.id) : x.fam === fam)) &&
     (!q || (x.name + ' ' + x.genre + ' ' + x.fam).toLowerCase().includes(q)));
   $('#tiles').innerHTML = items.map(x => tileHTML(x, inListIds.has(x.id), 'cat')).join('');
@@ -4722,7 +4825,7 @@ $('#shareUrl').addEventListener('focus', e => e.target.select());
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#sharePop, #shareBtn')) shareClose(); });
 
 /* ontvangen: de link lezen, vragen wat ermee moet, en nog even ongedaan kunnen maken */
-let linkIn = null, linkUndo = null, linkT = null;
+let linkIn = null, linkUndo = null, linkT = null, linkFrom = null;   /* linkFrom: de kant-en-klare lijst, als hij daarvandaan komt */
 function listLinkCheck() {
   if (!/^#lijst=/.test(location.hash)) return;
   /* alleen het geldige begin: een punt of haakje dat er bij het plakken uit een bericht achter kwam, telt niet mee */
@@ -4739,7 +4842,7 @@ function listLinkCheck() {
   const sides = Object.keys(inc);
   if (!sides.length) { toast('Die link naar een zenderlijst kon ik niet lezen. Maak hem opnieuw met Delen bij Mijn lijst.'); return; }
   if (sides.every(r => sameList(inc[r].list, sideList(r)))) { toast('Deze zenderlijst staat hier al.'); return; }
-  linkIn = inc; linkUndo = null;
+  linkIn = inc; linkUndo = null; linkFrom = null;
   if (tvRest) tvRestSet(false);
   $('#tvAsk').hidden = true;
   linkDraw('vraag');
@@ -4748,7 +4851,15 @@ function linkDraw(state, msg) {
   const box = $('#listAsk');
   const btn = (a, cls, label) => '<button class="' + cls + '" type="button" data-listask="' + a + '">' + label + '</button>';
   clearTimeout(linkT);
-  if (state === 'vraag') {
+  if (state === 'vraag' && linkFrom) {
+    const l = linkIn[Object.keys(linkIn)[0]].list;
+    $('[data-role="listAskCap"]', box).textContent = 'Kant-en-klare lijst';
+    $('#listAskT').textContent = 'Lijst ' + linkFrom.name + ' gebruiken?';
+    $('#listAskD').textContent = nZ(l.length) + ': ' + listNames(l) + '.'
+      + (linkFrom.regio && !settings.myLoc ? ' Kies je plaats op de radio, dan komt je regionale omroep erbij.' : '')
+      + ' Vervangen maakt Mijn lijst gelijk aan deze lijst; Toevoegen zet er alleen de zenders bij die er nog niet in staan.';
+    $('[data-role="listAskBtns"]', box).innerHTML = btn('vervang', 'note-primary', 'Vervangen') + btn('voegtoe', 'note-secondary', 'Toevoegen') + btn('niet', 'note-link', 'Niet nu');
+  } else if (state === 'vraag') {
     const sides = Object.keys(linkIn), unk = sides.reduce((n, r) => n + linkIn[r].unknown, 0);
     $('[data-role="listAskCap"]', box).textContent = 'Zenderlijst ontvangen';
     $('#listAskT').textContent = 'Wil je deze lijst hier gebruiken?';
@@ -4773,7 +4884,7 @@ function linkRefresh() { bag = []; dialCache = null; if (current) current = byId
 function linkAnswer(a) {
   const box = $('#listAsk');
   if (a === 'niet' || a === 'sluit') {
-    clearTimeout(linkT); box.hidden = true; linkIn = null; linkUndo = null;
+    clearTimeout(linkT); box.hidden = true; linkIn = null; linkUndo = null; linkFrom = null;
     if (a === 'niet') toast('Mijn lijst is niet veranderd.');
     return;
   }
@@ -4803,13 +4914,13 @@ function linkAnswer(a) {
   }
   const counts = sides.length > 1 ? 'is vervangen: ' + sides.map(r => SIDE_NAME[r] + ' ' + nZ(linkIn[r].list.length)).join(', ')
     : (sides[0] === 'int' ? 'Internationaal ' : '') + 'is vervangen: ' + nZ(linkIn[sides[0]].list.length);
-  const other = linkIn[settings.region] ? null : sides[0];
-  linkIn = null;
-  if (a === 'voegtoe' && !added) { box.hidden = true; toast('Alle zenders uit de link stonden al in Mijn lijst.'); return; }
+  const other = linkIn[settings.region] ? null : sides[0], from = linkFrom;
+  linkIn = null; linkFrom = null;
+  if (a === 'voegtoe' && !added) { box.hidden = true; toast(from ? 'Alle zenders uit de lijst ' + from.name + ' stonden al in Mijn lijst.' : 'Alle zenders uit de link stonden al in Mijn lijst.'); return; }
   linkUndo = { lists: before, region: settings.region };
   if (other) setRegion(other);   /* de link had alleen de andere kant: laat die meteen zien */
   linkRefresh();
-  linkDraw('klaar', a === 'vervang' ? 'Mijn lijst ' + counts + '.' : nZ(added) + ' toegevoegd aan Mijn lijst.');
+  linkDraw('klaar', a === 'vervang' ? (from ? 'Mijn lijst is nu de lijst ' + from.name + ': ' + nZ(sideList(sides[0]).length) + '.' : 'Mijn lijst ' + counts + '.') : nZ(added) + ' toegevoegd aan Mijn lijst.');
 }
 window.addEventListener('hashchange', listLinkCheck);   /* link geplakt in een tabblad waar de radio al openstond */
 /* een ander venster van de radio heeft Mijn lijst veranderd: die lijst overnemen */
@@ -5126,6 +5237,22 @@ function ghNote(st, e, now) {
 function ghRefresh() {
   if (!$('#morePop').hidden) ghMenu();
   if (!$('#gehoordPanel').hidden) ghRender();
+  ghPush();
+}
+/* naar de telefoon (Bedienen met je telefoon): de laatste nummers, zoveel als in één bericht past (de kamer in de Worker
+   neemt hooguit 4096 tekens aan; met hoes zijn dat er zo'n 12). Alleen als er een telefoon verbonden is en er iets
+   veranderd is; bij een nieuwe telefoon en bij 'hallo' (de telefoon komt terug in beeld) altijd */
+let ghSent = '';
+function ghPush(force) {
+  if (!rmWs || rmWs.readyState !== 1 || !rmTel) return;
+  const cut = (v, n) => String(v || '').slice(0, n);
+  const o = { t: 'gehoord', n: ghList.length, nu: ghIsNow(ghList[0], ghHearing()),
+    l: ghList.slice(0, 16).map(x => ({ n: cut(x.n, 40), c: x.c, m: cut(x.m, 4), t: cut(x.t, 100), a: cut(x.a, 100), at: x.at, to: x.to, cv: cut(x.cv, 300), ap: cut(x.ap, 20), sp: cut(x.sp, 40) })) };
+  let s = JSON.stringify(o);
+  while (s.length > 3900 && o.l.length) { o.l.pop(); s = JSON.stringify(o); }
+  if (!force && s === ghSent) return;
+  ghSent = s;
+  try { rmWs.send(s); } catch (e) {}
 }
 const ghNum = n => n + (n === 1 ? ' nummer' : ' nummers');
 const ghHm = t => new Date(t).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
@@ -5203,7 +5330,7 @@ $('#gehoordPanel').addEventListener('click', e => {
   if (b.dataset.gh === 'sluit') { ghClose(); return; }
   /* wissen: alles behalve het nummer dat nu speelt */
   ghList = ghIsNow(ghList[0], ghHearing()) ? ghList.slice(0, 1) : [];
-  ghSave(); ghRender(); ghMenu();
+  ghSave(); ghRender(); ghMenu(); ghPush();
   $('[data-gh="sluit"]').focus({ preventScroll: true });
   toast('Net gehoord is gewist.');
 });
@@ -5225,7 +5352,8 @@ $('#gehoordPanel').addEventListener('keydown', e => {
 /* ---------- bedienen met je telefoon ----------
    Bedienen met je telefoon (in het menu ⋯ bij de speler) maakt een koppelcode en laat een QR-code en een link zien. De telefoon opent
    bedien.html met die code en praat via een kamertje in de Worker (worker/src/kamer.js) met deze radio: spelen of
-   pauze, vorige of volgende zender (zoals ← → op de afstandsbediening), volume. De radio stuurt terug wat er speelt,
+   pauze, vorige of volgende zender (zoals ← → op de afstandsbediening), volume. De radio stuurt terug wat er speelt
+   (en de laatste nummers van Net gehoord, zie ghPush),
    maar alleen zolang er een telefoon verbonden is en alleen als het veranderd is. De code blijft bewaard: bij het
    openen verbindt de radio vanzelf weer, zodat de telefoon het later ook nog doet. Koppeling stoppen gooit de code weg;
    een oude link of QR-code werkt dan niet meer. Staat dezelfde radio in twee vensters open, dan is het venster dat
@@ -5396,7 +5524,7 @@ function rmMsg(s) {
   if (s === 'pong') return;
   let m; try { m = JSON.parse(s); } catch (e) { return; }
   if (!m || typeof m !== 'object') return;
-  if (m.t === 'tel') { rmTel = Math.max(0, Number(m.n) || 0); rmUi(); rmSend(true); return; }
+  if (m.t === 'tel') { rmTel = Math.max(0, Number(m.n) || 0); rmUi(); rmSend(true); ghPush(true); return; }
   if (m.t !== 'cmd') return;
   if (m.c === 'toggle') toggle();
   else if (m.c === 'next' || m.c === 'prev') step(m.c === 'next' ? 1 : -1);
@@ -5404,6 +5532,7 @@ function rmMsg(s) {
   else if (m.c === 'sleep') { if (typeof m.m === 'number') sleepPick(m.m); else sleepNext(); }
   else if (m.c !== 'hallo') return;
   setTimeout(() => rmSend(true), 60);
+  if (m.c === 'hallo') ghPush(true);
 }
 /* wat de telefoon laat zien; hoes en logo alleen via https (de bedienpagina is https) */
 function rmStatus() {
