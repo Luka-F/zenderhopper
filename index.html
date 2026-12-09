@@ -177,8 +177,9 @@ body.mode-shuffle .idcol{flex-basis:calc(420px + 52px + 14px)}
 @keyframes zhVolL{from{clip-path:inset(0 0 0 calc(100% - var(--vb)) round 999px)}to{clip-path:inset(0 0 0 0 round 999px)}}
 /* op de grote radio staat het knopje links van de afspeelknop, daar is ruimte om uit te schuiven */
 .trow .volw{order:-1}
-/* Meer (⋯): slaaptimer en bedienen met je telefoon achter één knop, zodat de rij rustig blijft.
-   Loopt de slaaptimer, dan wordt de knop een amber maantje met de minuten die nog over zijn */
+/* Meer (⋯): net gehoord, slaaptimer, wekker, nachtklok en bedienen met je telefoon achter één knop, zodat de rij rustig
+   blijft. Loopt de slaaptimer, dan wordt de knop een amber maantje met de minuten die nog over zijn; staat er een wekker
+   aan, dan heeft hij een amber stipje */
 .morebtn{position:relative}
 .morebtn .mb-moon,.morebtn.sleep-on .mb-dots{display:none}
 .morebtn.sleep-on .mb-moon{display:block}
@@ -189,14 +190,6 @@ body.mode-shuffle .idcol{flex-basis:calc(420px + 52px + 14px)}
 /* het menu zelf: één voor de gewone weergave en volledig scherm, vast op het scherm naast de knop */
 .more-pop{position:fixed;z-index:70;width:min(300px,calc(100vw - 24px));max-height:calc(100vh - 16px);overflow-y:auto;box-sizing:border-box;padding:16px;border-radius:18px;background:#161B21;color:var(--lcd-ink);box-shadow:0 30px 60px -20px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,255,255,.12);display:flex;flex-direction:column;gap:10px;animation:zhFade .16s ease-out both}
 .more-pop[hidden]{display:none}
-.mp-head{display:flex;align-items:center;gap:9px;font-size:15px}
-.mp-head svg{flex:none;color:var(--lcd-muted)}
-.mp-head.on svg,.mp-left{color:var(--amber)}
-.mp-left{margin-left:auto;font:600 13px var(--f-mono)}
-.mp-chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.mp-chips button{height:40px;padding:0;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--lcd-ink);font:600 14px var(--f-mono)}
-.mp-chips button:hover{background:rgba(255,255,255,.12)}
-.mp-chips button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:var(--amber-dark)}
 .mp-vol{display:none;align-items:center;gap:12px}
 .mp-vol input{flex:1;min-width:0;margin:0;accent-color:var(--amber);cursor:pointer}
 .mp-vol .mp-vol-ic{flex:none;color:var(--lcd-muted)}
@@ -205,7 +198,6 @@ body.mode-shuffle .idcol{flex-basis:calc(420px + 52px + 14px)}
 body.ios .mp-vol .volbtn{display:grid}
 body.ios .mp-ios{display:block;font-size:13px;line-height:1.4;color:var(--lcd-muted)}
 @media (hover:none) and (pointer:coarse){ .mp-key{display:none} }
-.mp-note{margin:0;font-size:13px;line-height:1.4;color:var(--lcd-muted)}
 .mp-sep{height:1px;margin:2px 0;background:rgba(255,255,255,.1)}
 .mp-item{display:flex;align-items:center;gap:12px;width:100%;padding:8px;margin:0 -8px;width:calc(100% + 16px);border:0;border-radius:12px;background:none;color:var(--lcd-ink);text-align:left}
 .mp-item:hover{background:rgba(255,255,255,.07)}
@@ -271,6 +263,133 @@ body.ios .mp-ios{display:block;font-size:13px;line-height:1.4;color:var(--lcd-mu
 @media (max-width:720px){
   .gh-panel{top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;max-height:85vh;max-height:85dvh;border-radius:22px 22px 0 0;animation-name:zhGhUp;padding-bottom:env(safe-area-inset-bottom)}
   .gh-grab{display:block;width:40px;height:5px;margin:10px auto 0;border-radius:999px;background:rgba(255,255,255,.22)}
+}
+/* Wekker en slaaptimer: elk een eigen paneel, net als Net gehoord (gh-panel, gh-scrim, gh-head, gh-list, gh-foot), met
+   knoppen en schakelaars in dezelfde stijl. Het menu ⋯ heeft er een regel voor, plus de knop Nachtklok */
+.mp-item .mp-grow{flex:1}
+.mp-item .mp-chev{margin-left:auto;color:var(--lcd-muted)}
+.mp-item.on > svg:first-child{color:var(--amber)}
+.wk-dot{position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 2px #0D1013;pointer-events:none}
+.wk-dot[hidden],.morebtn.sleep-on .wk-dot{display:none}
+.wk-chip{display:inline-flex;align-items:center;gap:6px;color:var(--amber)}
+.wk-chip svg{flex:none}
+.wk-chip[hidden]{display:none}
+.switch[aria-checked="true"]{background:var(--amber)}
+.switch[aria-checked="true"]::after{left:21px}
+.gh-foot .wk-klaar{flex:none;margin-left:auto;height:40px;padding:0 20px;border:0;background:var(--amber);color:var(--amber-dark);font-size:14px}
+.gh-foot .wk-klaar:hover{background:#FFB43D}
+.ios-only{display:none}
+body.ios .ios-only{display:block}
+body.ios .no-ios{display:none}
+.wk-body{padding:4px 22px 18px;display:flex;flex-direction:column;gap:20px}
+.wk-grp{display:flex;flex-direction:column;gap:10px;margin:0}
+.wk-cap{font:600 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--lcd-muted)}
+.wk-small{margin:0;font-size:12.5px;line-height:1.4;color:var(--lcd-muted)}
+.wk-next{font-size:14px;line-height:1.4;color:var(--lcd-muted)}
+.wk-next.on{color:#E3D7C3}
+.wk-rows{display:flex;flex-direction:column;gap:8px}
+.wk-row{display:flex;align-items:center;gap:10px;padding:4px 14px 4px 4px;border-radius:16px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.wk-row.on{background:rgba(244,162,30,.06);box-shadow:inset 0 0 0 1px rgba(244,162,30,.28)}
+.wk-edit{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding:10px 12px;border:0;border-radius:12px;background:none;color:var(--lcd-ink);text-align:left;font:inherit}
+.wk-edit:hover{background:rgba(255,255,255,.06)}
+.wk-top{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.wk-t{font:500 34px/1 var(--f-mono);letter-spacing:-.03em;color:var(--lcd-dim)}
+.wk-row.on .wk-t{color:var(--lcd-ink)}
+.wk-when{font-size:12.5px;color:var(--lcd-dim)}
+.wk-row.on .wk-when.ok{color:var(--amber)}
+.wk-sub{font-size:13px;line-height:1.35;color:var(--lcd-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-add{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:14px;border:1px dashed rgba(255,255,255,.25);background:none;color:var(--lcd-ink);font:600 14px var(--f-body);transition:border-color .15s}
+.wk-add:hover{border-color:rgba(244,162,30,.55)}
+.wk-add svg{color:var(--amber)}
+.wk-note{display:flex;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);font-size:13px;line-height:1.45;color:var(--lcd-soft)}
+.wk-note svg{flex:none;margin-top:1px;color:var(--lcd-muted)}
+.wk-back{display:inline-flex;align-items:center;gap:4px;margin:-4px 0 6px -4px;padding:4px 8px 4px 2px;border:0;border-radius:8px;background:none;color:var(--amber);font:600 14px var(--f-body)}
+.wk-back[hidden]{display:none}
+.wk-back:hover{background:rgba(244,162,30,.1)}
+.wk-timerow{display:flex;align-items:center;gap:14px}
+.wk-time{flex:1;min-width:0;height:76px;box-sizing:border-box;padding:0 14px;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#C9CED4;color-scheme:dark;font:500 46px var(--f-mono);letter-spacing:-.04em}
+.wk-time.on{border-color:rgba(244,162,30,.5);color:var(--amber)}
+.wk-in{font-size:14px;line-height:1.4;color:var(--lcd-muted)}
+.wk-in.on{color:#E3D7C3}
+.wk-field{height:40px;box-sizing:border-box;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:var(--lcd-ink);color-scheme:dark;font:15px var(--f-mono)}
+.wk-field.txt{font-family:var(--f-body)}
+.wk-field.num{width:76px}
+.wk-field[aria-invalid="true"]{border-color:#F0695C}
+.wk-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:14px;color:#C9CED4}
+.wk-g2,.wk-g3,.wk-g5,.wk-g7{display:grid;gap:6px}
+.wk-g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wk-g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wk-g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.wk-g7{grid-template-columns:repeat(7,minmax(0,1fr));margin-top:4px}
+.wk-pills{display:flex;flex-wrap:wrap;gap:6px}
+.wk-opt{min-width:0;height:40px;padding:0 6px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#C9CED4;font:600 13px/1.2 var(--f-body);transition:border-color .15s,background .15s}
+.wk-opt:hover{border-color:rgba(244,162,30,.55)}
+.wk-opt[aria-pressed="true"]{border-color:var(--amber);background:rgba(244,162,30,.14);color:var(--amber)}
+.wk-g7 .wk-opt{height:42px;padding:0;border-radius:50%}
+.wk-pills .wk-opt{height:32px;padding:0 12px;border-radius:999px;font-size:12.5px}
+.wk-g5 .wk-opt{padding:0;font:600 14px var(--f-mono)}
+.wk-st{display:flex;align-items:center;gap:10px;height:52px;padding:0 10px;text-align:left}
+.wk-st[aria-pressed="true"]{color:var(--lcd-ink)}
+.wk-st .logo{width:30px;height:30px;border-radius:50%;font-size:10px}
+.wk-stt{display:flex;flex-direction:column;min-width:0;color:var(--lcd-ink)}
+.wk-stt b{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-stt small{font-size:12px;font-weight:400;color:var(--lcd-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-shuf{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:#3A4250;color:#FFFFFF}
+.wk-komend{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(244,162,30,.07);font-size:13px;line-height:1.45;color:#E3D7C3}
+.wk-komend svg{flex:none;color:var(--amber)}
+.wk-snd{display:flex;align-items:center;gap:8px 10px;font-size:14px;color:#C9CED4}
+.wk-snd > span:first-child{flex:none;width:150px}
+.wk-snd input[type=range]{flex:1;min-width:0;margin:0;accent-color:var(--amber);cursor:pointer}
+.wk-pct{width:42px;text-align:right;font:600 14px var(--f-mono);color:var(--amber)}
+.wk-del{align-self:flex-start;padding:0;border:0;background:none;color:#E5786B;font:600 14px var(--f-body);text-decoration:underline;text-underline-offset:3px}
+.wk-go{height:40px;margin-left:auto;padding:0 16px;border:0;border-radius:999px;background:var(--amber);color:var(--amber-dark);font:600 14px var(--f-body)}
+.wk-go:hover{background:#FFB43D}
+.wk-swrow{display:flex;align-items:center;gap:14px}
+.wk-swrow > span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wk-swrow b{font-weight:600;font-size:15px}
+.wk-swrow small{font-size:13px;line-height:1.4;color:var(--lcd-muted)}
+.sl-box{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.sl-box > svg{flex:none;color:var(--lcd-muted)}
+.sl-box.on > svg,.sl-box.on .sl-big{color:var(--amber)}
+.sl-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sl-big{font:500 26px/1.1 var(--f-mono);white-space:nowrap;color:var(--lcd-muted)}
+.sl-stop{flex:none;height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:none;color:var(--lcd-ink);font:600 13px var(--f-body)}
+.sl-stop[hidden]{display:none}
+.sl-stop:hover{background:rgba(255,255,255,.08)}
+/* de wekker gaat af: een kaart onderaan (als de vraag-kaarten), met hoe hard hij al is */
+.wk-ringcap{display:flex;align-items:center;gap:8px}
+.wk-ramp{display:flex;align-items:center;gap:10px;font-size:12px;color:#6A5A44}
+.wk-ramp[hidden]{display:none}
+.wk-ramp i{flex:1;height:6px;border-radius:999px;background:rgba(20,24,29,.1);overflow:hidden}
+.wk-ramp i span{display:block;height:100%;width:0;border-radius:inherit;background:var(--amber);transition:width 1s linear}
+.wk-ramp .wk-rpct{font:600 12px var(--f-mono)}
+/* de nachtklok: donker, een grote zwakke klok die elke minuut een stukje verschuift (tegen inbranden); het scherm blijft
+   aan. Gaat de wekker af, dan wordt het scherm warm en licht, met grote knoppen voor een slaperige duim */
+.nk{position:fixed;inset:0;z-index:59;display:grid;place-items:center;overflow:hidden;background:#020304;font-family:var(--f-body);animation:zhFade 1.2s ease-out both}
+.nk[hidden]{display:none}
+html:has(#nachtklok:not([hidden])){overflow:hidden}   /* geen lichte schuifbalk over het donkere scherm */
+.nk.nk-wek{background:radial-gradient(120% 90% at 50% 35%,#4A2C08 0%,#1A1006 45%,#07080A 100%)}
+.nk-tap{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer}
+.nk-tap:focus-visible{outline:none}
+.nk-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px;text-align:center;pointer-events:none;transition:transform 2s ease}
+.nk-clock{font:500 clamp(88px,20vw,260px)/.9 var(--f-mono);letter-spacing:-.05em;color:rgba(244,162,30,.42);font-variant-numeric:tabular-nums;transition:color 2s ease}
+.nk.nk-wek .nk-clock{color:var(--amber);text-shadow:0 0 60px rgba(244,162,30,.35)}
+.nk-sub{display:inline-flex;align-items:center;gap:10px;font:clamp(14px,1.6vw,20px) var(--f-mono);letter-spacing:.06em;color:rgba(244,162,30,.36)}
+.nk-sub svg{flex:none}
+.nk-hi{font:700 clamp(34px,5vw,60px)/1 var(--f-display);letter-spacing:-.02em;color:var(--lcd-ink)}
+.nk-st{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;font-size:17px;line-height:1.4;color:#E3D7C3}
+.nk-st .logo{width:40px;height:40px;border-radius:50%}
+.nk-btns{pointer-events:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
+.nk-btns button{height:58px;padding:0 28px;border-radius:999px;border:1px solid rgba(242,239,231,.4);background:rgba(255,255,255,.06);color:var(--lcd-ink);font:600 17px var(--f-body)}
+.nk-btns .nk-main{border:0;background:var(--amber);color:var(--amber-dark)}
+.nk-btns .nk-off{border-color:rgba(242,239,231,.2);background:none;color:#C9CED4}
+.nk-btns button:focus-visible{outline:3px solid var(--lcd-ink);outline-offset:3px}
+.nk-foot{position:absolute;left:16px;right:16px;bottom:22px;pointer-events:none;text-align:center;font-size:13px;line-height:1.4;color:rgba(255,255,255,.22)}
+.nk:not(.nk-wek) .nk-hi,.nk:not(.nk-wek) .nk-st,.nk:not(.nk-wek) .nk-btns,.nk.nk-wek .nk-sub,.nk.nk-wek .nk-foot,.nk.nk-wek .nk-tap{display:none}
+@media (max-width:720px){
+  .wk-body{padding:4px 18px 18px}
+  .wk-snd > span:first-child{width:auto;flex:1}
+  .wk-snd input[type=range]{flex:1.4}
 }
 /* een iPhone laat een website het volume niet regelen: daar is het knopje geluid uit/aan */
 body.ios .volbar{display:none!important}
@@ -1135,6 +1254,7 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
           </div>
           <span class="status" data-role="status" data-s="off"><i></i><span data-role="statusText">Uit</span></span>
           <span class="count" data-role="modeInfo"></span>
+          <span class="wk-chip" data-role="wkChip" hidden><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3L2 6"/><path d="M22 6l-3-3"/><path d="M6.38 18.7L4 21"/><path d="M17.64 18.67L20 21"/></svg><span></span></span>
           <span class="qbadge" data-role="qbadge" hidden></span>
         </div>
         <div class="sfeer-pill" aria-live="polite">
@@ -1368,10 +1488,11 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
                 <svg class="v-off" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
               </button>
             </span>
-            <button class="rbtn morebtn" type="button" data-act="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="morePop" aria-label="Meer: net gehoord, slaaptimer en bedienen met je telefoon" title="Meer: net gehoord, slaaptimer en telefoon">
+            <button class="rbtn morebtn" type="button" data-act="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="morePop" aria-label="Meer: net gehoord, slaaptimer, wekker en bedienen met je telefoon" title="Meer: net gehoord, slaaptimer, wekker en telefoon">
               <svg class="mb-dots" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
               <svg class="mb-moon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
               <span class="sleep-n" hidden></span>
+              <span class="wk-dot" hidden></span>
             </button>
           </div>
         </div>
@@ -1581,10 +1702,11 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
                 <svg class="v-off" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
               </button>
             </span>
-            <button class="rbtn morebtn" type="button" data-act="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="morePop" aria-label="Meer: net gehoord, slaaptimer en bedienen met je telefoon" title="Meer: net gehoord, slaaptimer en telefoon">
+            <button class="rbtn morebtn" type="button" data-act="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="morePop" aria-label="Meer: net gehoord, slaaptimer, wekker en bedienen met je telefoon" title="Meer: net gehoord, slaaptimer, wekker en telefoon">
               <svg class="mb-dots" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
               <svg class="mb-moon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
               <span class="sleep-n" hidden></span>
+              <span class="wk-dot" hidden></span>
             </button>
           </span>
         </div>
@@ -1797,7 +1919,7 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
   </div>
 </div>
 
-<!-- Meer: de slaaptimer en bedienen met je telefoon (zie moreOpen) -->
+<!-- Meer: net gehoord, slaaptimer, wekker, nachtklok en bedienen met je telefoon (zie moreToggle) -->
 <div class="more-pop" id="morePop" role="dialog" aria-label="Meer" hidden>
   <!-- op een smalle telefoon staat het volume hier in plaats van in de rij; op een iPhone alleen geluid uit/aan -->
   <div class="mp-vol">
@@ -1814,11 +1936,10 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
     <span class="mp-gh-empty" data-role="ghEmptyNote">Wat je hoort, komt hier vanzelf bij.</span>
   </button>
   <div class="mp-sep" aria-hidden="true"></div>
-  <div class="mp-head" data-role="mpHead"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><b>Slaaptimer</b><span class="mp-left" data-role="mpLeft">uit</span></div>
-  <div class="mp-chips" role="group" aria-label="Slaaptimer, in minuten">
-    <button type="button" data-sleep="0" aria-pressed="true">Uit</button><button type="button" data-sleep="15" aria-pressed="false">15</button><button type="button" data-sleep="30" aria-pressed="false">30</button><button type="button" data-sleep="45" aria-pressed="false">45</button><button type="button" data-sleep="60" aria-pressed="false">60</button><button type="button" data-sleep="90" aria-pressed="false">90</button>
-  </div>
-  <p class="mp-note">Minuten. Aan het eind wordt de radio langzaam zachter tot hij uit is.<span class="mp-key"> Toets S zet hem ook.</span></p>
+  <!-- slaaptimer en wekker openen elk een eigen paneel; de nachtklok gaat meteen aan -->
+  <button class="mp-item" type="button" data-act="slaap" aria-haspopup="dialog"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="mp-grow"><b>Slaaptimer</b><small data-role="mpSleep">Uit</small></span><svg class="mp-chev" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="mp-item" type="button" data-act="wekker" aria-haspopup="dialog"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3L2 6"/><path d="M22 6l-3-3"/><path d="M6.38 18.7L4 21"/><path d="M17.64 18.67L20 21"/></svg><span class="mp-grow"><b>Wekker</b><small data-role="mpWk">Nog geen wekker</small></span><svg class="mp-chev" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="mp-item" type="button" data-act="nachtklok"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M8 12h1.5M11.25 12h1.5M14.5 12H16"/></svg><span class="mp-grow"><b>Nachtklok</b><small>Donker scherm met een grote klok</small></span></button>
   <div class="mp-sep" aria-hidden="true"></div>
   <button class="mp-item" type="button" data-act="remote"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg><span><b>Bedienen met je telefoon</b><small data-role="mpRemote">Scan een QR-code en je telefoon is de afstandsbediening.</small></span></button>
 </div>
@@ -1833,6 +1954,70 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
   <div class="gh-list" data-role="ghList"></div>
   <div class="gh-foot"><span data-role="ghSub">Bewaard in je eigen browser, nergens anders.</span><button type="button" data-gh="wis" hidden>Lijst wissen</button></div>
 </section>
+<!-- Wekker: al je wekkers, of één wekker instellen (zie wkRender). Rechts; op een telefoon van onderen -->
+<div class="gh-scrim" id="wkScrim" aria-hidden="true" hidden></div>
+<section class="gh-panel" id="wekkerPanel" role="dialog" aria-modal="true" aria-labelledby="wkT" hidden>
+  <div class="gh-grab" aria-hidden="true"></div>
+  <div class="gh-head">
+    <div><button class="wk-back" type="button" data-wk="terug" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>Alle wekkers</button><h2 id="wkT">Wekker</h2><p data-role="wkSub">De radio gaat op tijd aan: eerst zacht, dan langzaam harder.</p></div>
+    <button class="gh-x" type="button" data-wk="sluit" aria-label="Sluiten" title="Sluiten (Esc)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="gh-list" data-role="wkBody"></div>
+  <div class="gh-foot"><span>Bewaard in je eigen browser, nergens anders.</span><button class="wk-klaar" type="button" data-wk="klaar">Klaar</button></div>
+</section>
+<!-- Slaaptimer: een eigen paneel. Snel 15 tot 90 minuten, een eigen aantal minuten of tot een tijd, hoe lang het zachter
+     worden duurt, en daarna eventueel de nachtklok (zie slRender) -->
+<div class="gh-scrim" id="slScrim" aria-hidden="true" hidden></div>
+<section class="gh-panel" id="slaapPanel" role="dialog" aria-modal="true" aria-labelledby="slT" hidden>
+  <div class="gh-grab" aria-hidden="true"></div>
+  <div class="gh-head">
+    <div><h2 id="slT">Slaaptimer</h2><p>De radio wordt langzaam zachter en gaat dan uit.</p></div>
+    <button class="gh-x" type="button" data-sl="sluit" aria-label="Sluiten" title="Sluiten (Esc)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="gh-list"><div class="wk-body">
+    <div class="sl-box" data-role="slBox" aria-live="polite"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><div class="sl-txt"><span class="sl-big" data-role="slBig">Uit</span><span class="wk-small" data-role="slEind">Kies hoe lang, of tot hoe laat.</span></div><button class="sl-stop" type="button" data-sl="stop" hidden>Stoppen</button></div>
+    <div class="wk-grp" role="group" aria-labelledby="slLang">
+      <div class="wk-cap" id="slLang">Hoe lang</div>
+      <div class="wk-g5"><button class="wk-opt" type="button" data-sl="m" data-v="15" aria-pressed="false" aria-label="15 minuten">15</button><button class="wk-opt" type="button" data-sl="m" data-v="30" aria-pressed="false" aria-label="30 minuten">30</button><button class="wk-opt" type="button" data-sl="m" data-v="45" aria-pressed="false" aria-label="45 minuten">45</button><button class="wk-opt" type="button" data-sl="m" data-v="60" aria-pressed="false" aria-label="60 minuten">60</button><button class="wk-opt" type="button" data-sl="m" data-v="90" aria-pressed="false" aria-label="90 minuten">90</button></div>
+      <div class="wk-line">Eigen tijd <input class="wk-field num" type="number" inputmode="numeric" min="1" max="720" step="1" data-sl="min" aria-label="Eigen tijd in minuten"> minuten <button class="wk-go" type="button" data-sl="startMin">Start</button></div>
+    </div>
+    <div class="wk-grp" role="group" aria-labelledby="slTot">
+      <div class="wk-cap" id="slTot">Of tot een tijd</div>
+      <div class="wk-line">Tot <input class="wk-field" type="time" data-sl="tot" aria-label="Tot hoe laat"> <button class="wk-go" type="button" data-sl="startTot">Start</button></div>
+    </div>
+    <div class="wk-grp" role="group" aria-labelledby="slZacht">
+      <div class="wk-cap" id="slZacht">Zachter worden</div>
+      <div class="wk-line no-ios">In de laatste <input class="wk-field num" type="number" inputmode="decimal" min="0.5" max="30" step="0.5" data-sl="fade" aria-label="Zachter worden in de laatste zoveel minuten"> minuten</div>
+      <p class="wk-small ios-only">Op een iPhone gaat de radio aan het eind meteen uit: daar mag een website het volume niet regelen.</p>
+    </div>
+    <div class="wk-swrow"><span><b>Daarna de nachtklok</b><small>Staat er een wekker aan, dan wordt het scherm donker met een grote klok en blijft het aan. Zo gaat de wekker ook af op een telefoon aan de lader.</small></span><button class="switch" type="button" role="switch" data-sl="nacht" aria-checked="true" aria-label="Daarna de nachtklok"></button></div>
+  </div></div>
+  <div class="gh-foot"><span class="mp-key">Toets S zet hem ook, in stappen.</span><button class="wk-klaar" type="button" data-sl="sluit">Klaar</button></div>
+</section>
+<!-- Wekker: het moment dat hij afgaat. De zender begint heel zacht en wordt langzaam harder; met de nachtklok aan wordt het
+     scherm zelf de wekker (zie wkShow) -->
+<div class="ask-card" id="wkCard" role="alertdialog" aria-labelledby="wkCardT" hidden>
+  <div class="ask-cap wk-ringcap"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3L2 6"/><path d="M22 6l-3-3"/><path d="M6.38 18.7L4 21"/><path d="M17.64 18.67L20 21"/></svg><span data-role="wkCap">Wekker</span></div>
+  <b id="wkCardT" data-role="wkText">Goedemorgen!</b>
+  <div class="wk-ramp" data-role="wkRamp" aria-hidden="true" hidden><span>Geluid</span><i><span data-role="wkBar"></span></i><span class="wk-rpct" data-role="wkPct">0%</span></div>
+  <div class="note-btns">
+    <button class="note-primary" type="button" data-wkr="blijf">Blijf luisteren</button>
+    <button class="note-secondary" type="button" data-wkr="snooze">Nog 10 minuten</button>
+    <button class="note-link" type="button" data-wkr="uit">Radio uit</button>
+  </div>
+</div>
+<!-- Nachtklok: een donker scherm met een grote, zwakke klok dat aan blijft (zie nkOpen) -->
+<div class="nk" id="nachtklok" role="dialog" aria-label="Nachtklok" hidden>
+  <button class="nk-tap" type="button" data-nk="sluit" aria-label="Nachtklok sluiten"></button>
+  <div class="nk-in" data-role="nkIn">
+    <span class="nk-clock" data-role="nkClock">00:00</span>
+    <span class="nk-sub" data-role="nkSub"></span>
+    <span class="nk-hi">Goedemorgen</span>
+    <span class="nk-st" data-role="nkSt"></span>
+    <div class="nk-btns"><button class="nk-main" type="button" data-wkr="blijf">Blijf luisteren</button><button type="button" data-wkr="snooze">Nog 10 minuten</button><button class="nk-off" type="button" data-wkr="uit">Uit</button></div>
+  </div>
+  <span class="nk-foot">Tik om terug te gaan. Het scherm blijft aan: leg je telefoon aan de lader.</span>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- versienummer: een nieuwe site haalt zo altijd de nieuwe zenderdata op, niet een oude uit de cache -->
@@ -1884,6 +2069,14 @@ function restore(k) { try { const v = localStorage.getItem('zenderhopper.' + k);
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const fmt = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const fmtMin = m => String(m).replace('.', ',');
+/* tijd en datum (slaaptimer en wekker): 07:05, 2026-12-09, een getal uit een veld binnen grenzen (anders def) */
+const pad2 = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const hhmm = t => { const d = new Date(t); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+const isHm = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v || '');
+const isYmd = v => /^\d{4}-\d\d-\d\d$/.test(v || '') && !isNaN(new Date(v + 'T00:00'));
+const numIn = (x, min, max, def) => { const n = parseFloat(String(x).replace(',', '.')); return n >= min && n <= max ? n : def; };
+const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>';
 const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg>';
 const ICON_PLUS = '<svg class="plus" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
@@ -2055,7 +2248,13 @@ const settings = {
     saver: (old.tv || {}).saver === 'stuiter' ? 'stuiter' : 'minuut'
   },
   /* de vraag na 2 uur luisteren: 'nooit' = niet meer vragen, een getal = niet vóór dat moment (na Nee: een week) */
-  tvAsk: old.tvAsk === 'nooit' ? 'nooit' : (Number(old.tvAsk) || 0)
+  tvAsk: old.tvAsk === 'nooit' ? 'nooit' : (Number(old.tvAsk) || 0),
+  /* slaaptimer: in de laatste zoveel minuten zachter worden, daarna de nachtklok (als er een wekker aanstaat), en de
+     laatst gekozen eigen tijd en eindtijd */
+  sleepFade: numIn(old.sleepFade, .5, 30, 1),
+  sleepNight: old.sleepNight !== false,
+  sleepMin: Math.round(numIn(old.sleepMin, 1, 720, 40)),
+  sleepTot: isHm(old.sleepTot) ? old.sleepTot : '23:30'
 };
 /* rustige stand van de tv-stand aan; hier al, want het tekenen (balkjes, hartslag) kijkt ernaar */
 let tvRest = false;
@@ -2155,9 +2354,11 @@ async function vizReady() {
 }
 /* volume van een deck: bij een meet-deck via de versterker, zodat de analyser het hele geluid blijft zien */
 function setVol(el, v) { if (el._gain) el._gain.gain.value = v; else el.volume = v; }
-/* wat de speler krijgt: je eigen volume, en terwijl de slaaptimer het geluid laat wegzakken minder (sleepK van 1 naar 0) */
+/* wat de speler krijgt: je eigen volume, en terwijl de slaaptimer het geluid laat wegzakken minder (sleepK van 1 naar 0);
+   als de wekker afgaat begint hij zacht (wakeK van bijna 0 naar 1) */
 let sleepK = 1, sleepAt = 0, sleepIdx = -1, sleepTimer = 0, sleptOut = false;   /* slaaptimer: zie sleepNext */
-function outVol() { return clamp01(settings.volume * sleepK); }
+let wakeK = 1, wkRampAt = 0, wkRing = null, wkSnoozeAt = 0, wkNight = false;   /* wekker en nachtklok: zie wkTick */
+function outVol() { return clamp01(settings.volume * sleepK * wakeK); }
 let activeIdx = -1, current = null, intent = false;
 let tuneToken = 0, tuningTo = null, failStreak = 0;
 let nextAt = 0, pausedRemaining = 0, fadeTimer = null, stallTimer = null;
@@ -2381,13 +2582,15 @@ function start() {
   tuneTo(first, { resume: true });
 }
 function stop() {
+  if (wkRampAt) { wkRampAt = 0; wakeK = 1; }
   if (nextAt) pausedRemaining = Math.max(0, nextAt - Date.now());
   intent = false; tuneToken++; tuningTo = null; nextAt = 0;
   clearStall(); clearInterval(fadeTimer); fadeTimer = null;
   decks.forEach(resetDeck); activeIdx = -1;
   updateMedia(); render();
 }
-function toggle() { (intent ? stop : start)(); }
+/* gaat de wekker af, dan is pauze Radio uit en afspelen Blijf luisteren */
+function toggle() { if (wkRing) { (intent ? wkOff : wkStay)(); return; } (intent ? stop : start)(); }
 function hop() {
   const st = takeNext();
   if (!st) { toast(current ? 'Er staat geen andere zender in de rotatie.' : 'Zet eerst een zender in de rotatie.'); return; }
@@ -2428,7 +2631,7 @@ function updateMedia() {
 }
 if ('mediaSession' in navigator) {
   const set = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
-  set('play', start); set('pause', stop); set('stop', stop);
+  set('play', () => wkRing ? wkStay() : start()); set('pause', () => wkRing ? wkOff() : stop()); set('stop', () => wkRing ? wkOff() : stop());
   set('nexttrack', smartNext); set('previoustrack', () => step(-1));
 }
 
@@ -4324,27 +4527,29 @@ function enterFs() {
   if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {});
   keepAwake(true);
 }
-/* scherm aan houden zolang de radio in volledig scherm staat (Screen Wake Lock); daarbuiten mag het scherm gewoon uit */
+/* scherm aan houden (Screen Wake Lock) zolang de radio in volledig scherm staat, de nachtklok aan is of de wekker afgaat of
+   sluimert; daarbuiten mag het scherm gewoon uit. Na de slaaptimer laat volledig scherm het scherm weer los */
+const wantAwake = () => (view === 'fs' && !sleptOut) || wkNight || !!wkRing || !!wkSnoozeAt;
 let wakeLock = null, wakeBusy = false;
 async function keepAwake(on) {
   if (!('wakeLock' in navigator)) return;
   try {
     if (on) {
-      if (wakeLock || wakeBusy || document.hidden || sleptOut) return;
+      if (wakeLock || wakeBusy || document.hidden || !wantAwake()) return;
       wakeBusy = true;
       const w = await navigator.wakeLock.request('screen');
       wakeBusy = false;
-      if (view !== 'fs') { w.release().catch(() => {}); return; }
+      if (!wantAwake()) { w.release().catch(() => {}); return; }
       wakeLock = w;
       w.addEventListener('release', () => { if (wakeLock === w) wakeLock = null; });
-    } else if (wakeLock) {
+    } else if (wakeLock && !wantAwake()) {
       const w = wakeLock; wakeLock = null;
       await w.release();
     }
   } catch (e) { wakeBusy = false; wakeLock = null; }
 }
 /* de browser laat de vergrendeling los als het venster verborgen is; terug in beeld vragen we hem opnieuw */
-document.addEventListener('visibilitychange', () => { if (!document.hidden && view === 'fs') keepAwake(true); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && wantAwake()) keepAwake(true); });
 function exitFs() {
   if (view !== 'fs') return;
   closeVol();
@@ -4952,7 +5157,6 @@ document.addEventListener('click', e => {
   const tsv = e.target.closest('[data-tvsaver]'); if (tsv) { setTv('saver', tsv.dataset.tvsaver); return; }
   const tq = e.target.closest('[data-tvask]'); if (tq) { tvAskAnswer(tq.dataset.tvask); return; }
   const lq = e.target.closest('[data-listask]'); if (lq) { linkAnswer(lq.dataset.listask); return; }
-  const sp = e.target.closest('#morePop [data-sleep]'); if (sp) { sleepPick(Number(sp.dataset.sleep)); moreClose(true); return; }
   const a = e.target.closest('button[data-act]'); if (!a) return;
   if (a.closest('#list') || a.closest('.tile')) return;
   const act = a.dataset.act;
@@ -4974,6 +5178,9 @@ document.addEventListener('click', e => {
   else if (act === 'tvWake') tvRestSet(false);
   else if (act === 'remote') { const m = a.closest('#morePop') ? moreBtn : a; moreClose(false); rmOpen(m); }
   else if (act === 'gehoord') { const m = a.closest('#morePop') ? moreBtn : a; moreClose(false); ghOpen(m); }
+  else if (act === 'slaap') { const m = moreBtn; moreClose(false); slOpen(m); }
+  else if (act === 'wekker') { const m = moreBtn; moreClose(false); wkOpen(m); }
+  else if (act === 'nachtklok') nkOpen();
 });
 document.addEventListener('click', e => {
   const pop = $('#locPop');
@@ -4989,6 +5196,7 @@ $$('[data-role="vol"]').forEach(v => {
   v.value = settings.volume;
   v.addEventListener('input', () => {
     settings.volume = Number(v.value);
+    wkRampStop();   /* zelf aan het volume: de wekker wordt niet meer vanzelf harder */
     $$('[data-role="vol"]').forEach(o => { if (o !== v) o.value = settings.volume; });
     const a = activeDeck(); if (a && !fadeTimer) setVol(a, outVol());
     saveSettings(); syncVolUI(); volLater();
@@ -5055,6 +5263,9 @@ syncVolUI();
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Escape') {
+    if (wkNight && !wkRing) { nkClose(); return; }
+    if (!$('#wekkerPanel').hidden) { wkClose(); return; }
+    if (!$('#slaapPanel').hidden) { slClose(); return; }
     if (!$('#gehoordPanel').hidden) { ghClose(); return; }
     if (!$('#sharePop').hidden) { shareClose(true); return; }
     if ($('.volw.open')) { const b = $('.volw.open .volbtn'); closeVol(); b.focus(); return; }
@@ -5073,6 +5284,7 @@ document.addEventListener('keydown', e => {
 });
 /* volume in stapjes van 5%; met de tv-stand in volledig scherm ook de grote volumebalk */
 function volStep(dir) {
+  wkRampStop(true);
   settings.volume = clamp01(Math.round((settings.volume + dir * .05) * 100) / 100);
   $$('[data-role="vol"]').forEach(v => v.value = settings.volume);
   const a = activeDeck(); if (a && !fadeTimer) setVol(a, outVol());
@@ -5080,30 +5292,116 @@ function volStep(dir) {
   tvVolShow();
 }
 
+/* ---------- tijd en datum, voor de slaaptimer en de wekker ---------- */
+const WK_DAG = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'], WK_KORT = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+const WK_MND = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+const WK_ICON = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3L2 6"/><path d="M22 6l-3-3"/><path d="M6.38 18.7L4 21"/><path d="M17.64 18.67L20 21"/></svg>';
+/* dagen tot t (0 = vandaag), en t in woorden: vandaag, morgen, vrijdag of vr 18 dec, met en zonder tijd */
+const wkDagN = t => { const a = new Date(); a.setHours(0, 0, 0, 0); const b = new Date(t); b.setHours(0, 0, 0, 0); return Math.round((b - a) / 864e5); };
+const wkDatum = t => { const d = new Date(t); return WK_KORT[d.getDay()] + ' ' + d.getDate() + ' ' + WK_MND[d.getMonth()]; };
+const wkDag = t => { const n = wkDagN(t); return n === 0 ? 'vandaag' : n === 1 ? 'morgen' : n < 7 ? WK_DAG[new Date(t).getDay()] : wkDatum(t); };
+const wkWhen = t => wkDag(t) + ' om ' + hhmm(t);
+const wkKort = t => wkDagN(t) === 0 || (wkDagN(t) === 1 && t - Date.now() < 864e5) ? hhmm(t) : WK_KORT[new Date(t).getDay()] + ' ' + hhmm(t);
+const wkIn = t => {
+  const min = Math.max(1, Math.round((t - Date.now()) / 60e3)), dg = Math.floor(min / 1440), h = Math.floor(min % 1440 / 60), mm = min % 60;
+  return 'over ' + (dg ? [dg + (dg === 1 ? ' dag' : ' dagen'), h ? h + ' uur' : ''] : [h ? h + ' uur' : '', mm ? mm + (mm === 1 ? ' minuut' : ' minuten') : '']).filter(Boolean).join(' en ');
+};
+
+/* ---------- wekker: de gegevens ----------
+   Zoals een wekker-app: zoveel wekkers als je wilt (tot 30). Een wekker is { id, t: 'HH:MM', on, naam, rep, st, vol, fade,
+   snooze }. rep.m kiest hoe hij herhaalt: week (rep.d = de dagen, 0 is zondag; rep.w = elke, even of oneven week, volgens
+   het weeknummer), om (om de rep.n dagen, vanaf rep.van) of een (één keer, op rep.op; daarna gaat hij vanzelf uit). st is
+   'laatst' (de zender die je het laatst hoorde), 'shuffle' (een zender uit de rotatie) of een zender. vol is hoe hard
+   (1 tot 10, dus 10% tot 100%), fade in hoeveel minuten hij van heel zacht tot zo hard gaat (0 = meteen) en snooze hoe
+   lang sluimeren duurt. Alles staat in je eigen browser (localStorage 'wekkers'). */
+function wkClean(a) {
+  if (!a || typeof a !== 'object' || !isHm(a.t)) return null;
+  const r = a.rep || {}, morgen = new Date(); morgen.setDate(morgen.getDate() + 1);
+  const d = Array.isArray(r.d) ? [...new Set(r.d.map(Number).filter(x => Number.isInteger(x) && x >= 0 && x <= 6))] : [1, 2, 3, 4, 5];
+  return {
+    id: String(a.id || 'w' + Math.random().toString(36).slice(2, 9)).slice(0, 24), t: a.t, on: a.on !== false,
+    naam: String(a.naam || '').slice(0, 24),
+    rep: {
+      m: ['week', 'om', 'een'].includes(r.m) ? r.m : 'week', d, w: ['elke', 'even', 'oneven'].includes(r.w) ? r.w : 'elke',
+      n: Math.round(numIn(r.n, 1, 60, 2)), van: isYmd(r.van) ? r.van : ymd(new Date()), op: isYmd(r.op) ? r.op : ymd(morgen)
+    },
+    st: typeof a.st === 'string' && a.st ? a.st.slice(0, 120) : 'laatst',
+    vol: Math.round(numIn(a.vol, 1, 10, 6)), fade: numIn(a.fade, 0, 30, 3), snooze: Math.round(numIn(a.snooze, 1, 60, 10))
+  };
+}
+let wkList = (Array.isArray(restore('wekkers')) ? restore('wekkers') : []).map(wkClean).filter(Boolean).slice(0, 30);
+let wkEdit = null, wkBackEl = null, slBackEl = null, wkLast = Date.now(), wkMin = -1, wkRampMs = 0, wkSnoozeId = '';
+const wkIsoWeek = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); };
+/* gaat herhaling r op dag d af? */
+function wkMatch(r, d) {
+  if (r.m === 'week') return r.d.includes(d.getDay()) && (r.w === 'elke' || (wkIsoWeek(d) % 2 === 0) === (r.w === 'even'));
+  if (r.m === 'om') { const v = new Date(r.van + 'T00:00'), dd = new Date(d); dd.setHours(0, 0, 0, 0); const k = Math.round((dd - v) / 864e5); return k >= 0 && k % r.n === 0; }
+  return ymd(d) === r.op;
+}
+/* de eerstvolgende keer dat wekker a afgaat, na 'from' (standaard nu), of 0 als hij niet meer afgaat */
+function wkNext(a, from) {
+  const hm = a.t.split(':').map(Number), now = from || Date.now();
+  if (a.rep.m === 'een') { const d = new Date(a.rep.op + 'T00:00'); d.setHours(hm[0], hm[1], 0, 0); return d.getTime() > now ? d.getTime() : 0; }
+  const max = a.rep.m === 'om' ? 400 : 15;
+  for (let i = 0; i < max; i++) { const d = new Date(now); d.setDate(d.getDate() + i); d.setHours(hm[0], hm[1], 0, 0); if (d.getTime() > now && wkMatch(a.rep, d)) return d.getTime(); }
+  return 0;
+}
+/* de wekker die het eerst afgaat: { a, t }, of null */
+function wkFirst() { let best = null; wkList.forEach(a => { if (!a.on) return; const t = wkNext(a); if (t && (!best || t < best.t)) best = { a, t }; }); return best; }
+function wkRepTxt(r) {
+  if (r.m === 'week') {
+    const d = [1, 2, 3, 4, 5, 6, 0].filter(x => r.d.includes(x)), k = d.join();
+    const base = d.length === 7 ? 'Elke dag' : !d.length ? 'Geen dag gekozen' : k === '1,2,3,4,5' ? 'Werkdagen' : k === '6,0' ? 'Weekend' : d.map(x => WK_KORT[x]).join(' ');
+    return base + (r.w === 'even' ? ', even weken' : r.w === 'oneven' ? ', oneven weken' : '');
+  }
+  if (r.m === 'om') return 'Om de ' + r.n + ' dagen, vanaf ' + wkDatum(new Date(r.van + 'T00:00'));
+  return 'Eén keer, ' + wkDatum(new Date(r.op + 'T00:00'));
+}
+/* de zender van een wekker; bij shuffle een willekeurige uit de rotatie (pick = echt kiezen, anders null) */
+function wkStObj(a, pick) {
+  if (a.st === 'shuffle') { if (!pick) return null; const on = enabled().length ? enabled() : list; return on[Math.floor(Math.random() * on.length)] || current; }
+  if (a.st !== 'laatst') { const s = byId(a.st) || (catById(a.st) ? fromCatalog(catById(a.st)) : null); if (s) return s; }
+  return current || enabled()[0] || list[0] || null;
+}
+const wkStNaam = a => a.st === 'shuffle' ? 'Shuffle' : (wkStObj(a) || { name: 'Laatst gehoord' }).name;
+const wkVolgende = () => { const f = wkFirst(); return f ? cap1(wkWhen(f.t)) + ' gaat de wekker weer.' : 'Er staat geen wekker meer aan.'; };
+function wkSave() { store('wekkers', wkList); wkStatus(); }
+
 /* ---------- slaaptimer: zoals de sleep-knop op een wekkerradio ----------
-   In het menu Meer (en op de telefoon) kies je 15, 30, 45, 60 of 90 minuten, of uit; de toets S gaat telkens een stap
-   verder, zoals de sleep-knop op een wekkerradio. In de laatste
-   30 seconden zakt het geluid weg (kwadratisch: dat klinkt gelijkmatiger dan rechtlijnig) en dan gaat de radio uit. Het
-   scherm mag daarna op zwart, ook in volledig scherm, tot je weer gaat luisteren. Speel je tijdens het wegzakken zelf iets
-   (afspelen of een zender kiezen), dan gaat de timer uit. Alleen voor dit bezoek: na herladen staat hij uit. Een iPhone
-   laat een website het volume niet regelen: daar gaat de radio aan het eind meteen uit. */
-const SLEEP_STEPS = [15, 30, 45, 60, 90], SLEEP_FADE = 30e3;
+   In het menu Meer opent Slaaptimer een paneel: 15 tot 90 minuten, een eigen aantal minuten (tot 12 uur) of tot een tijd.
+   De toets S gaat telkens een stap verder (15, 30, 45, 60, 90, uit), zoals de sleep-knop op een wekkerradio; de telefoon
+   kiest ook een stap. In de laatste minuut (in te stellen: een halve tot 30 minuten) zakt het geluid weg (kwadratisch:
+   dat klinkt gelijkmatiger dan rechtlijnig) en dan gaat de radio uit. Het scherm mag daarna op zwart, ook in volledig
+   scherm, tot je weer gaat luisteren; staat er een wekker aan, dan gaat eventueel de nachtklok aan (settings.sleepNight).
+   Speel je tijdens het wegzakken zelf iets (afspelen of een zender kiezen), dan gaat de timer uit. Alleen voor dit bezoek:
+   na herladen staat hij uit. Een iPhone laat een website het volume niet regelen: daar gaat de radio aan het eind meteen
+   uit. */
+const SLEEP_STEPS = [15, 30, 45, 60, 90];
+const sleepFadeMs = () => settings.sleepFade * 60e3;
 function sleepNext() {
   sleepIdx = sleepIdx + 1 < SLEEP_STEPS.length ? sleepIdx + 1 : -1;
   sleepSet(sleepIdx < 0 ? 0 : SLEEP_STEPS[sleepIdx]);
   toast(sleepAt ? 'Slaaptimer: over ' + SLEEP_STEPS[sleepIdx] + ' minuten gaat de radio zachtjes uit.' : 'Slaaptimer uit.');
 }
-/* een tijd uit het menu of van de telefoon: alleen de vaste stappen, of 0 voor uit */
+/* een tijd van de telefoon: alleen de vaste stappen, of 0 voor uit */
 function sleepPick(min) {
   if (min !== 0 && !SLEEP_STEPS.includes(min)) return;
   sleepIdx = SLEEP_STEPS.indexOf(min);
   sleepSet(min);
   toast(min ? 'Slaaptimer: over ' + min + ' minuten gaat de radio zachtjes uit.' : 'Slaaptimer uit.');
 }
-function sleepSet(min) {
+/* uit het paneel: een aantal minuten, of tot een tijdstip (at) */
+function sleepGo(min, at) {
+  const end = at || Date.now() + min * 60e3;
+  sleepIdx = at ? -1 : SLEEP_STEPS.indexOf(min);
+  sleepSetAt(end);
+  toast('Slaaptimer: om ' + hhmm(end) + ' gaat de radio zachtjes uit.');
+}
+function sleepSet(min) { sleepSetAt(min ? Date.now() + min * 60e3 : 0); }
+function sleepSetAt(at) {
   clearInterval(sleepTimer); sleepTimer = 0;
-  sleepAt = min ? Date.now() + min * 60e3 : 0;
-  if (!min) sleepIdx = -1;
+  sleepAt = at || 0;
+  if (!sleepAt) sleepIdx = -1;
   if (sleepK !== 1) { sleepK = 1; const a = activeDeck(); if (a && !fadeTimer) setVol(a, outVol()); }
   if (sleepAt) sleepTimer = setInterval(sleepTick, 250);
   renderSleep();
@@ -5111,43 +5409,477 @@ function sleepSet(min) {
 function sleepTick() {
   const left = sleepAt - Date.now();
   if (left <= 0) { sleepEnd(); return; }
-  const r = Math.min(1, left / SLEEP_FADE), k = r * r;
+  const r = Math.min(1, left / sleepFadeMs()), k = r * r;
   if (k !== sleepK) { sleepK = k; const a = activeDeck(); if (a && !fadeTimer) setVol(a, outVol()); }
   renderSleep();
 }
 function sleepEnd() {
   clearInterval(sleepTimer); sleepTimer = 0; sleepAt = 0; sleepIdx = -1;
-  const was = intent;
-  if (was) { stop(); sleptOut = true; keepAwake(false); }
+  const was = intent, f = wkFirst();
+  if (was) { stop(); sleptOut = true; }
   sleepK = 1;   /* de spelers zijn leeg; bij de volgende keer spelen is het volume weer gewoon */
   renderSleep();
-  if (was) toast('Slaaptimer: de radio is uit. Welterusten!');
+  if (!was) return;
+  /* staat er een wekker aan, dan (als je dat wilt) de nachtklok, zodat het scherm aan blijft; anders mag het scherm uit */
+  if (f && settings.sleepNight) nkOpen(); else keepAwake(false);
+  toast(f ? 'Welterusten! De wekker gaat ' + wkWhen(f.t) + '.' : 'Slaaptimer: de radio is uit. Welterusten!');
 }
 /* zelf weer gaan luisteren: tijdens het wegzakken gaat de timer uit, en na het uitgaan mag het scherm weer aan blijven */
 function sleepWake(manual) {
   if (sleepAt && sleepK < 1 && manual) { sleepSet(0); toast('Slaaptimer uit: je luistert verder.'); }
-  if (sleptOut) { sleptOut = false; if (view === 'fs') keepAwake(true); }
+  if (sleptOut) { sleptOut = false; keepAwake(true); }
 }
 const sleepLeft = () => sleepAt ? Math.max(1, Math.ceil((sleepAt - Date.now()) / 60e3)) : 0;
+const sleepDuur = m => { const h = Math.floor(m / 60), mm = m % 60; return h ? h + ' uur' + (mm ? ' en ' + mm + (mm === 1 ? ' minuut' : ' minuten') : '') : m === 1 ? '1 minuut' : m + ' minuten'; };
+let sleepShown = null;
 function renderSleep() {
-  const m = sleepLeft(), n = m ? String(m) : '';
-  const left = m ? 'nog ' + (m === 1 ? '1 minuut' : m + ' minuten') : '';
-  let changed = false;
+  const m = sleepLeft(), key = m + ':' + sleepIdx;
+  if (key === sleepShown) return;
+  sleepShown = key;
+  /* op de knop: de minuten, boven de 99 de uren */
+  const n = !m ? '' : m > 99 ? Math.round(m / 60) + 'u' : String(m), left = m ? 'nog ' + sleepDuur(m) : '';
   $$('.morebtn').forEach(b => {
-    if (b.dataset.n === n) return;
-    changed = true; b.dataset.n = n;
     b.classList.toggle('sleep-on', !!m);
-    b.setAttribute('aria-label', 'Meer: net gehoord, slaaptimer' + (m ? ' (' + left + ')' : '') + ' en bedienen met je telefoon');
-    b.title = m ? 'Slaaptimer: ' + left : 'Meer: net gehoord, slaaptimer en telefoon';
+    b.setAttribute('aria-label', 'Meer: net gehoord, slaaptimer' + (m ? ' (' + left + ')' : '') + ', wekker en bedienen met je telefoon');
+    b.title = m ? 'Slaaptimer: ' + left : 'Meer: net gehoord, slaaptimer, wekker en telefoon';
     const s = $('.sleep-n', b); s.textContent = n; s.hidden = !n;
   });
-  if (!changed) return;
-  const pop = $('#morePop'), pick = sleepIdx < 0 || !m ? 0 : SLEEP_STEPS[sleepIdx];
-  $('[data-role="mpHead"]', pop).classList.toggle('on', !!m);
-  $('[data-role="mpLeft"]', pop).textContent = m ? (m === 1 ? 'nog 1 min' : 'nog ' + m + ' min') : 'uit';
-  $$('[data-sleep]', pop).forEach(c => c.setAttribute('aria-pressed', String(Number(c.dataset.sleep) === pick)));
+  const row = $('[data-role="mpSleep"]');
+  row.textContent = m ? 'Nog ' + sleepDuur(m) + ', tot ' + hhmm(sleepAt) : 'Uit';
+  row.closest('.mp-item').classList.toggle('on', !!m);
+  slRender();
   rmSend();   /* de telefoon laat de minuten ook zien */
 }
+/* het paneel: hoe het ervoor staat, en de keuzes */
+function slOpen(btn) {
+  slBackEl = btn || null;
+  closeVol();
+  slRender(true);
+  $('#slScrim').hidden = false;
+  const p = $('#slaapPanel'); p.hidden = false;
+  $('.gh-list', p).scrollTop = 0;
+  $('[data-sl="sluit"]', p).focus({ preventScroll: true });
+}
+function slClose() {
+  const p = $('#slaapPanel');
+  if (p.hidden) return;
+  p.hidden = true; $('#slScrim').hidden = true;
+  if (slBackEl && slBackEl.isConnected && slBackEl.getClientRects().length) slBackEl.focus({ preventScroll: true });
+  slBackEl = null;
+}
+function slRender(all) {
+  const p = $('#slaapPanel');
+  if (p.hidden && !all) return;
+  const m = sleepLeft(), h = Math.floor(m / 60), pick = m && sleepIdx > -1 ? SLEEP_STEPS[sleepIdx] : 0;
+  $('[data-role="slBox"]', p).classList.toggle('on', !!m);
+  $('[data-role="slBig"]', p).textContent = !m ? 'Uit' : h ? 'nog ' + h + ' u' + (m % 60 ? ' ' + m % 60 + ' min' : '') : 'nog ' + m + ' min';
+  $('[data-role="slEind"]', p).textContent = m ? 'Om ' + hhmm(sleepAt) + ' is de radio uit.' : 'Kies hoe lang, of tot hoe laat.';
+  $('[data-sl="stop"]', p).hidden = !m;
+  $$('[data-sl="m"]', p).forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === pick)));
+  if (!all) return;
+  $('[data-sl="min"]', p).value = settings.sleepMin;
+  $('[data-sl="tot"]', p).value = settings.sleepTot;
+  $('[data-sl="fade"]', p).value = settings.sleepFade;
+  $('[data-sl="nacht"]', p).setAttribute('aria-checked', String(settings.sleepNight));
+  $$('input', p).forEach(i => i.removeAttribute('aria-invalid'));
+}
+function slStartMin() {
+  const i = $('[data-sl="min"]'), m = Math.round(numIn(i.value, 1, 720, 0));
+  if (!m) { i.setAttribute('aria-invalid', 'true'); toast('Kies een tijd van 1 tot 720 minuten.'); i.focus(); return; }
+  i.removeAttribute('aria-invalid'); settings.sleepMin = m; saveSettings();
+  sleepGo(m);
+}
+function slStartTot() {
+  const i = $('[data-sl="tot"]'), v = i.value;
+  if (!isHm(v)) { i.setAttribute('aria-invalid', 'true'); toast('Kies een tijd.'); i.focus(); return; }
+  i.removeAttribute('aria-invalid'); settings.sleepTot = v; saveSettings();
+  const d = new Date(); d.setHours(+v.slice(0, 2), +v.slice(3), 0, 0);
+  if (d.getTime() <= Date.now() + 30e3) d.setDate(d.getDate() + 1);   /* 01:00 om 23:00 is vannacht */
+  sleepGo(0, d.getTime());
+}
+$('#slScrim').addEventListener('click', slClose);
+$('#slaapPanel').addEventListener('click', e => {
+  const b = e.target.closest('button[data-sl]'); if (!b) return;
+  const w = b.dataset.sl;
+  if (w === 'sluit') slClose();
+  else if (w === 'stop') { sleepSet(0); toast('Slaaptimer uit.'); }
+  else if (w === 'm') sleepGo(Number(b.dataset.v));
+  else if (w === 'startMin') slStartMin();
+  else if (w === 'startTot') slStartTot();
+  else if (w === 'nacht') { settings.sleepNight = !settings.sleepNight; saveSettings(); b.setAttribute('aria-checked', String(settings.sleepNight)); }
+});
+$('#slaapPanel').addEventListener('change', e => {
+  const i = e.target.closest('input[data-sl]'); if (!i) return;
+  const w = i.dataset.sl;
+  if (w === 'fade') {
+    const v = numIn(i.value, .5, 30, 0);
+    if (!v) { i.value = settings.sleepFade; toast('Kies een halve tot 30 minuten.'); return; }
+    settings.sleepFade = v; saveSettings();
+  } else if (w === 'min') { const m = Math.round(numIn(i.value, 1, 720, 0)); if (m) { settings.sleepMin = m; saveSettings(); i.removeAttribute('aria-invalid'); } }
+  else if (w === 'tot' && isHm(i.value)) { settings.sleepTot = i.value; saveSettings(); i.removeAttribute('aria-invalid'); }
+});
+$('#slaapPanel').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.dataset.sl === 'min') { e.preventDefault(); slStartMin(); }
+  else if (e.key === 'Enter' && e.target.dataset.sl === 'tot') { e.preventDefault(); slStartTot(); }
+  else panelTab(e);
+});
+
+/* ---------- wekker: afgaan ----------
+   Een website gaat alleen af zolang de pagina openstaat en het apparaat niet slaapt: een vergrendelde telefoon zet de pagina
+   stil. Daarom is er de nachtklok, een donker scherm dat aan blijft (wake lock). Geluid mag pas na een klik op de pagina;
+   wie de wekker zet, heeft al geklikt. Na herladen kan de browser weigeren: dan staat de kaart er wel, met Afspelen.
+   Elke seconde (in de klok onderaan) kijkt wkTick of er een wekker afging tussen de vorige keer kijken en nu, zodat hij ook afgaat als een tab
+   op de achtergrond maar eens per minuut mag rekenen. Was het apparaat langer dan 10 minuten in slaap, dan niet meer: geen
+   radio die midden op de dag ineens aangaat. De wekker begint heel zacht (wakeK in outVol) en wordt in a.fade minuten zo
+   hard als a.vol; schuif je zelf aan het volume, dan stopt dat. Speelde de radio al, dan blijft alles zoals het was. */
+function wkTick() {
+  const now = Date.now();
+  if (wkRampAt) wkRampStep(now);
+  if (!wkRing) {
+    const from = Math.max(wkLast, now - 10 * 60e3);
+    let due = null;
+    wkList.forEach(a => { if (!a.on) return; const t = wkNext(a, from); if (t && t <= now && (!due || t > due.t)) due = { a, t }; });
+    if (due) wkFire(due.a.id);
+    else if (wkSnoozeAt && now >= wkSnoozeAt) { if (now - wkSnoozeAt < 10 * 60e3) wkFire(wkSnoozeId); else { wkSnoozeAt = 0; wkStatus(); } }
+  }
+  wkLast = now;
+  if (wkRing) wkShow();
+  const mi = Math.floor(now / 60e3);
+  if (mi !== wkMin) {
+    wkMin = mi; wkStatus(); nkRender();
+    if (!$('#wekkerPanel').hidden) { if (wkEdit) wkTexts(); else wkRender(); }
+  }
+}
+async function wkFire(id) {
+  const a = wkList.find(x => x.id === id);
+  wkSnoozeAt = 0;
+  if (!a) { wkStatus(); return; }
+  if (a.rep.m === 'een' && a.on) { a.on = false; store('wekkers', wkList); }   /* één keer: daarna staat hij uit, zoals op een telefoon */
+  wkRing = { id: a.id, t: hhmm(Date.now()) };
+  moreClose(false); closeVol(); wkClose(); slClose(); ghClose();
+  if (sleepAt) sleepSet(0);
+  const st = intent ? null : wkStObj(a, true);
+  if (st) {
+    if (!IOS) { settings.volume = a.vol / 10; $$('[data-role="vol"]').forEach(v => v.value = settings.volume); saveSettings(); syncVolUI(); }
+    wkRampMs = IOS ? 0 : a.fade * 60e3; wkRampAt = 0; wakeK = wkRampMs ? .04 : 1;
+    failStreak = 0; pausedRemaining = 0;
+    wkShow(true); keepAwake(true); wkStatus();
+    await tuneTo(st, { manual: true });
+    if (!wkRing || wkRing.id !== a.id) return;   /* intussen al weggeklikt */
+    if (intent && wkRampMs) wkRampAt = Date.now();   /* het harder worden begint als het geluid er echt is */
+    else wakeK = 1;
+  }
+  wkShow(!st); keepAwake(true); wkStatus();
+}
+function wkRampStep(now) {
+  const p = wkRampMs ? Math.min(1, (now - wkRampAt) / wkRampMs) : 1;
+  wakeK = p >= 1 ? 1 : .04 + .96 * p * p;
+  if (p >= 1) wkRampAt = 0;
+  const d = activeDeck(); if (d && !fadeTimer) setVol(d, outVol());
+}
+/* zelf aan het volume: dan niet meer vanzelf harder. keep = verder vanaf wat je nu hoort (een stap harder of zachter,
+   ook van de telefoon), anders zou zachter juist harder klinken; de schuif zet zelf een nieuw volume */
+function wkRampStop(keep) {
+  if (!wkRampAt && wakeK === 1) return;
+  if (keep) settings.volume = clamp01(Math.round(settings.volume * wakeK * 100) / 100);
+  wkRampAt = 0; wakeK = 1; if (wkRing) wkShow();
+}
+/* de kaart (of de nachtklok) zolang hij afgaat; focus = de knoppen in beeld zetten voor het toetsenbord */
+function wkShow(focus) {
+  const card = $('#wkCard');
+  if (!wkRing) { card.hidden = true; nkRender(); return; }
+  const a = wkList.find(x => x.id === wkRing.id), snz = a ? a.snooze : 10, aan = intent && activeIdx > -1 && !tuningTo;
+  const name = (tuningTo || current || { name: 'De radio' }).name;
+  const zet = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+  $$('[data-wkr="snooze"]').forEach(b => zet(b, 'Nog ' + snz + (snz === 1 ? ' minuut' : ' minuten')));
+  $$('[data-wkr="blijf"]').forEach(b => zet(b, intent ? 'Blijf luisteren' : 'Afspelen'));
+  if (wkNight) { card.hidden = true; nkRender(); if (focus) $('#nachtklok [data-wkr="blijf"]').focus({ preventScroll: true }); return; }
+  const txt = tuningTo ? 'Goedemorgen! ' + name + ' gaat aan.' : aan ? 'Goedemorgen! ' + name + (wkRampAt ? ' speelt, eerst zacht en dan langzaam harder.' : ' speelt.')
+    : 'Goedemorgen! Je browser liet de radio niet vanzelf aangaan. Druk op Afspelen.';
+  const capT = 'Wekker · ' + wkRing.t + (a && a.naam ? ' · ' + a.naam : '');
+  zet($('[data-role="wkCap"]', card), capT); zet($('[data-role="wkText"]', card), txt);
+  const ramp = $('[data-role="wkRamp"]', card); ramp.hidden = !wkRampAt;
+  if (wkRampAt) { $('[data-role="wkBar"]', card).style.width = Math.round(wakeK * 100) + '%'; $('[data-role="wkPct"]', card).textContent = Math.round(outVol() * 100) + '%'; }
+  const show = card.hidden; card.hidden = false;
+  if (show && (focus || !document.activeElement || document.activeElement === document.body)) $('[data-wkr="blijf"]', card).focus({ preventScroll: true });
+}
+/* Blijf luisteren (of Afspelen, als de browser hem niet liet spelen): de kaart weg, het harder worden gaat door */
+function wkStay() {
+  if (!wkRing) return;
+  const a = wkList.find(x => x.id === wkRing.id);
+  wkRing = null;
+  if (!intent) {
+    const st = a ? wkStObj(a, true) : current;
+    wkRampMs = a && !IOS ? a.fade * 60e3 : 0;
+    if (wkRampMs) { wakeK = .04; wkRampAt = Date.now(); }
+    if (st) { failStreak = 0; pausedRemaining = 0; tuneTo(st, { manual: true }); }
+  }
+  if (wkNight) nkClose(true);
+  wkShow(); keepAwake(false); wkStatus(); wkFocusBack();
+  toast('Goedemorgen! ' + wkVolgende());
+}
+function wkSnooze() {
+  if (!wkRing) return;
+  const a = wkList.find(x => x.id === wkRing.id), snz = a ? a.snooze : 10;
+  wkSnoozeId = wkRing.id; wkRing = null; wkSnoozeAt = Date.now() + snz * 60e3;
+  wkRampAt = 0; wakeK = 1;
+  stop();
+  wkShow(); wkStatus(); keepAwake(true); wkFocusBack();
+  toast('Over ' + snz + (snz === 1 ? ' minuut' : ' minuten') + ' gaat de radio weer aan.');
+}
+function wkOff() {
+  wkRing = null; wkSnoozeAt = 0; wkRampAt = 0; wakeK = 1;
+  stop();
+  if (wkNight) nkClose(true);
+  wkShow(); wkStatus(); keepAwake(false); wkFocusBack();
+  toast('Radio uit. ' + wkVolgende());
+}
+/* de kaart of de nachtklok is weg: de focus terug (op de nachtklok, de knop ⋯ of afspelen), anders raakt hij kwijt */
+function wkFocusBack(pref) {
+  const a = document.activeElement;
+  if (a && a !== document.body && !a.closest('#wkCard, #nachtklok')) return;
+  if (wkNight && !wkRing) { $('#nachtklok .nk-tap').focus({ preventScroll: true }); return; }
+  const b = [pref, ...$$('button.play[data-act="toggle"]')].find(x => x && x.isConnected && x.getClientRects().length);
+  if (b) b.focus({ preventScroll: true });
+}
+document.addEventListener('click', e => {
+  const r = e.target.closest('[data-wkr]');
+  if (r) { if (r.dataset.wkr === 'blijf') wkStay(); else if (r.dataset.wkr === 'snooze') wkSnooze(); else wkOff(); return; }
+  if (e.target.closest('[data-nk="sluit"]')) nkClose();
+});
+/* boven op de radio de volgende wekker (of tot wanneer hij sluimert), en een stipje op de knop ⋯ */
+function wkStatus() {
+  const f = wkFirst(), chip = wkSnoozeAt ? hhmm(wkSnoozeAt) : f && !wkRing ? wkKort(f.t) : '';
+  const tip = wkSnoozeAt ? 'Sluimeren: om ' + chip + ' gaat de radio weer aan' : f ? 'Wekker: ' + wkWhen(f.t) + (f.a.naam ? ' (' + f.a.naam + ')' : '') : '';
+  $$('[data-role="wkChip"]').forEach(el => { el.hidden = !chip; if (chip) { el.lastChild.textContent = chip; el.title = tip; } });
+  $$('.morebtn .wk-dot').forEach(d => { d.hidden = !chip; });
+  const n = wkList.filter(a => a.on && wkNext(a)).length, row = $('[data-role="mpWk"]');
+  row.textContent = wkSnoozeAt ? 'Sluimeren tot ' + chip : f ? cap1(wkWhen(f.t)) + (f.a.naam ? ' · ' + f.a.naam : '') + (n > 1 ? ' · ' + n + ' wekkers aan' : '') : wkList.length ? 'Geen wekker aan' : 'Nog geen wekker';
+  row.closest('.mp-item').classList.toggle('on', !!chip);
+}
+
+/* ---------- nachtklok ----------
+   Een donker scherm met een grote, zwakke klok. Het scherm blijft aan (wake lock), zodat de wekker ook afgaat op een
+   telefoon of tablet aan de lader. De klok schuift elke minuut een stukje, tegen inbranden. Tik, Enter of Esc: terug */
+function nkOpen() {
+  moreClose(false); closeVol();
+  wkNight = true;
+  const el = $('#nachtklok'); el.hidden = false;
+  nkRender(); keepAwake(true); wkShow();
+  if (!wkRing) $('.nk-tap', el).focus({ preventScroll: true });
+}
+function nkClose(quiet) {
+  if (!wkNight) return;
+  wkNight = false; $('#nachtklok').hidden = true;
+  keepAwake(false);
+  if (wkRing) wkShow(true); else wkFocusBack(moreBtn);
+  if (quiet) return;
+  const f = wkFirst();
+  toast(wkSnoozeAt ? 'Nachtklok uit. Om ' + hhmm(wkSnoozeAt) + ' gaat de radio weer aan.' : f ? 'Nachtklok uit. De wekker gaat ' + wkWhen(f.t) + '.' : 'Nachtklok uit.');
+}
+function nkRender() {
+  const el = $('#nachtklok');
+  if (el.hidden) return;
+  const now = Date.now(), mi = Math.floor(now / 60e3), ring = !!wkRing, f = wkFirst();
+  el.classList.toggle('nk-wek', ring);   /* niet .ring: dat is al het rondje rond een zenderlogo */
+  $('[data-role="nkClock"]', el).textContent = ring ? wkRing.t : hhmm(now);
+  $('[data-role="nkIn"]', el).style.transform = ring ? '' : 'translate(' + ((mi * 37) % 61 - 30) + 'px,' + ((mi * 53) % 41 - 20) + 'px)';
+  $('[data-role="nkSub"]', el).innerHTML = WK_ICON + esc(wkSnoozeAt ? 'Nog even: om ' + hhmm(wkSnoozeAt) + ' gaat de radio weer aan' : f ? 'Wekker ' + wkKort(f.t) + ' · ' + (f.a.naam || wkStNaam(f.a)) : 'Geen wekker aan');
+  const st = tuningTo || current;
+  if (ring) $('[data-role="nkSt"]', el).innerHTML = st ? logoHTML(st) + esc(st.name + (intent ? (wkRampAt ? ', eerst zacht en dan langzaam harder' : '') : ': druk op Afspelen')) : '';
+}
+
+/* ---------- wekker: het paneel ----------
+   Twee standen: al je wekkers (aan of uit met één tik, of een nieuwe toevoegen) en één wekker instellen. Een tik op een
+   keuze tekent het paneel opnieuw (wkRender); typen in een veld past alleen de teksten aan (wkTexts), zodat je gewoon
+   verder kunt typen */
+function wkOpen(btn) {
+  wkBackEl = btn || null; wkEdit = null;
+  closeVol();
+  wkRender();
+  $('#wkScrim').hidden = false;
+  const p = $('#wekkerPanel'); p.hidden = false;
+  $('[data-role="wkBody"]', p).scrollTop = 0;
+  $('[data-wk="sluit"]', p).focus({ preventScroll: true });
+}
+function wkClose() {
+  const p = $('#wekkerPanel');
+  if (p.hidden) return;
+  p.hidden = true; $('#wkScrim').hidden = true; wkEdit = null;
+  if (wkBackEl && wkBackEl.isConnected && wkBackEl.getClientRects().length) wkBackEl.focus({ preventScroll: true });
+  wkBackEl = null;
+}
+/* naar één wekker (id) of terug naar de lijst (null) */
+function wkGo(id) {
+  const from = wkEdit;
+  wkEdit = id; wkRender();
+  const p = $('#wekkerPanel');
+  if (id) { $('[data-wk="terug"]', p).focus({ preventScroll: true }); return; }
+  const row = from && $('[data-k="edit:' + CSS.escape(from) + '"]', p);
+  (row || $('[data-wk="sluit"]', p)).focus();
+}
+function wkRender() {
+  const p = $('#wekkerPanel'), body = $('[data-role="wkBody"]', p);
+  const a = wkEdit && wkList.find(x => x.id === wkEdit);
+  if (!a) wkEdit = null;
+  const view = a ? 'e:' + a.id : 'l', top = body.scrollTop, act = document.activeElement;
+  const k = act && body.contains(act) ? act.dataset.k : '';
+  $('[data-wk="terug"]', p).hidden = !a;
+  body.innerHTML = '<div class="wk-body">' + (a ? wkEditHTML(a) : wkListHTML()) + '</div>';
+  body.scrollTop = body.dataset.view === view ? top : 0;
+  body.dataset.view = view;
+  wkTexts();
+  if (k) { const el = $('[data-k="' + CSS.escape(k) + '"]', body); if (el) el.focus({ preventScroll: true }); }
+}
+const WK_PLUS = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+function wkListHTML() {
+  const f = wkFirst();
+  return '<span class="wk-next' + (f ? ' on' : '') + '">' + esc(f ? 'Volgende: ' + wkWhen(f.t) + (f.a.naam ? ' (' + f.a.naam + ')' : '') + ', ' + wkIn(f.t) + '.' : wkList.length ? 'Er staat nu geen wekker aan.' : 'Nog geen wekker. Voeg er een toe.') + '</span>'
+    + (wkList.length ? '<div class="wk-rows">' + [...wkList].sort((x, y) => x.t.localeCompare(y.t)).map(a => {
+      const n = a.on ? wkNext(a) : 0, wie = 'Wekker ' + a.t + (a.naam ? ', ' + a.naam : '');
+      return '<div class="wk-row' + (a.on ? ' on' : '') + '">'
+        + '<button class="wk-edit" type="button" data-wk="edit" data-id="' + esc(a.id) + '" data-k="edit:' + esc(a.id) + '" aria-label="' + esc(wie + ' instellen') + '">'
+        + '<span class="wk-top"><span class="wk-t">' + a.t + '</span><span class="wk-when' + (n ? ' ok' : '') + '">' + esc(a.on ? (n ? cap1(wkWhen(n)) : 'Gaat niet meer af') : 'Uit') + '</span></span>'
+        + '<span class="wk-sub">' + esc([a.naam, wkRepTxt(a.rep), wkStNaam(a)].filter(Boolean).join(' · ')) + '</span></button>'
+        + '<button class="switch" type="button" role="switch" aria-checked="' + a.on + '" data-wk="aan" data-id="' + esc(a.id) + '" data-k="aan:' + esc(a.id) + '" aria-label="' + esc(wie + ' aan') + '"></button></div>';
+    }).join('') + '</div>' : '')
+    + (wkList.length < 30 ? '<button class="wk-add" type="button" data-wk="add" data-k="add">' + WK_PLUS + 'Wekker toevoegen</button>' : '')
+    + '<div class="wk-note"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Hij gaat af zolang deze pagina openstaat en je apparaat niet slaapt. Op een telefoon of tablet: zet de Nachtklok aan (in het menu ⋯) en leg hem aan de lader; dan blijft het scherm aan.</span></div>';
+}
+function wkEditHTML(a) {
+  const R = a.rep, week = wkIsoWeek(new Date());
+  const opt = (w, v, sel, label, aria) => '<button class="wk-opt" type="button" data-wk="' + w + '" data-v="' + esc(v) + '" data-k="' + w + ':' + esc(v) + '" aria-pressed="' + sel + '"' + (aria ? ' aria-label="' + aria + '"' : '') + '>' + label + '</button>';
+  const same = v => { const x = v.split(',').map(Number); return x.length === R.d.length && x.every(y => R.d.includes(y)); };
+  const st = (v, sel, logo, label, sub) => '<button class="wk-opt wk-st" type="button" data-wk="st" data-v="' + esc(v) + '" data-k="st:' + esc(v) + '" aria-pressed="' + sel + '">' + logo + '<span class="wk-stt"><b>' + esc(label) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></button>';
+  const SHUF = '<span class="wk-shuf"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></span>';
+  /* staat de zender niet (meer) in Mijn lijst, dan toch als keuze bovenaan */
+  const ander = a.st !== 'laatst' && a.st !== 'shuffle' && !byId(a.st) ? wkStObj(a) : null;
+  return '<div class="wk-grp" style="gap:8px"><div class="wk-timerow">'
+    + '<input class="wk-time" type="time" value="' + a.t + '" data-wk="t" data-k="t" aria-label="Wektijd">'
+    + '<button class="switch" type="button" role="switch" aria-checked="' + a.on + '" data-wk="aan" data-id="' + esc(a.id) + '" data-k="aan" aria-label="Wekker aan"></button></div>'
+    + '<span class="wk-in" data-role="wkIn"></span></div>'
+    + '<label class="wk-grp" style="gap:8px"><span class="wk-cap">Naam</span><input class="wk-field txt" type="text" maxlength="24" autocomplete="off" value="' + esc(a.naam) + '" placeholder="Bijvoorbeeld Werk" data-wk="naam" data-k="naam"></label>'
+    + '<div class="wk-grp" role="group" aria-labelledby="wkHer"><div class="wk-cap" id="wkHer">Herhalen</div>'
+    + '<div class="wk-g3">' + opt('mode', 'week', R.m === 'week', 'Weekdagen') + opt('mode', 'om', R.m === 'om', 'Om de … dagen') + opt('mode', 'een', R.m === 'een', 'Eén keer') + '</div>'
+    + (R.m === 'week'
+      ? '<div class="wk-g7" role="group" aria-label="Op welke dagen">' + [1, 2, 3, 4, 5, 6, 0].map(x => opt('dag', x, R.d.includes(x), WK_KORT[x], WK_DAG[x])).join('') + '</div>'
+        + '<div class="wk-pills">' + opt('dagen', '0,1,2,3,4,5,6', same('0,1,2,3,4,5,6'), 'Elke dag') + opt('dagen', '1,2,3,4,5', same('1,2,3,4,5'), 'Werkdagen') + opt('dagen', '6,0', same('6,0'), 'Weekend') + '</div>'
+        + '<div class="wk-cap" style="margin-top:6px">Welke weken</div>'
+        + '<div class="wk-g3">' + opt('weken', 'elke', R.w === 'elke', 'Elke week') + opt('weken', 'even', R.w === 'even', 'Even weken') + opt('weken', 'oneven', R.w === 'oneven', 'Oneven weken') + '</div>'
+        + '<p class="wk-small">Deze week is week ' + week + ', een ' + (week % 2 ? 'oneven' : 'even') + ' week.</p>'
+      : R.m === 'om'
+        ? '<div class="wk-line">Om de <input class="wk-field num" type="number" inputmode="numeric" min="1" max="60" step="1" value="' + R.n + '" data-wk="n" data-k="n" aria-label="Om de hoeveel dagen"> dagen, vanaf <input class="wk-field txt" type="date" value="' + R.van + '" data-wk="van" data-k="van" aria-label="Eerste dag"></div>'
+        : '<div class="wk-line">Op <input class="wk-field txt" type="date" value="' + R.op + '" min="' + ymd(new Date()) + '" data-wk="op" data-k="op" aria-label="Datum"></div>')
+    + '<div class="wk-komend">' + WK_ICON + '<span data-role="wkKomend"></span></div></div>'
+    + '<div class="wk-grp" role="group" aria-labelledby="wkZdr"><div class="wk-cap" id="wkZdr">Zender</div><div class="wk-g2">'
+    + st('laatst', a.st === 'laatst', current ? logoHTML(current) : SHUF, 'Laatst gehoord', current ? current.name : '')
+    + st('shuffle', a.st === 'shuffle', SHUF, 'Shuffle', 'Een zender uit Mijn lijst')
+    + (ander ? st(ander.id, true, logoHTML(ander), ander.name) : '')
+    + list.map(s => st(s.id, a.st === s.id, logoHTML(s), s.name)).join('') + '</div></div>'
+    + '<div class="wk-grp" role="group" aria-labelledby="wkGel" style="gap:12px"><div class="wk-cap" id="wkGel">Geluid</div>'
+    + '<label class="wk-snd no-ios"><span>Hoe hard</span><input type="range" min="1" max="10" step="1" value="' + a.vol + '" data-wk="vol" data-k="vol"><span class="wk-pct" data-role="wkPct">' + a.vol * 10 + '%</span></label>'
+    + '<label class="wk-snd no-ios"><span>Langzaam harder in</span><input class="wk-field num" type="number" inputmode="decimal" min="0" max="30" step="1" value="' + a.fade + '" data-wk="fade" data-k="fade"><span>minuten</span></label>'
+    + '<label class="wk-snd"><span>Sluimeren</span><input class="wk-field num" type="number" inputmode="numeric" min="1" max="60" step="1" value="' + a.snooze + '" data-wk="snooze" data-k="snooze"><span>minuten</span></label>'
+    + '<p class="wk-small ios-only">Op een iPhone speelt hij zo hard als je telefoon staat: daar mag een website het volume niet regelen.</p></div>'
+    + '<button class="wk-del" type="button" data-wk="del" data-k="del">Wekker verwijderen</button>';
+}
+/* de teksten die van de instellingen afhangen: kop, wanneer hij gaat en de komende keren */
+function wkTexts() {
+  const p = $('#wekkerPanel'), a = wkEdit && wkList.find(x => x.id === wkEdit);
+  $('#wkT').textContent = a ? a.naam || 'Wekker ' + a.t : 'Wekker';
+  $('[data-role="wkSub"]', p).textContent = a ? wkRepTxt(a.rep) + ' · ' + wkStNaam(a) : 'De radio gaat op tijd aan: eerst zacht, dan langzaam harder.';
+  if (!a) return;
+  const n = a.on ? wkNext(a) : 0, inEl = $('[data-role="wkIn"]', p);
+  inEl.textContent = !a.on ? 'Staat uit.' : n ? 'Gaat ' + wkWhen(n) + ', ' + wkIn(n) + '.' : 'Met deze instelling gaat hij niet meer af.';
+  inEl.classList.toggle('on', !!n);
+  $('.wk-time', p).classList.toggle('on', a.on);
+  const komend = []; let fr = Date.now();
+  for (let i = 0; i < 4; i++) { const t = wkNext(a, fr); if (!t) break; komend.push(t); fr = t + 60e3; if (a.rep.m === 'een') break; }
+  $('[data-role="wkKomend"]', p).textContent = komend.length
+    ? (a.rep.m === 'een' ? 'Gaat ' : 'Komende keren: ') + komend.map(t => wkDagN(t) <= 1 ? wkDag(t) : wkDatum(t)).join(', ') + (a.rep.m === 'een' ? ' om ' + a.t + '. Daarna staat hij uit.' : '.')
+    : 'Met deze instelling gaat hij niet af. Kies een dag of een datum in de toekomst.';
+}
+function wkToast(a) {
+  const n = a.on ? wkNext(a) : 0;
+  toast(!a.on ? 'Wekker ' + a.t + ' uit.' : n ? 'Wekker: ' + wkWhen(n) + ', ' + wkIn(n) + '.' : 'Wekker ' + a.t + ' staat aan, maar met deze instelling gaat hij niet af.');
+}
+$('#wkScrim').addEventListener('click', wkClose);
+$('#wekkerPanel').addEventListener('click', e => {
+  const b = e.target.closest('button[data-wk]'); if (!b) return;
+  const w = b.dataset.wk, a = wkEdit && wkList.find(x => x.id === wkEdit);
+  if (w === 'sluit') { wkClose(); return; }
+  if (w === 'klaar') { if (a) wkGo(null); else wkClose(); return; }
+  if (w === 'terug') { wkGo(null); return; }
+  if (w === 'edit') { wkGo(b.dataset.id); return; }
+  if (w === 'add') {
+    const id = 'w' + Date.now().toString(36), m = new Date(); m.setDate(m.getDate() + 1);
+    wkList.push(wkClean({ id, t: '07:00', on: true, st: 'laatst', vol: Math.max(1, Math.round(settings.volume * 10)), fade: 3, snooze: 10, rep: { m: 'week', d: [1, 2, 3, 4, 5], w: 'elke', n: 2, van: ymd(new Date()), op: ymd(m) } }));
+    wkSave(); wkGo(id);
+    return;
+  }
+  if (w === 'aan') {
+    const x = wkList.find(y => y.id === b.dataset.id); if (!x) return;
+    x.on = !x.on;
+    if (!x.on && wkSnoozeId === x.id && wkSnoozeAt) wkSnoozeAt = 0;
+    wkSave(); wkRender(); wkToast(x);
+    return;
+  }
+  if (!a) return;
+  const R = a.rep;
+  if (w === 'mode') R.m = b.dataset.v;
+  else if (w === 'dag') { const x = Number(b.dataset.v); R.d = R.d.includes(x) ? R.d.filter(y => y !== x) : R.d.concat(x); }
+  else if (w === 'dagen') R.d = b.dataset.v.split(',').map(Number);
+  else if (w === 'weken') R.w = b.dataset.v;
+  else if (w === 'st') a.st = b.dataset.v;
+  else if (w === 'del') {
+    wkList = wkList.filter(x => x !== a);
+    if (wkSnoozeId === a.id) wkSnoozeAt = 0;
+    wkSave(); wkGo(null);
+    toast('Wekker ' + a.t + (a.naam ? ' (' + a.naam + ')' : '') + ' verwijderd.');
+    return;
+  } else return;
+  wkSave(); wkRender();
+});
+/* typen: alleen bewaren en de teksten bijwerken; een ongeldige waarde springt terug */
+$('#wekkerPanel').addEventListener('input', e => {
+  const i = e.target.closest('input[data-wk]'), a = wkEdit && wkList.find(x => x.id === wkEdit);
+  if (!i || !a) return;
+  if (i.dataset.wk === 'naam') { a.naam = i.value.slice(0, 24); store('wekkers', wkList); wkTexts(); wkStatus(); }
+  else if (i.dataset.wk === 'vol') $('[data-role="wkPct"]').textContent = Number(i.value) * 10 + '%';
+});
+$('#wekkerPanel').addEventListener('change', e => {
+  const i = e.target.closest('input[data-wk]'), a = wkEdit && wkList.find(x => x.id === wkEdit);
+  if (!i || !a) return;
+  const w = i.dataset.wk, v = i.value, R = a.rep;
+  if (w === 't') {
+    if (!isHm(v)) { i.value = a.t; return; }
+    a.t = v; a.on = true;
+    $('[data-wk="aan"]', $('#wekkerPanel')).setAttribute('aria-checked', 'true');
+    wkSave(); wkTexts(); wkToast(a);
+    return;
+  }
+  if (w === 'n') { const n = Math.round(numIn(v, 1, 60, 0)); if (n) R.n = n; i.value = R.n; }
+  else if (w === 'van') { if (isYmd(v)) R.van = v; else i.value = R.van; }
+  else if (w === 'op') { if (isYmd(v)) R.op = v; else i.value = R.op; }
+  else if (w === 'vol') a.vol = Math.round(numIn(v, 1, 10, a.vol));
+  else if (w === 'fade') { a.fade = numIn(v, 0, 30, a.fade); i.value = a.fade; }
+  else if (w === 'snooze') { a.snooze = Math.round(numIn(v, 1, 60, a.snooze)); i.value = a.snooze; }
+  else if (w === 'naam') a.naam = v.slice(0, 24);
+  else return;
+  wkSave(); wkTexts();
+});
+$('#wekkerPanel').addEventListener('keydown', panelTab);
+/* binnen een paneel blijven met Tab */
+function panelTab(e) {
+  if (e.key !== 'Tab') return;
+  const f = $$('button, input', e.currentTarget).filter(x => !x.hidden && !x.disabled && x.getClientRects().length);
+  if (!f.length) return;
+  const i = f.indexOf(document.activeElement);
+  if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+  else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+}
+/* terug in beeld (de tab of het scherm): meteen kijken, niet pas bij de volgende tik */
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wkTick(); });
 
 /* ---------- Meer (⋯): het menu naast de knop, onder of boven de knop waar plek is ----------
    Eén menu voor beide rijen (gewoon en volledig scherm). Ernaast tikken, Esc, scrollen of een keuze sluit het. */
@@ -5156,7 +5888,7 @@ function moreToggle(btn) {
   if (moreBtn === btn && !$('#morePop').hidden) { moreClose(true); return; }
   moreClose(false); closeVol();
   const pop = $('#morePop');
-  moreBtn = btn; ghMenu(); pop.hidden = false;
+  moreBtn = btn; ghMenu(); wkStatus(); pop.hidden = false;
   const b = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
   const below = innerHeight - b.bottom - 10 >= h || b.top - 10 < h;
   pop.style.top = Math.round(Math.max(8, below ? Math.min(b.bottom + 10, innerHeight - h - 8) : b.top - 10 - h)) + 'px';
@@ -5888,16 +6620,17 @@ document.addEventListener('keydown', e => {
   /* rustige stand: elke knop maakt alleen wakker */
   if (tvRest) { e.preventDefault(); e.stopImmediatePropagation(); tvRestSet(false); return; }
   /* een vraag-kaart (de tv-stand na 2 uur, of een zenderlijst uit een link): Esc = nee, pijltjes langs de knoppen */
-  const ask = [$('#tvAsk'), $('#listAsk'), $('#remoteCard')].find(x => !x.hidden);
+  const ask = [$('#tvAsk'), $('#listAsk'), $('#remoteCard'), $('#wkCard'), wkNight && wkRing ? $('#nachtklok') : null].find(x => x && !x.hidden);
   if (ask) {
     if (e.key === 'Escape') {
       e.preventDefault(); e.stopImmediatePropagation();
+      if (ask.id === 'wkCard' || ask.id === 'nachtklok') return;   /* de wekker gaat niet weg met Esc: kies een knop */
       if (ask.id === 'tvAsk') tvAskAnswer('nee'); else if (ask.id === 'remoteCard') rmClose(); else linkAnswer($('[data-listask="niet"]', ask) ? 'niet' : 'sluit');
       return;
     }
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
       e.preventDefault(); e.stopImmediatePropagation();
-      const bs = $$('.note-btns button', ask), i = bs.indexOf(document.activeElement);
+      const bs = $$('.note-btns button, .nk-btns button', ask), i = bs.indexOf(document.activeElement);
       const d = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
       bs[i < 0 ? 0 : (i + d + bs.length) % bs.length].focus();
       return;
@@ -5905,8 +6638,8 @@ document.addEventListener('keydown', e => {
   }
   if (!settings.tv.on || e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target;
-  if (t.closest && t.closest('input, select, textarea, [contenteditable], #tvKeyBox, #tvAsk, #listAsk, #sharePop, #remoteCard, #gehoordPanel')) return;
-  if (!$('#modal').hidden || !$('#locPop').hidden || !$('#helpPanel').hidden || !$('#gehoordPanel').hidden) return;
+  if (t.closest && t.closest('input, select, textarea, [contenteditable], #tvKeyBox, #tvAsk, #listAsk, #sharePop, #remoteCard, #gehoordPanel, #wekkerPanel, #slaapPanel, #nachtklok')) return;
+  if (!$('#modal').hidden || !$('#locPop').hidden || !$('#helpPanel').hidden || !$('#gehoordPanel').hidden || !$('#wekkerPanel').hidden || !$('#slaapPanel').hidden || wkNight) return;
   /* de eerste knop maakt het volle scherm echt schermvullend (dat mag de browser pas na een knop of klik) */
   if (view === 'fs' && tvWantFull && e.key !== 'Escape') {
     tvWantFull = false;
@@ -5996,6 +6729,7 @@ setInterval(() => {
   if (shufWaiting() && dragF == null && dragP == null && Date.now() >= shufAt(Date.now())) { nextAt = 0; shufW = null; hop(); }
   npCheck();
   ghTick();
+  wkTick();   /* wekker: afgaan, harder worden, sluimeren en de nachtklok */
   vizWatch();
   syncFocus();
   if (!document.hidden) { renderClock(); renderNp(); }
@@ -6011,6 +6745,7 @@ render();
 placeSeg(false);
 tvBoot();   /* tv-stand: meteen volledig scherm en/of meteen spelen */
 listLinkCheck();   /* geopend via een link van Delen bij Mijn lijst? */
+wkStatus();   /* de volgende wekker boven op de radio en in het menu */
 telOnce('bezoek');   /* anonieme teller, zie bij WORKER_URL */
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeSeg(false));
 })();
