@@ -4153,7 +4153,7 @@ function buildDial(d) {
   d.range.max = band === 'fm' ? 1110 : 1000;
   d.er.hidden = band !== 'fm';
   d.el.hidden = band !== 'online' || !ds.fm.length;
-  d.er.setAttribute('aria-label', 'Naar de ' + ds.online.length + ' online zenders');
+  d.er.setAttribute('aria-label', 'Naar ' + deOnline(ds.online.length));
   d.el.setAttribute('aria-label', (ds.fm.length === 1 ? 'Terug naar de FM-zender' : 'Terug naar de ' + ds.fm.length + ' FM-zenders'));
 }
 function beginDrag(f, p) {
@@ -4340,7 +4340,7 @@ function renderNow() {
   const loc = effLoc().name;
   /* onder de zendernaam: genre en 'via' de plaats van de zendmast; toren en afstand staan in een tooltip */
   let metaHTML;
-  if (t.dragging) metaHTML = esc(t.edgeOnline ? 'Laat los voor de ' + ds.online.length + ' online zenders' : t.edgeFm ? 'Laat los om terug te gaan naar FM' : t.locked ? 'Loslaten om af te stemmen · ' + (st.genre || '') : 'Geen zender op ' + t.f.toFixed(1) + ' MHz');
+  if (t.dragging) metaHTML = esc(t.edgeOnline ? 'Laat los voor ' + deOnline(ds.online.length) : t.edgeFm ? 'Laat los om terug te gaan naar FM' : t.locked ? 'Loslaten om af te stemmen · ' + (st.genre || '') : 'Geen zender op ' + t.f.toFixed(1) + ' MHz');
   else if (tuningTo) metaHTML = 'Verbinden met de stream…';
   else if (st) {
     const via = fm ? 'via ' + mastName(fm.site) : 'via internet';
@@ -4473,7 +4473,7 @@ function renderStatic() {
   $$('[data-role="tagline"]').forEach(el => el.textContent = radio ? 'Gewoon radio: kies een zender en hij blijft spelen.' : 'Je eigen zenders, om de paar minuten willekeurig gewisseld.');
   $$('[data-role="modeInfo"]').forEach(el => el.textContent = radio ? 'Je kiest zelf de zender' : enabled().length + (enabled().length === 1 ? ' zender' : ' zenders') + ' in rotatie');
   $$('[data-role="locName"]').forEach(el => el.textContent = effLoc().name);
-  $$('[data-role="dialCount"]').forEach(el => el.textContent = settings.region === 'int' ? ds.online.length + ' internationale zenders · via internet' : ds.fm.length + (ds.fm.length === 1 ? ' FM-zender in ' : ' FM-zenders in ') + effLoc().name + (ds.online.length ? ' · ' + ds.online.length + ' zonder FM, via internet' : ''));
+  $$('[data-role="dialCount"]').forEach(el => el.textContent = settings.region === 'int' ? ds.online.length + (ds.online.length === 1 ? ' internationale zender' : ' internationale zenders') + ' · via internet' : ds.fm.length + (ds.fm.length === 1 ? ' FM-zender in ' : ' FM-zenders in ') + effLoc().name + (ds.online.length ? ' · ' + ds.online.length + ' zonder FM, via internet' : ''));
 }
 function renderList() {
   const radio = settings.mode === 'radio';
@@ -4481,7 +4481,7 @@ function renderList() {
   $('#listToggle').setAttribute('aria-expanded', String(open));
   $('#list').hidden = !open;
   /* ingeklapt: alleen de titel; open: aantal, Delen en de knop om zenders toe te voegen */
-  $('#listSub').textContent = radio ? list.length + ' zenders' : enabled().length + ' van ' + list.length + ' in rotatie';
+  $('#listSub').textContent = radio ? nZ(list.length) : enabled().length + ' van ' + list.length + ' in rotatie';
   $('#listSub').hidden = !open;
   $('#listAdd').hidden = !open;
   $('#shareBtn').hidden = !open; if (!open) shareClose();
@@ -5379,7 +5379,9 @@ const b64u = {
   enc: s => { let b = ''; for (const x of new TextEncoder().encode(s)) b += String.fromCharCode(x); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
   dec: s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))
 };
-const nZ = n => n + (n === 1 ? ' zender' : ' zenders');
+/* aantal zenders in goed Nederlands: 1 zender, 2 zenders; deOnline: de online zender of de 5 online zenders */
+function nZ(n) { return n + (n === 1 ? ' zender' : ' zenders'); }
+function deOnline(n) { return n === 1 ? 'de online zender' : 'de ' + n + ' online zenders'; }
 const sideList = r => r === settings.region ? list : (r === 'int' ? listInt : listNl);
 function setSideList(r, l) {
   if (r === settings.region) { list = l; saveList(); }
