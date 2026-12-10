@@ -15,8 +15,8 @@
 <!-- Afstandsbediening voor Zenderhopper: deze pagina speelt zelf niets af. De radio (een tv of computer met Zenderhopper)
      laat via Bedienen met je telefoon (menu ⋯ bij de speler) een QR-code zien met de link hierheen, met de koppelcode achter #k=.
      Telefoon en radio praten via een kamertje in de Worker (worker/src/kamer.js): deze pagina stuurt knoppen
-     ({t:'cmd',c:'toggle'|'prev'|'next'|'vol'|'sleep',d,m}), de radio stuurt terug wat er speelt ({t:'status',...}) en
-     de laatste nummers van Net gehoord ({t:'gehoord',n,nu,l}).
+     ({t:'cmd',c:'toggle'|'prev'|'next'|'vol'|'sleep'|'lijst',d,m,id}), de radio stuurt terug wat er speelt ({t:'status',...},
+     met Mijn lijsten in lj als er meer dan één is) en de laatste nummers van Net gehoord ({t:'gehoord',n,nu,l}).
      De code wordt ook hier in de browser bewaard, zodat de pagina later weer werkt. Geen teller, geen cookies.
      Met de schakelaar Ook op het vergrendelscherm staat de radio ook in het mediavenster van de telefoon (zie onderaan). -->
 <style>
@@ -115,6 +115,18 @@ button:disabled{opacity:.35;cursor:default}
 .gh-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 12px;text-align:center;color:var(--muted)}
 .gh-empty b{font-size:16px;color:var(--ink)}
 .gh-more{font-size:12px!important}
+/* Mijn lijsten: kies welke lijst de radio speelt (maken en veranderen gebeurt op de radio) */
+#ljBtn{max-width:100%}
+#ljBtn span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lj-rows{display:flex;flex-direction:column;gap:8px;max-height:50vh;max-height:50dvh;overflow-y:auto;overscroll-behavior:contain;margin:0 -4px;padding:2px 4px}
+.lj-rows button{flex:none;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 18px 8px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);text-align:left}
+.lj-rows button:active{background:rgba(255,255,255,.12)}
+.lj-rows svg{flex:none;width:22px;height:22px;padding:4px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.28);color:transparent}
+.lj-rows b{flex:1;min-width:0;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lj-rows small{flex:none;font:500 13px var(--f-mono);color:var(--muted)}
+.lj-rows button[aria-pressed="true"]{border-color:var(--amber);background:rgba(244,162,30,.12)}
+.lj-rows button[aria-pressed="true"] svg{background:var(--amber);box-shadow:none;color:var(--amber-dark)}
+.lj-rows button[aria-pressed="true"] small{color:var(--amber)}
 @keyframes fade{from{opacity:0}}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .msg{margin:0;padding:12px 14px;border-radius:14px;background:#F2EFE7;color:#14181D;font-size:14px}
@@ -155,6 +167,9 @@ button:disabled{opacity:.35;cursor:default}
     </button>
   </div>
   <div class="tools">
+    <button class="tool" type="button" id="ljBtn" data-sheet="sheetLj" aria-haspopup="dialog" aria-expanded="false" disabled hidden>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20"/><path d="M4.5 6.5h.5M4.5 12h.5M4.5 17.5h.5" stroke-width="2.8"/></svg><span id="ljLbl">Mijn lijsten</span>
+    </button>
     <button class="tool" type="button" id="ghBtn" data-sheet="sheetGh" aria-haspopup="dialog" aria-expanded="false" hidden>
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4h4"/><path d="M12 7.5v4.8l3 1.9"/></svg><span>Net gehoord <b class="n" id="ghN"></b></span>
     </button>
@@ -168,7 +183,7 @@ button:disabled{opacity:.35;cursor:default}
   <p class="msg" id="msg" role="alert" hidden></p>
   <p class="foot" id="foot">Bedient de radio waar je de QR-code scande, zolang Zenderhopper daar openstaat. Via wifi of 4G. Tip: zet deze pagina op je beginscherm.</p>
 </main>
-<!-- panelen van onderen: Net gehoord, de slaaptimer, en de schakelaar voor het vergrendelscherm -->
+<!-- panelen van onderen: Mijn lijsten, Net gehoord, de slaaptimer, en de schakelaar voor het vergrendelscherm -->
 <div class="scrim" id="scrim" hidden></div>
 <section class="sheet" id="sheetSleep" role="dialog" aria-modal="true" aria-labelledby="sleepH" hidden>
   <div class="grab" aria-hidden="true"></div>
@@ -178,6 +193,13 @@ button:disabled{opacity:.35;cursor:default}
     <button type="button" data-c="sleep" data-m="15" aria-pressed="false">15 min</button><button type="button" data-c="sleep" data-m="30" aria-pressed="false">30 min</button><button type="button" data-c="sleep" data-m="45" aria-pressed="false">45 min</button>
     <button type="button" data-c="sleep" data-m="60" aria-pressed="false">60 min</button><button type="button" data-c="sleep" data-m="90" aria-pressed="false">90 min</button><button type="button" data-c="sleep" data-m="0" aria-pressed="true">Uit</button>
   </div>
+</section>
+<section class="sheet" id="sheetLj" role="dialog" aria-modal="true" aria-labelledby="ljH" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sh-head"><h2 id="ljH">Mijn lijsten</h2></div>
+  <p>Kies welke lijst de radio speelt. Een lijst maken of veranderen doe je op de radio.</p>
+  <div class="lj-rows" id="ljRows" role="group" aria-labelledby="ljH"></div>
+  <button class="sh-done" type="button" data-close>Klaar</button>
 </section>
 <section class="sheet gh" id="sheetGh" role="dialog" aria-modal="true" aria-labelledby="ghH" hidden>
   <div class="grab" aria-hidden="true"></div>
@@ -218,7 +240,7 @@ function conn(text, kind) {
   c.className = 'conn' + (kind ? ' ' + kind : '');
   c.lastElementChild.textContent = text;
 }
-function controls(on) { document.querySelectorAll('button[data-c], #sleepBtn').forEach(b => { b.disabled = !on; }); if (!on && !$('#sheetSleep').hidden) sheet(null); }
+function controls(on) { document.querySelectorAll('button[data-c], #sleepBtn, #ljBtn').forEach(b => { b.disabled = !on; }); if (!on && (!$('#sheetSleep').hidden || !$('#sheetLj').hidden)) sheet(null); }
 function say(text, ms) {
   const m = $('#msg');
   clearTimeout(msgT);
@@ -267,7 +289,35 @@ function show() {
     /* staat hij uit, dan licht Uit op; loopt hij, dan staan de minuten bovenin en kies je gewoon opnieuw */
     document.querySelectorAll('#sheetSleep [data-m]').forEach(c => c.setAttribute('aria-pressed', String(!sl && c.dataset.m === '0')));
   }
+  ljShow(s && s.lj);
   msSync();
+}
+/* Mijn lijsten: alleen als de radio er meer dan één heeft (een oudere versie van de site stuurt ze niet mee) */
+const nZ = n => n + (n === 1 ? ' zender' : ' zenders');
+const LJ_V = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function ljShow(x) {
+  const all = x && Array.isArray(x.all) ? x.all.filter(l => l && typeof l.id === 'string' && typeof l.name === 'string') : [];
+  const b = $('#ljBtn'), cur = all.find(l => l.id === x.on);
+  b.hidden = all.length < 2;
+  if (b.hidden) { if (!$('#sheetLj').hidden) sheet(null); return; }
+  $('#ljLbl').textContent = cur ? 'Lijst: ' + cur.name : 'Mijn lijsten';
+  b.setAttribute('aria-label', cur ? 'Mijn lijsten: ' + cur.name + ' staat aan' : 'Mijn lijsten');
+  const html = all.map(l => {
+    const on = !!cur && l.id === cur.id, n = Math.max(0, Number(l.n) || 0);
+    return '<button type="button" data-c="lijst" data-id="' + ghEsc(l.id) + '" aria-pressed="' + on + '" aria-label="' + ghEsc(l.name + ', ' + nZ(n) + (on ? ', staat aan' : '')) + '">'
+      + LJ_V + '<b>' + ghEsc(l.name) + '</b><small aria-hidden="true">' + n + '</small></button>';
+  }).join('');
+  const box = $('#ljRows');
+  if (box.dataset.h !== html) { box.innerHTML = html; box.dataset.h = html; }   /* niet elke keer opnieuw: dan blijft de focus staan */
+}
+/* een andere lijst gekozen: meteen laten zien en het paneel dicht; de radio bevestigt het met de volgende status */
+function ljPick(b) {
+  if (b.getAttribute('aria-pressed') !== 'true') {
+    send('lijst', 0, undefined, b.dataset.id);
+    document.querySelectorAll('#ljRows button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    delete $('#ljRows').dataset.h;   /* zodat de status van de radio het altijd weer rechtzet */
+  }
+  sheet(null);
 }
 /* de hoes, anders het logo van de zender, anders de letters op de kleur van de zender */
 function cover(st, np) {
@@ -325,11 +375,12 @@ function connect() {
   };
 }
 function later() { clearTimeout(timer); timer = setTimeout(connect, Math.min(30e3, 1e3 * 2 ** Math.min(5, tries++))); }
-function send(c, d, m) {
+function send(c, d, m, id) {
   if (!ws || ws.readyState !== 1 || !radio) return;
   const o = { t: 'cmd', c };
   if (d) o.d = d;
   if (typeof m === 'number') o.m = m;   /* slaaptimer: het aantal minuten, 0 is uit */
+  if (typeof id === 'string') o.id = id;   /* Mijn lijsten: welke lijst */
   ws.send(JSON.stringify(o));
   if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {}
 }
@@ -339,6 +390,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button[data-c]');
   if (!b || b.disabled) return;
   if (b.dataset.c === 'vol' && repT) return;   /* al afgehandeld door ingedrukt houden */
+  if (b.dataset.c === 'lijst') { ljPick(b); return; }
   send(b.dataset.c, b.dataset.d ? Number(b.dataset.d) : 0, b.dataset.m != null ? Number(b.dataset.m) : undefined);
   if (b.dataset.m != null) sheet(null);   /* tijd gekozen: het paneel gaat dicht, de knop laat de minuten zien */
 });

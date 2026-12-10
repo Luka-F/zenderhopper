@@ -599,6 +599,8 @@ body.mode-shuffle .row.off .row-name{color:var(--muted)}
 .share-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:20;scroll-margin:16px 0 88px;width:min(460px,100%);box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--panel);box-shadow:0 24px 48px -20px rgba(0,0,0,.55);animation:zhPop .24s cubic-bezier(.2,.8,.2,1) both;transform-origin:100% 0}
 .share-pop b{font:600 15px var(--f-body)}
 .share-row{display:flex;gap:8px}
+.share-what{align-self:flex-start;max-width:100%}
+.share-what button{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .share-row .field{flex:1;font:13px var(--f-mono)}
 .share-row .cta{height:42px;padding:0 18px}
 .dockbar{position:sticky;bottom:16px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:10px 10px 10px 22px;border-radius:999px;background:var(--lcd);color:var(--lcd-ink);box-shadow:0 24px 40px -16px rgba(0,0,0,.5)}
@@ -1621,6 +1623,10 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
       <!-- Delen: Mijn lijst als link, om op een andere computer of tv te openen -->
       <div class="share-pop" id="sharePop" role="dialog" aria-labelledby="sharePopT" hidden>
         <b id="sharePopT">Mijn lijst als link</b>
+        <div class="seg seg-light seg-sm share-what" data-seg="share" role="radiogroup" aria-label="Wat gaat er in de link" hidden>
+          <button type="button" role="radio" data-share="een" aria-checked="true">Alleen Mijn lijst</button>
+          <button type="button" role="radio" data-share="alle" aria-checked="false">Al je lijsten</button>
+        </div>
         <p class="note" data-role="shareNote"></p>
         <div class="share-row">
           <input class="field" id="shareUrl" readonly aria-label="Link naar je zenderlijst">
@@ -4973,7 +4979,7 @@ $('#pkRow').addEventListener('click', e => {
   const l = presetList(p);
   if (!l.length) return;
   if (sameSet(l, list)) { toast(!ljMany() ? 'Mijn lijst is al de lijst ' + p.name + '.' : ljCur().name === p.name ? 'De lijst ' + p.name + ' staat al aan.' : ljCur().name + ' heeft al dezelfde zenders als ' + p.name + '.'); return; }
-  linkIn = { [r]: { list: l, unknown: 0 } }; linkUndo = null; linkFrom = p;
+  linkIn = { [r]: { list: l, unknown: 0 } }; linkUndo = null; linkFrom = p; linkAll = null;
   linkDraw('vraag');
 });
 
@@ -5372,7 +5378,10 @@ $('#resetBtn').addEventListener('click', e => {
    instellingen gaan niet mee.
    Wie de link opent, krijgt de vraag: Vervangen, Toevoegen of Niet nu, en daarna 15 s lang Ongedaan maken. Staat de
    radio intussen in een ander venster open (bijvoorbeeld als app), dan neemt dat venster de nieuwe lijst vanzelf over,
-   zodat het hem niet later met zijn oude lijst overschrijft (zie 'storage' hieronder). */
+   zodat het hem niet later met zijn oude lijst overschrijft (zie 'storage' hieronder).
+   Wie meer eigen lijsten heeft, kiest in het venstertje ook Al je lijsten: dan staan ze er allemaal in, met hun naam en
+   welke aanstaat (in a, per kant). Wie de link opent kiest Overnemen (precies die lijsten, de eigen lijsten gaan weg) of
+   Erbij zetten (naast de eigen lijsten). Een oudere versie leest alleen de lijsten die aanstaan, zoals altijd. */
 const LIST_SITE = 'https://luka-f.github.io/zenderhopper/';
 const SIDE_NAME = { nl: 'Nederland', int: 'Internationaal' };
 const b64u = {
@@ -5410,21 +5419,27 @@ function listFromCode(arr) {
   }
   return { list: out, unknown };
 }
-function listNames(l) {
-  const n = l.map(s => s.name);
+function nlJoin(n) {
   if (n.length > 3) return n.slice(0, 3).join(', ') + ' en ' + (n.length - 3) + ' meer';
   return n.length > 1 ? n.slice(0, -1).join(', ') + ' en ' + n[n.length - 1] : n.join('');
 }
+function listNames(l) { return nlJoin(l.map(s => s.name)); }
 function sideSummary(r, l) {
   const rot = l.filter(s => s.on).length;
   return SIDE_NAME[r] + ': ' + nZ(l.length) + (rot !== l.length ? ', waarvan ' + rot + ' in rotatie' : '') + ' (' + listNames(l) + ').';
 }
 
-/* versturen: de link maken, laten zien en kopiëren (op een telefoon het deelmenu) */
-function listShare() {
-  const sides = ['nl', 'int'].filter(r => r === settings.region || ((r === 'nl' || INT.length) && !sameList(sideList(r), defaultList(r))));
+/* versturen: de link maken, laten zien en kopiëren (op een telefoon het deelmenu). Met all: al je lijsten */
+let shareAll = false;
+const shareMany = () => ['nl', 'int'].some(r => (r === 'nl' || INT.length) && lj[r].all.length > 1);
+function listShare(all) {
+  const sides = ['nl', 'int'].filter(r => r === settings.region || ((r === 'nl' || INT.length) && (!sameList(sideList(r), defaultList(r)) || (all && lj[r].all.length > 1))));
   const d = { v: 1 };
   sides.forEach(r => d[r] = listCode(sideList(r)));
+  if (all) {
+    d.a = {};
+    sides.forEach(r => { const x = lj[r]; d.a[r] = { on: x.all.findIndex(l => l.id === x.on), l: x.all.map(l => [l.name, listCode(ljStations(l, r))]) }; });
+  }
   const base = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : LIST_SITE;
   return { url: base + '#lijst=' + b64u.enc(JSON.stringify(d)), sides };
 }
@@ -5432,9 +5447,20 @@ function listShare() {
 function shareRefresh() {
   const box = document.getElementById('sharePop');
   if (!box || box.hidden) return;
-  const s = listShare();
+  const many = shareMany(), all = many && shareAll, s = listShare(all), what = $('[data-seg="share"]', box);
+  what.hidden = !many;
+  if (many) {
+    $('[data-share="een"]', what).textContent = 'Alleen ' + ljRef();
+    $$('[data-share]', what).forEach(b => b.setAttribute('aria-checked', String((b.dataset.share === 'alle') === all)));
+    placeSeg(false, 'share');
+  }
   $('#shareUrl').value = s.url;
-  $('#sharePopT').textContent = ljRef() + ' als link';
+  $('#sharePopT').textContent = all ? 'Al je lijsten als link' : ljRef() + ' als link';
+  if (all) {
+    $('[data-role="shareNote"]', box).textContent = 'In deze link: al je lijsten, ' + s.sides.map(r => SIDE_NAME[r] + ' (' + (lj[r].all.length > 1 ? nlJoin(lj[r].all.map(l => l.name)) : ljCur(r).name + ', ' + nZ(sideList(r).length)) + ')').join(' en ')
+      + '. Open hem op je andere computer, tv of telefoon: daar vraagt Zenderhopper of hij ze overneemt. Je locatie en instellingen gaan niet mee.';
+    return;
+  }
   $('[data-role="shareNote"]', box).textContent = 'In deze link: ' + (ljMany() ? 'de lijst die aanstaat, ' : 'Mijn lijst ') + s.sides.map(r => SIDE_NAME[r] + ' (' + (lj[r].all.length > 1 ? ljCur(r).name + ', ' : '') + nZ(sideList(r).length) + ')').join(' en ')
     + '. Open hem op de andere computer of tv: daar vraagt Zenderhopper of hij de lijst overneemt. Je locatie en instellingen gaan niet mee.';
 }
@@ -5450,17 +5476,27 @@ function shareClose(back) {
   pop.hidden = true; $('#shareBtn').setAttribute('aria-expanded', 'false');
   if (back) $('#shareBtn').focus();
 }
-$('#shareBtn').addEventListener('click', async () => {
-  if (!$('#sharePop').hidden) { shareClose(); return; }
-  if (!list.length) { toast(ljRef() + ' is leeg. Zet er eerst zenders in.'); return; }
-  $('#sharePop').hidden = false; $('#shareBtn').setAttribute('aria-expanded', 'true'); shareRefresh();
-  /* onderaan het scherm: het venster in beeld schuiven, vrij van het vraagteken en de mini-speler */
-  $('#sharePop').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+/* de link weg laten gaan: op een telefoon het deelmenu, anders kopiëren */
+async function shareSend() {
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-    try { await navigator.share({ title: 'Mijn zenders in Zenderhopper', url: $('#shareUrl').value }); return; }
+    try { await navigator.share({ title: shareAll && shareMany() ? 'Mijn lijsten in Zenderhopper' : 'Mijn zenders in Zenderhopper', url: $('#shareUrl').value }); return; }
     catch (e) { if (e.name === 'AbortError') return; }
   }
   shareCopy();
+}
+$('#shareBtn').addEventListener('click', () => {
+  if (!$('#sharePop').hidden) { shareClose(); return; }
+  if (!list.length && !shareMany()) { toast(ljRef() + ' is leeg. Zet er eerst zenders in.'); return; }
+  $('#sharePop').hidden = false; $('#shareBtn').setAttribute('aria-expanded', 'true'); shareRefresh();
+  /* onderaan het scherm: het venster in beeld schuiven, vrij van het vraagteken en de mini-speler */
+  $('#sharePop').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  if (!shareMany()) shareSend();   /* met meer lijsten eerst kiezen wat erin gaat: dat gaat dan meteen weg */
+});
+$('#sharePop').addEventListener('click', e => {
+  const b = e.target.closest('[data-share]'); if (!b) return;
+  shareAll = b.dataset.share === 'alle';
+  shareRefresh(); placeSeg(true, 'share');
+  shareSend();
 });
 $('#shareCopy').addEventListener('click', shareCopy);
 $('#shareUrl').addEventListener('focus', e => e.target.select());
@@ -5469,6 +5505,7 @@ document.addEventListener('pointerdown', e => { if (!e.target.closest('#sharePop
 
 /* ontvangen: de link lezen, vragen wat ermee moet, en nog even ongedaan kunnen maken */
 let linkIn = null, linkUndo = null, linkT = null, linkFrom = null;   /* linkFrom: de kant-en-klare lijst, als hij daarvandaan komt */
+let linkAll = null;   /* Al je lijsten uit de link (linkAllRead) */
 function listLinkCheck() {
   if (!/^#lijst=/.test(location.hash)) return;
   /* alleen het geldige begin: een punt of haakje dat er bij het plakken uit een bericht achter kwam, telt niet mee */
@@ -5482,19 +5519,59 @@ function listLinkCheck() {
     const x = listFromCode(d[r]);
     if (x.list.length) inc[r] = x;
   }
-  const sides = Object.keys(inc);
-  if (!sides.length) { toast('Die link naar een zenderlijst kon ik niet lezen. Maak hem opnieuw met Delen bij Mijn lijst.'); return; }
-  if (sides.every(r => sameList(inc[r].list, sideList(r)))) { toast('Deze zenderlijst staat hier al.'); return; }
-  linkIn = inc; linkUndo = null; linkFrom = null;
+  const sides = Object.keys(inc), all = linkAllRead(d);
+  if (!sides.length && !all) { toast('Die link naar een zenderlijst kon ik niet lezen. Maak hem opnieuw met Delen bij Mijn lijst.'); return; }
+  if (all) {
+    if (Object.keys(all).every(r => linkAllHere(r, all[r]))) { toast('Deze lijsten staan hier al.'); return; }
+  } else if (sides.every(r => sameList(inc[r].list, sideList(r)))) { toast('Deze zenderlijst staat hier al.'); return; }
+  linkIn = inc; linkAll = all; linkUndo = null; linkFrom = null;
   if (tvRest) tvRestSet(false);
   $('#tvAsk').hidden = true;
-  linkDraw('vraag');
+  linkDraw(all ? 'alle' : 'vraag');
+}
+/* Al je lijsten uit de link (d.a): per kant de lijsten met naam en zenders, en welke aanstaat. Geeft null als er niets in staat */
+function linkAllRead(d) {
+  if (!d || d.v !== 1 || !d.a || typeof d.a !== 'object') return null;
+  const out = {};
+  for (const r of ['nl', 'int']) {
+    const x = d.a[r];
+    if (!x || !Array.isArray(x.l) || (r === 'int' && !INT.length)) continue;
+    const ls = [];
+    let unknown = 0;
+    for (const it of x.l.slice(0, LJ_MAX)) {
+      if (!Array.isArray(it) || !Array.isArray(it[1])) continue;
+      const f = listFromCode(it[1]), base = ljNorm(it[0]) || 'Lijst';
+      let name = base, k = 2;
+      while (ls.some(l => l.name.toLowerCase() === name.toLowerCase())) name = ljNorm(base.slice(0, 27) + ' ' + k++);
+      ls.push({ name, list: f.list });
+      unknown += f.unknown;
+    }
+    if (!ls.length) continue;
+    out[r] = { on: Math.min(ls.length - 1, Math.max(0, Math.floor(Number(x.on)) || 0)), ls, unknown };
+  }
+  return Object.keys(out).length ? out : null;
+}
+/* heb je op de kanten uit de link maar één eigen lijst? Dan in het enkelvoud */
+function linkOwnOne(x) { return Object.keys(x || linkAll || {}).reduce((n, r) => n + lj[r].all.length, 0) === 1; }
+/* staan precies deze lijsten (zelfde namen, zenders en welke aanstaat) hier al? */
+function linkAllHere(r, x) {
+  const side = lj[r];
+  return side.all.length === x.ls.length && side.all[x.on].id === side.on
+    && x.ls.every((l, i) => side.all[i].name === l.name && sameList(ljStations(side.all[i], r), l.list));
 }
 function linkDraw(state, msg) {
   const box = $('#listAsk');
   const btn = (a, cls, label) => '<button class="' + cls + '" type="button" data-listask="' + a + '">' + label + '</button>';
   clearTimeout(linkT);
-  if (state === 'vraag' && linkFrom) {
+  if (state === 'alle') {
+    const rs = Object.keys(linkAll), unk = rs.reduce((n, r) => n + linkAll[r].unknown, 0), on = r => linkAll[r].ls[linkAll[r].on], een = linkOwnOne();
+    $('[data-role="listAskCap"]', box).textContent = 'Zenderlijsten ontvangen';
+    $('#listAskT').textContent = 'Wil je deze lijsten hier gebruiken?';
+    $('#listAskD').textContent = rs.map(r => SIDE_NAME[r] + ': ' + nlJoin(linkAll[r].ls.map(l => l.name + ' (' + (l.list.length ? nZ(l.list.length) : 'leeg') + ')')) + '.').join(' ')
+      + (unk ? ' ' + nZ(unk) + ' uit de link ken ik hier niet; die laat ik weg.' : '')
+      + ' Overnemen zet precies deze lijsten hier neer, met ' + nlJoin(rs.map(r => on(r).name)) + ' aan; ' + (een ? 'je eigen lijst gaat' : 'je eigen lijsten gaan') + ' dan weg. Erbij zetten zet ze naast je eigen ' + (een ? 'lijst.' : 'lijsten.');
+    $('[data-role="listAskBtns"]', box).innerHTML = btn('overneem', 'note-primary', 'Overnemen') + btn('erbij', 'note-secondary', 'Erbij zetten') + btn('niet', 'note-link', 'Niet nu');
+  } else if (state === 'vraag' && linkFrom) {
     const l = linkIn[Object.keys(linkIn)[0]].list;
     $('[data-role="listAskCap"]', box).textContent = 'Kant-en-klare lijst';
     $('#listAskT').textContent = 'Lijst ' + linkFrom.name + ' gebruiken?';
@@ -5511,10 +5588,12 @@ function linkDraw(state, msg) {
       + ' Vervangen maakt ' + ljRef() + ' hier gelijk aan die uit de link; Toevoegen zet er alleen de zenders bij die er nog niet in staan. Als nieuwe lijst laat ' + ljRef() + ' zoals hij is.';
     $('[data-role="listAskBtns"]', box).innerHTML = btn('vervang', 'note-primary', 'Vervangen') + btn('voegtoe', 'note-secondary', 'Toevoegen') + btn('nieuw', 'note-secondary', 'Als nieuwe lijst') + btn('niet', 'note-link', 'Niet nu');
   } else {
-    const nw = linkUndo && linkUndo.nieuw;
-    $('[data-role="listAskCap"]', box).textContent = nw ? 'Nieuwe lijst' : 'Mijn lijst bijgewerkt';
+    const nw = linkUndo && linkUndo.nieuw, alle = linkUndo && linkUndo.alle, erbij = linkUndo && linkUndo.erbij;
+    $('[data-role="listAskCap"]', box).textContent = nw ? 'Nieuwe lijst' : alle || erbij ? 'Mijn lijsten bijgewerkt' : 'Mijn lijst bijgewerkt';
     $('#listAskT').textContent = msg;
-    $('#listAskD').textContent = nw ? 'Toch niet? Dan is hij weer weg en staat ' + nw[Object.keys(nw)[0]].prev.name + ' weer aan.' : 'Toch liever je oude lijst? Dat kan hier nog even.';
+    $('#listAskD').textContent = nw ? 'Toch niet? Dan is hij weer weg en staat ' + nw[Object.keys(nw)[0]].prev.name + ' weer aan.'
+      : alle ? (linkUndo.een ? 'Toch liever je eigen lijst? Dat kan hier nog even.' : 'Toch liever je eigen lijsten? Dat kan hier nog even.')
+      : erbij ? (Object.values(erbij).flat().length === 1 ? 'Toch niet? Dan is hij weer weg.' : 'Toch niet? Dan zijn ze weer weg.') : 'Toch liever je oude lijst? Dat kan hier nog even.';
     $('[data-role="listAskBtns"]', box).innerHTML = btn('sluit', 'note-primary', 'Klaar') + btn('terug', 'note-secondary', 'Ongedaan maken');
     linkT = setTimeout(() => linkAnswer('sluit'), 15000);
   }
@@ -5528,13 +5607,38 @@ function linkRefresh() { bag = []; dialCache = null; if (current) current = byId
 function linkAnswer(a) {
   const box = $('#listAsk');
   if (a === 'niet' || a === 'sluit') {
-    clearTimeout(linkT); box.hidden = true; linkIn = null; linkUndo = null; linkFrom = null;
-    if (a === 'niet') toast(ljRef() + ' is niet veranderd.');
+    const had = linkAll;
+    clearTimeout(linkT); box.hidden = true; linkIn = null; linkUndo = null; linkFrom = null; linkAll = null;
+    if (a === 'niet') toast(had && !linkOwnOne(had) ? 'Je lijsten zijn niet veranderd.' : ljRef() + ' is niet veranderd.');
     return;
   }
   if (a === 'terug') {
     if (!linkUndo) return;
     const u = linkUndo; linkUndo = null;
+    if (u.alle) {
+      /* je eigen lijsten terug, precies zoals ze waren */
+      for (const r in u.alle) { lj[r] = u.alle[r].lj; setSideList(r, u.alle[r].list); }
+      ljSave(); ljUndo = null; ljEditId = '';
+      if (u.region !== settings.region) setRegion(u.region);
+      ljRefresh();
+      clearTimeout(linkT); box.hidden = true;
+      toast(u.een ? 'Je eigen lijst staat er weer.' : 'Je eigen lijsten staan er weer.');
+      return;
+    }
+    if (u.erbij) {
+      /* de lijsten uit de link weer weg; stond er intussen een aan, dan weer de eerste eigen lijst */
+      for (const r in u.erbij) {
+        const side = lj[r], weg = u.erbij[r];
+        if (weg.some(l => l.id === side.on)) ljUse(r, side.all.find(l => !weg.includes(l)).id);
+        side.all = side.all.filter(l => !weg.includes(l));
+      }
+      ljSave(); ljUndo = null; ljEditId = '';
+      if (u.region !== settings.region) setRegion(u.region);
+      ljRefresh();
+      clearTimeout(linkT); box.hidden = true;
+      toast(Object.values(u.erbij).flat().length === 1 ? 'De lijst uit de link is weer weg.' : 'De lijsten uit de link zijn weer weg.');
+      return;
+    }
     if (u.nieuw) {
       /* de nieuwe lijst weer weg, de lijst van daarvoor weer aan */
       for (const r in u.nieuw) {
@@ -5554,6 +5658,49 @@ function linkAnswer(a) {
     linkRefresh();
     clearTimeout(linkT); box.hidden = true;
     toast('Mijn lijst staat weer zoals hij was.');
+    return;
+  }
+  if (a === 'overneem' && linkAll) {
+    /* precies de lijsten uit de link; de eigen lijsten bewaren we voor Ongedaan maken */
+    const before = {}, rs = Object.keys(linkAll), region = settings.region, een = linkOwnOne();
+    for (const r of rs) {
+      const x = linkAll[r], ids = x.ls.map((l, i) => ljId() + i);
+      before[r] = { lj: lj[r], list: sideList(r).slice() };
+      lj[r] = { on: ids[x.on], all: x.ls.map((l, i) => ({ id: ids[i], name: l.name, list: i === x.on ? null : l.list })) };
+      setSideList(r, x.ls[x.on].list.map(st => Object.assign({}, st)));
+    }
+    ljSave(); ljUndo = null; ljEditId = '';
+    linkIn = null; linkAll = null;
+    linkUndo = { alle: before, region, een };
+    if (!before[settings.region]) setRegion(rs[0]);   /* de link had alleen de andere kant: laat die meteen zien */
+    ljRefresh();
+    linkDraw('klaar', rs.length > 1 ? 'Je lijsten staan erop. Aan: ' + rs.map(r => SIDE_NAME[r] + ' ' + ljCur(r).name).join(', ') + '.'
+      : 'Je lijsten staan erop. ' + ljCur(rs[0]).name + ' staat aan: ' + nZ(sideList(rs[0]).length) + '.');
+    return;
+  }
+  if (a === 'erbij' && linkAll) {
+    /* naast de eigen lijsten; wat hier al precies zo staat slaan we over, en hooguit LJ_MAX per kant */
+    const added = {}, region = settings.region;
+    let n = 0, full = 0, last = null;
+    for (const r of Object.keys(linkAll)) {
+      const side = lj[r];
+      added[r] = [];
+      for (const l of linkAll[r].ls) {
+        if (side.all.some(y => y.name.toLowerCase() === l.name.toLowerCase() && sameList(ljStations(y, r), l.list))) continue;
+        if (side.all.length >= LJ_MAX) { full++; continue; }
+        let name = l.name, k = 2;
+        while (ljTaken(r, name)) name = ljNorm(l.name.slice(0, 27) + ' ' + k++);
+        const m = { id: ljId() + side.all.length, name, list: l.list };
+        side.all.push(m); added[r].push(m); n++; last = m;
+      }
+    }
+    linkIn = null; linkAll = null;
+    if (!n) { box.hidden = true; toast(full ? 'Er passen geen lijsten meer bij: je hebt er al ' + LJ_MAX + '.' : 'Deze lijsten staan hier al.'); return; }
+    ljSave(); ljUndo = null;
+    linkUndo = { erbij: added, region };
+    ljRefresh();
+    linkDraw('klaar', (n === 1 ? 'Lijst ' + last.name + ' staat erbij. Kies hem onder Mijn lijst.' : n + ' lijsten staan erbij. Kies ze onder Mijn lijst.')
+      + (full ? ' ' + (full === 1 ? 'Eén lijst paste' : full + ' lijsten pasten') + ' er niet meer bij: hooguit ' + LJ_MAX + '.' : ''));
     return;
   }
   if (!linkIn) return;
@@ -6742,6 +6889,7 @@ function rmMsg(s) {
   else if (m.c === 'next' || m.c === 'prev') step(m.c === 'next' ? 1 : -1);
   else if (m.c === 'vol') volStep(m.d > 0 ? 1 : -1);
   else if (m.c === 'sleep') { if (typeof m.m === 'number') sleepPick(m.m); else sleepNext(); }
+  else if (m.c === 'lijst') { if (typeof m.id === 'string') ljSwitch(m.id); }
   else if (m.c !== 'hallo') return;
   setTimeout(() => rmSend(true), 60);
   if (m.c === 'hallo') ghPush(true);
@@ -6756,12 +6904,16 @@ function rmStatus() {
   return {
     t: 'status', on: !!intent, tuning: !!tuningTo, vol: Math.round(settings.volume * 100), sleep: sleepLeft(),
     st: st ? { name: st.name, logo: isWeb(st.favicon) ? https(st.favicon) : '', color: st.color || '', mono: st.mono || initials(st.name), mhz: fmMap[st.id] ? fmMap[st.id].mhz.toFixed(1) : '' } : null,
-    np: st && v.st !== 'laden' ? Object.assign({ label: v.label, title: v.title, artist: v.artist, cover: https(v.cover) }, tijd) : null
+    np: st && v.st !== 'laden' ? Object.assign({ label: v.label, title: v.title, artist: v.artist, cover: https(v.cover) }, tijd) : null,
+    /* Mijn lijsten van de kant die aanstaat, zodat je op de telefoon een andere kiest; alleen met meer dan één lijst */
+    lj: ljMany() ? { on: ljSide().on, all: ljSide().all.map(l => ({ id: l.id, name: l.name, n: ljStations(l).length })) } : null
   };
 }
 function rmSend(force) {
   if (!rmWs || rmWs.readyState !== 1 || !rmTel) return;
-  const o = rmStatus(), s = JSON.stringify(o);
+  const o = rmStatus();
+  let s = JSON.stringify(o);
+  if (s.length > 3900 && o.lj) { o.lj = null; s = JSON.stringify(o); }   /* de kamer neemt hooguit 4096 tekens per bericht */
   if (!force && s === rmLast) return;
   rmLast = s;
   /* de klok van de radio erbij (niet in de vergelijking hierboven): zo rekent de telefoon de tijd van het nummer goed,
