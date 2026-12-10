@@ -125,9 +125,6 @@ body.mode-radio .only-shuffle, body.mode-shuffle .only-radio{display:none!import
 .ghost{height:36px;padding:0 14px 0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.04);color:var(--lcd-ink);font:600 13px var(--f-body);letter-spacing:0;text-transform:none;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .ghost.icon{width:36px;padding:0;justify-content:center}
 .ghost:hover{background:rgba(255,255,255,.1)}
-.loc-pop{position:absolute;top:72px;right:30px;z-index:6;width:370px;max-width:calc(100% - 60px);padding:18px;border-radius:18px;background:#161B21;box-shadow:0 30px 60px -20px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,255,255,.12);display:flex;flex-direction:column;gap:12px;color:var(--lcd-ink)}
-.loc-pop h3{margin:0;font-size:16px;font-weight:600}
-.loc-pop p{margin:0;font-size:13px;line-height:1.45;color:var(--lcd-soft)}
 .loc-form{display:flex;gap:8px;margin:0}
 .loc-form input{flex:1;min-width:0;height:44px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.06);color:var(--lcd-ink);font-size:15px}
 .loc-form button{height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--amber);color:var(--amber-dark);font-weight:600;font-size:14px}
@@ -235,6 +232,7 @@ body.ios .mp-ios{display:block;font-size:13px;line-height:1.4;color:var(--lcd-mu
 .gh-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
 .gh-list ul{margin:0;padding:0;list-style:none}
 .gh-st{display:flex;align-items:center;gap:10px;margin:0;padding:16px 22px 6px;font:600 14px var(--f-body)}
+.gh-mono img{width:100%;height:100%;display:block;object-fit:cover;background:#FFFFFF}
 .gh-mono{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#FFFFFF;font:800 9px var(--f-display);letter-spacing:-.01em;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);overflow:hidden;white-space:nowrap}
 .gh-st time{margin-left:auto;font:400 11px var(--f-mono);letter-spacing:.06em;color:var(--lcd-dim);font-variant-numeric:tabular-nums;white-space:nowrap}
 .gh-row{display:flex;align-items:center;gap:12px;padding:7px 18px 7px 22px;transition:background .15s}
@@ -394,22 +392,10 @@ html:has(#nachtklok:not([hidden])){overflow:hidden}   /* geen lichte schuifbalk 
 }
 /* een iPhone laat een website het volume niet regelen: daar is het knopje geluid uit/aan */
 body.ios .volbar{display:none!important}
-.presets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:24px}
-.preset{height:64px;min-width:0;border-radius:16px;display:flex;align-items:center;gap:10px;padding:0 12px;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:var(--lcd-ink)}
-.preset:hover{background:rgba(255,255,255,.09)}
-.preset[aria-pressed="true"]{background:rgba(244,162,30,.14);border-color:var(--amber);box-shadow:0 12px 30px -14px rgba(244,162,30,.7)}
-.preset .pn{font:12px var(--f-mono);color:var(--lcd-muted)}
-.preset .logo{width:36px;height:36px;font-size:11px}
-.preset .pname{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.preset .led{width:8px;height:8px;flex:none;border-radius:50%;background:rgba(255,255,255,.2)}
-.preset .led.on{background:var(--amber);box-shadow:0 0 10px var(--amber)}
 .hierna{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:24px;padding:12px 14px 12px 12px;border-radius:18px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .hn-id{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 260px}
 .hn-cap{font:11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--lcd-muted)}
 .hn-name{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hn-bar{display:flex;align-items:center;gap:12px;flex:2 1 280px;min-width:0}
-.bar{flex:1;height:8px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.1)}
-.bar span{display:block;height:100%;width:100%;background:var(--amber);transform:scaleX(0);transform-origin:left center;transition:transform 1s linear}
 .wissel{display:flex;align-items:center;gap:10px;font:500 12px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--lcd-muted)}
 .wissel input{width:76px;height:38px;padding:0 8px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:var(--lcd-ink);font:500 15px var(--f-mono);letter-spacing:0;text-align:center}
 .wissel input[aria-invalid="true"]{border-color:#F0695C}
@@ -503,6 +489,8 @@ body.mode-shuffle .row.off .row-name{color:var(--muted)}
 .tile:hover{transform:translateY(-3px)}
 .tile.in{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--amber),0 14px 28px -14px rgba(0,0,0,.5)}
 .tile-main{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;border:0;border-radius:22px;padding:14px 14px 14px 16px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;color:#FFFFFF;background:radial-gradient(120% 90% at 85% 0%,rgba(255,255,255,.24),transparent 55%),linear-gradient(160deg,var(--c) 0%,var(--c2) 100%)}
+.tile-logo{position:absolute;left:16px;top:48px;width:52px;height:52px;border-radius:14px;overflow:hidden;box-shadow:0 8px 18px -10px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.14)}
+.tile-logo img{width:100%;height:100%;display:block;object-fit:cover;background:#FFFFFF}
 .wm{position:absolute;right:-8px;top:18px;font:800 96px/1 var(--f-display);letter-spacing:-.05em;color:rgba(255,255,255,.15);white-space:nowrap;pointer-events:none}
 .tile-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .fam{font:500 10px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -576,6 +564,7 @@ body.mode-shuffle .row.off .row-name{color:var(--muted)}
 .pk-card.in{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--amber),0 14px 28px -14px rgba(0,0,0,.5)}
 .pk-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pk-monos{display:flex;padding-left:7px}
+.pk-monos i img{width:100%;height:100%;display:block;object-fit:cover;background:#FFFFFF}
 .pk-monos i{width:28px;height:28px;margin-left:-7px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--m);color:#FFFFFF;font:800 8.5px var(--f-display);font-style:normal;white-space:nowrap;overflow:hidden;box-shadow:0 0 0 2px rgba(10,12,14,.35),inset 0 0 0 1px rgba(255,255,255,.2)}
 .pk-monos i.n{background:rgba(0,0,0,.32);font:600 10px var(--f-mono)}
 .pk-card .badge{width:24px;height:24px}
@@ -587,8 +576,6 @@ body.mode-shuffle .row.off .row-name{color:var(--muted)}
 .pk-name.long{font-size:16px}
 .pk-sub{display:block;margin-top:4px;font:11px/1.35 var(--f-mono);color:rgba(255,255,255,.84)}
 .section-p{margin:0;font-size:14px;color:var(--muted)}
-.db-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
-.select{height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .more{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:12px}
 .more details summary{cursor:pointer;color:var(--amber-ink);font-weight:600}
 .custom-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:8px;margin-top:10px}
@@ -652,7 +639,6 @@ body.mode-shuffle .row.off .row-name{color:var(--muted)}
 .fs-transport{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .fs-transport .tgrp{display:flex;align-items:center;gap:inherit}
 .fs .play{width:clamp(72px,10vh,96px);height:clamp(72px,10vh,96px);box-shadow:0 0 0 8px rgba(244,162,30,.14),0 18px 40px -12px rgba(244,162,30,.65)}
-.fs .presets{margin-top:0}
 .fs .rbtn{width:64px;height:64px}
 /* de knop past zich aan de ruimte die over is aan (breedte én hoogte), zodat hij nooit over de knoppen of de schaal heen valt */
 .knob-area{min-width:0;min-height:0;align-self:stretch;display:flex;align-items:center;justify-content:center;container-type:size}
@@ -666,6 +652,8 @@ body.mode-shuffle .row.off .row-name{color:var(--muted)}
 .cap-c small{font:11px var(--f-mono);letter-spacing:.2em;color:var(--lcd-muted)}
 .cap-c b{font:800 26px var(--f-display);color:var(--lcd-ink)}
 .ringchip{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font:600 9px var(--f-mono);border:1px solid rgba(255,255,255,.26);background:rgba(12,15,18,.88);color:#E8E4DA;transition:background .3s,color .3s}
+.ringchip{overflow:hidden}
+.ringchip .rc-logo{width:100%;height:100%;display:block;object-fit:cover;background:#FFFFFF}
 .ringchip.air{width:34px;height:34px;background:var(--amber);border-color:var(--amber);color:var(--amber-dark);box-shadow:0 0 18px rgba(244,162,30,.6)}
 .fs .dial{margin:0 4px}
 /* volledig scherm: de zenders bij de schaal en rond de plaat staan er alleen als je de schaal of de plaat als zenderkiezer
@@ -680,7 +668,6 @@ body.mode-shuffle .row.off .row-name{color:var(--muted)}
   .fs-main{display:flex;flex-direction:column;align-items:stretch;gap:clamp(12px,2.4vh,28px)}
   .knob-area{flex:1 1 0;min-height:220px}
   .knob-wrap{width:min(340px,70vw);width:min(360px,100cqw,calc(100cqh - 74px))}
-  .presets{grid-template-columns:repeat(3,minmax(0,1fr))}
   .fs-left{gap:clamp(10px,1.6vh,18px)}
   .fs .readout{font-size:clamp(84px,11vh,150px)}
   .fs .logo.xl{width:clamp(56px,8vh,88px);height:clamp(56px,8vh,88px)}
@@ -727,7 +714,6 @@ body.mode-shuffle .row.off .row-name{color:var(--muted)}
 @media (max-width:820px){
   .tcol{align-items:flex-start}
   .trow .volw{order:0}
-  .presets{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:720px){
   .wrap{padding-block:18px 32px;gap:14px}
@@ -773,15 +759,12 @@ body.mode-shuffle .row.off .row-name{color:var(--muted)}
   .dial{--lab:4px;height:154px;margin-top:14px}
   .dial .lbl,.dial .stem,.dial .mhz{display:none}
   .dial .num.odd{display:none}
-  .lcd-foot .hint{display:none}
-  .presets{grid-template-columns:repeat(2,minmax(0,1fr))}
   .list-grid{grid-template-columns:minmax(0,1fr)}
   .kz-title h1{font-size:30px}
   .custom-form{grid-template-columns:minmax(0,1fr)}
   .tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
   .facts{grid-template-columns:minmax(0,1fr)}
   .sheet-id h2{font-size:36px}
-  .loc-pop{right:14px;max-width:calc(100% - 28px)}
 }
 /* liggende telefoon in volledig scherm: tekst en knoppen links, draaiknop rechts, zonder schaal */
 @media (orientation:landscape) and (max-height:520px){
@@ -805,23 +788,219 @@ body.mode-shuffle .row.off .row-name{color:var(--muted)}
 
 /* ---------- locatie: kleine kaartjes onder de locatieknop ---------- */
 .lcd-top{z-index:8}
-.loc-pop{z-index:9}
 .loc-wrap{position:relative;display:inline-flex}
 /* knop Instellingen en het menu */
 .set-btn[aria-expanded="true"]{background:rgba(244,162,30,.16)}
 .set-chev{transition:transform .25s}
 .set-btn[aria-expanded="true"] .set-chev{transform:rotate(180deg)}
-/* twee kolommen: links locatie, rechts geluid en zenders; op de telefoon onder elkaar */
-.loc-pop{width:720px;max-width:calc(100% - 60px);max-height:calc(100% - 90px);overflow-y:auto;overflow-x:hidden;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 24px;align-items:start}
-.set-col{display:flex;flex-direction:column;gap:12px;min-width:0}
-.set-col-r{padding-left:24px;border-left:1px solid rgba(255,255,255,.08)}
-@media (max-width:820px){ .loc-pop{grid-template-columns:minmax(0,1fr)} .set-col-r{padding:16px 0 0;border-left:0;border-top:1px solid rgba(255,255,255,.08)} }
-.set-cap{font:11px var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--lcd-muted)}
-.set-place{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:var(--lcd-ink)}
-.set-std{font-weight:400;font-size:13px;color:var(--lcd-muted)}
-.set-sep{height:1px;margin:4px 0;background:rgba(255,255,255,.08)}
+/* ---------- Instellingen (ontwerp D3): één venster midden op het scherm, op de telefoon een vel van onderen. Bovenin kies
+   je met plaatjes, onder Luisteren je plaats, zenders en geluid. Beeld en beweging, Hoezen en Op de tv zijn tegels die laten
+   zien hoe het staat; een tik opent een eigen scherm met Terug. De knoppen zelf zijn dezelfde als altijd. ---------- */
+.loc-pop{position:fixed;inset:0;margin:auto;z-index:58;width:700px;max-width:calc(100vw - 32px);height:680px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);box-sizing:border-box;display:flex;flex-direction:column;border-radius:22px;background:#161B21;color:var(--lcd-ink);box-shadow:0 30px 70px -20px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,255,255,.1);font-family:var(--f-body);overflow:hidden;animation:zhMenu .24s cubic-bezier(.2,.8,.2,1) both}
+.loc-pop[hidden],.set-scr[hidden],.set-g[hidden],.set-locedit[hidden],.set-rows[hidden],.cq-eigen[hidden],.vis[hidden]{display:none}
+@keyframes zhSetBack{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
+.set-scr{flex:1;min-height:0;display:flex;flex-direction:column}
+.set-scr.go{animation:zhGhIn .26s cubic-bezier(.2,.8,.2,1) both}
+.set-scr.back{animation:zhSetBack .26s cubic-bezier(.2,.8,.2,1) both}
+.set-head{display:flex;align-items:center;gap:10px;padding:16px 16px 10px 20px;flex:none}
+.set-head h2,.set-title h2{margin:0;flex:1;min-width:0;font:800 22px/1.15 var(--f-display);letter-spacing:-.01em}
+.set-ic{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;background:rgba(244,162,30,.12);color:var(--amber)}
+.set-sp{flex:1}
+.set-back{display:inline-flex;align-items:center;gap:2px;height:36px;padding:0 12px 0 4px;border:0;border-radius:999px;background:transparent;color:var(--amber);font:600 14px var(--f-body)}
+.set-back:hover{background:rgba(244,162,30,.1)}
+.set-title{display:flex;align-items:center;gap:10px;padding:0 20px;flex:none}
+.set-intro{margin:6px 20px 6px;font-size:13px;line-height:1.45;color:var(--lcd-muted);flex:none}
+.set-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 20px 22px;display:flex;flex-direction:column;gap:16px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+.set-cap{font:500 11px var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--lcd-muted);margin-top:4px}
+.set-lbl{margin-bottom:8px;font-size:13px;font-weight:600;color:#D5DAE0}
+.set-help{margin:7px 0 0;font-size:12.5px;line-height:1.45;color:var(--lcd-muted)}
+.set-help:empty{display:none}
+.set-pre{margin:-2px 0 9px}
+.set-note{margin:0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);font-size:12.5px;line-height:1.5;color:var(--lcd-muted)}
+.set-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.set-g{min-width:0}
+.set-rows{display:flex;flex-direction:column;gap:16px}
 .loc-pop .seg{display:flex}
 .loc-pop .seg button{flex:1;justify-content:center;height:34px;padding:0 8px;font-size:12.5px;white-space:nowrap}
+.zh-ghost .set-scr{animation:none!important}
+/* je plaats: één regel, met Wijzig klap je het zoeken open */
+.set-loc{display:flex;align-items:center;gap:8px;padding:9px 10px 9px 12px;border-radius:14px;background:rgba(255,255,255,.04);font-size:14px}
+.set-loc b{font-weight:600}
+.set-std{flex:1;min-width:0;font-weight:400;font-size:13px;color:var(--lcd-muted)}
+.set-wijzig{height:32px;padding:0 13px;border-radius:999px;border:1px solid rgba(244,162,30,.4);background:transparent;color:var(--amber);font:600 12.5px var(--f-body)}
+.set-wijzig:hover{background:rgba(244,162,30,.1)}
+.set-locedit{display:flex;flex-direction:column;gap:10px}
+.set-locedit p{margin:0;font-size:13px;line-height:1.45;color:var(--lcd-soft)}
+/* kaarten met een plaatje: het gekozen plaatje krijgt een oranje rand en een vinkje */
+.vis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vis3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vis5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.vis-c,.route-c,.cq-tab,.set-tile{border:0;color:var(--lcd-ink);text-align:left;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .14s cubic-bezier(.3,1.4,.6,1),background .2s,box-shadow .2s}
+.vis-c:hover,.route-c:hover,.cq-tab:hover,.set-tile:hover{background:rgba(255,255,255,.06)}
+.vis-c:active,.route-c:active,.cq-tab:active,.set-tile:active{transform:scale(.97)}
+.vis-c[aria-checked="true"],.route-c[aria-checked="true"],.cq-tab[aria-selected="true"]{background:rgba(244,162,30,.08);box-shadow:inset 0 0 0 2px var(--amber)}
+.vis-c{display:flex;flex-direction:column;gap:7px;min-width:0;padding:6px 6px 8px;border-radius:14px;font:600 13px var(--f-body)}
+.vis-l{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 3px;min-width:0;white-space:nowrap}
+.vis-l > span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.vis-l small{display:block;font:500 11px var(--f-mono);color:var(--lcd-muted)}
+.vis-c[aria-checked="true"] .vis-l small{color:var(--amber)}
+.vis-ok{position:relative;width:18px;height:18px;flex:none;border-radius:50%;background:var(--amber);opacity:0;transform:scale(.5);transition:opacity .2s,transform .25s cubic-bezier(.3,1.4,.6,1)}
+.vis-ok::after{content:'';position:absolute;left:5px;top:5px;width:7px;height:3.5px;border:solid var(--amber-dark);border-width:0 0 2px 2px;transform:rotate(-45deg)}
+[aria-checked="true"] > .vis-l .vis-ok{opacity:1;transform:none}
+/* de plaatjes, getekend met CSS */
+.vis-th,.tpv{position:relative;display:block;flex:none;height:84px;border-radius:10px;overflow:hidden;background:#0F1317}
+.vis-th.sm{height:70px}
+.vis-th i,.vis-th b,.tpv i,.tpv b{position:absolute;display:block;font-style:normal}
+.vt-disc{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#8E5AB8 0 15%,#0D0F12 16% 18%,transparent 19%),repeating-radial-gradient(circle,#15181C 0 2px,#1F242A 2px 3.5px);box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.vt-ln{height:6px;border-radius:3px;background:rgba(255,255,255,.55)}
+.vt-ln.dim{height:5px;background:rgba(255,255,255,.25)}
+.vt-cover{aspect-ratio:1;border-radius:6px;background:linear-gradient(135deg,#F4A21E,#B8261E);box-shadow:0 4px 10px rgba(0,0,0,.45)}
+.vis-th .vt-bg{inset:0}
+.th-plaat .vt-disc{left:9%;top:12%;height:76%}
+.th-plaat .vt-arm{left:50%;top:12%;width:3px;height:50%;border-radius:2px;background:#C9CED4;transform:rotate(16deg);transform-origin:top}
+.th-plaat .vt-ln{left:62%;top:34%;width:28%}
+.th-plaat .vt-ln.dim{top:50%;width:18%}
+.th-kaart .vt-cover{left:9%;top:17%;height:66%}
+.th-kaart .vt-ln{left:50%;top:24%;width:36%;background:rgba(255,255,255,.6)}
+.th-kaart .vt-ln.dim{top:40%;width:24%;background:rgba(255,255,255,.25)}
+.vt-dots{position:absolute;left:50%;top:60%;display:flex;gap:4px}
+.vis-th .vt-dots i{position:static;width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.2)}
+.vis-th .vt-dots i:first-child{background:#F4A21E}
+.th-sfeer .vt-bg{background:radial-gradient(circle at 72% 30%,rgba(244,162,30,.5),transparent 45%),linear-gradient(135deg,#5A2D91,#1D5E9A)}
+.th-sfeer .vt-pill{left:25%;right:25%;top:12%;height:14px;border-radius:999px;background:rgba(0,0,0,.35)}
+.th-sfeer .vt-ln{left:32%;top:17%;width:30%;height:4px;border-radius:2px;background:rgba(255,255,255,.7)}
+.th-sfeer .vt-disc{left:9%;bottom:14%;height:34%;opacity:.85;box-shadow:none}
+.th-logos,.th-letters{display:flex;align-items:center;justify-content:center;gap:6px}
+.th-logos img,.vis-th.th-letters b{position:static;height:48%;aspect-ratio:1;border-radius:8px}
+.th-logos img{object-fit:cover;background:#FFFFFF}
+.vis-th.th-letters b{display:grid;place-items:center;background:var(--c);color:#FFFFFF;font:800 12px var(--f-display)}
+.th-fsg .vt-disc{left:50%;top:10%;height:56%;transform:translateX(-50%);box-shadow:none}
+.th-fsg .vt-ln{left:32%;right:32%;top:74%;height:5px}
+.th-fsg .vt-ln.dim{left:40%;right:40%;top:86%;height:4px}
+.th-fss .vt-bg{background:radial-gradient(circle at 70% 70%,rgba(244,162,30,.45),transparent 50%),linear-gradient(135deg,#B8261E,#5A2D91)}
+.th-fss .vt-ln{left:10%;top:14%;width:40%;background:rgba(255,255,255,.75)}
+.th-fss .vt-ln.dim{top:27%;width:26%;height:4px;background:rgba(255,255,255,.4)}
+.th-fss .vt-cover{right:10%;bottom:14%;height:40%;box-shadow:none}
+.th-glow .vt-disc,.th-mot .vt-disc,.tpv-beeld .vt-disc{left:50%;top:50%;height:56%;transform:translate(-50%,-50%)}
+.th-glow.on .vt-disc,.tpv-beeld.tpv-glow .vt-disc{box-shadow:0 0 0 3px rgba(142,90,184,.35),0 0 18px 6px rgba(244,162,30,.45),0 0 34px 12px rgba(142,90,184,.35)}
+.th-bars{display:flex;align-items:flex-end;justify-content:center;gap:5px;padding:12px 0 14px;box-sizing:border-box}
+.vis-th.th-bars i{position:static;width:7px;border-radius:2px;background:#6E7782}
+.vis-th.th-bars.on i{background:#F4A21E}
+.th-bars.on i:nth-child(1){height:38%}.th-bars.on i:nth-child(2){height:70%}.th-bars.on i:nth-child(3){height:28%}.th-bars.on i:nth-child(4){height:84%}.th-bars.on i:nth-child(5){height:52%}.th-bars.on i:nth-child(6){height:64%}
+.th-bars:not(.on) i:nth-child(odd){height:30%}.th-bars:not(.on) i:nth-child(even){height:46%}.th-bars:not(.on) i:nth-child(3){height:60%}
+.th-mot .vt-disc{height:46%}
+.vt-arc{left:50%;top:50%;aspect-ratio:1;border-radius:50%;border:2px solid transparent;box-sizing:border-box;transform:translate(-50%,-50%) rotate(-40deg)}
+.vt-arc.a1{height:66%;border-top-color:rgba(244,162,30,.9);border-right-color:rgba(244,162,30,.9)}
+.vt-arc.a2{height:80%;border-top-color:rgba(244,162,30,.6);border-right-color:rgba(244,162,30,.6)}
+.vt-arc.a3{height:94%;border-top-color:rgba(244,162,30,.35);border-right-color:rgba(244,162,30,.35)}
+[data-mot="licht"] .vt-arc.a1{border-top-color:rgba(244,162,30,.6);border-right-color:rgba(244,162,30,.6)}
+[data-mot="licht"] .vt-arc.a2,[data-mot="licht"] .vt-arc.a3,[data-mot="uit"] .vt-arc{display:none}
+.vt-pause{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;gap:4px}
+.vis-th .vt-pause i,.tpv .vt-pause i{position:static;width:5px;height:16px;border-radius:2px;background:#E8EBEE}
+[data-mot="uit"] .vt-pause{display:flex}
+.th-cq .vt-cv,.tpv-cv{position:absolute;left:50%;top:50%;height:74%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:6px;overflow:hidden;clip-path:inset(0 round 6px);background:radial-gradient(circle at 35% 38%,#F6B54A 0 16%,transparent 17%),repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 2px,transparent 2px 6px),linear-gradient(135deg,#B8261E,#5A2D91)}
+[data-q="laag"] .vt-cv{filter:blur(2.6px)}
+[data-q="midden"] .vt-cv{filter:blur(1.1px)}
+.th-cq b,.tpv-px{right:6px;bottom:6px;padding:1px 5px;border-radius:999px;background:#F4A21E;color:#1A1206;font:700 9px var(--f-mono)}
+.vis-th .vt-eigen{left:50%;top:50%;height:74%;aspect-ratio:1;box-sizing:border-box;transform:translate(-50%,-50%);border-radius:6px;border:2px dashed #6E7782;display:grid;place-items:center;font:600 12px var(--f-mono);color:#C9CED4}
+.vt-tv{position:absolute;left:50%;top:44%;width:58%;height:60%;transform:translate(-50%,-50%);box-sizing:border-box;border-radius:6px;border:3px solid #3A424C;background:#07090B;display:grid;place-items:center}
+.vis-th .vt-tv b,.tpv .vt-tv b{position:static;display:none;font:800 15px var(--f-display);color:#F6B54A}
+.on > .vt-tv{background:linear-gradient(135deg,#1D2A36,#0F151B)}
+.vis-th.on .vt-tv b,.tpv.on .vt-tv b{display:block}
+.vt-foot{left:42%;right:42%;top:79%;height:3px;border-radius:2px;background:#3A424C}
+.th-sav b{font:800 15px var(--f-display);color:#F6B54A}
+[data-sav="minuut"] b.old{left:14%;top:14%;color:rgba(246,181,74,.18)}
+[data-sav="minuut"] b.now{left:46%;top:48%}
+[data-sav="stuiter"] i{width:4px;height:4px;border-radius:50%;background:rgba(246,181,74,.4)}
+[data-sav="stuiter"] i:nth-child(1){left:10%;top:74%}[data-sav="stuiter"] i:nth-child(2){left:18%;top:60%}[data-sav="stuiter"] i:nth-child(3){left:26%;top:46%}
+[data-sav="stuiter"] i:nth-child(4){left:34%;top:32%}[data-sav="stuiter"] i:nth-child(5){left:42%;top:20%}[data-sav="stuiter"] i:nth-child(6){left:50%;top:32%}
+[data-sav="stuiter"] b{left:54%;top:38%}
+/* de drie tegels: een plaatje van hoe het nu staat, de naam en een paar labels */
+.set-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.set-tile{display:flex;flex-direction:column;gap:10px;min-width:0;padding:8px;border-radius:16px;font:inherit;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+.tpv{height:86px;border-radius:11px}
+.tpv-beeld .vt-disc{height:54%}
+.tpv-beeld .vt-arc.a1{height:70%}.tpv-beeld .vt-arc.a2{height:84%}.tpv-beeld .vt-arc.a3{height:98%}
+.tpv-bars{position:absolute;right:8px;bottom:8px;display:flex;align-items:flex-end;gap:2px}
+.tpv-bars[hidden]{display:none}
+.tpv .tpv-bars i{position:static;width:3px;border-radius:1px;background:#6E7782}
+.tpv.viz-on .tpv-bars i{background:#F4A21E}
+.tpv-bars i:nth-child(1){height:6px}.tpv-bars i:nth-child(2){height:12px}.tpv-bars i:nth-child(3){height:4px}.tpv-bars i:nth-child(4){height:10px}.tpv-bars i:nth-child(5){height:7px}
+.tpv-cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tpv-cv img[hidden]{display:none}
+.tpv-src{left:6px;top:6px;padding:1px 5px;border-radius:999px;background:rgba(0,0,0,.6);color:#E8EBEE;font:600 9px var(--f-mono)}
+.tpv-src[hidden]{display:none}
+.tile-t{display:flex;flex-direction:column;gap:7px;min-width:0;padding:2px 4px 4px}
+.tile-n{display:flex;align-items:center;gap:7px;font:600 14.5px var(--f-body)}
+.tile-n > span{flex:1;min-width:0}
+.tile-n svg{flex:none}
+.tile-n svg:first-child{color:var(--amber)}
+.tile-n svg:last-child{color:var(--lcd-muted)}
+.set-chips{display:flex;flex-wrap:wrap;gap:4px}
+.set-chip{padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.07);color:#B9C0C8;font:500 11px var(--f-mono);white-space:nowrap}
+.set-chip.on{background:rgba(244,162,30,.14);color:var(--amber)}
+.set-chip.miss{background:rgba(255,255,255,.03);color:var(--lcd-dim)}
+/* Hoezen: wat er gevraagd wordt, hoe scherp, de route en het logboek */
+.ask{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ask > div{min-width:0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04)}
+.ask span{display:block;font-size:12px;color:var(--lcd-muted)}
+.ask b{display:block;margin-top:2px;font:700 20px var(--f-mono);color:var(--amber)}
+.ask small{display:block;margin-top:2px;font-size:11.5px;line-height:1.4;color:var(--lcd-muted)}
+.cq-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.cq-tab{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 12px;border-radius:12px;font:600 13px var(--f-body)}
+.cq-tab small{font:500 11.5px var(--f-mono);color:var(--lcd-muted)}
+.cq-tab[aria-selected="true"] small{color:var(--amber)}
+.cq-eigen{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px 8px 14px;border-radius:12px;background:rgba(244,162,30,.06);box-shadow:inset 0 0 0 1px rgba(244,162,30,.3);font-size:13.5px;font-weight:600}
+.cq-eigen > span{flex:1}
+.cq-eigen input{width:84px;height:32px;box-sizing:border-box;padding:0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.06);color:var(--lcd-ink);font:600 14px var(--f-mono);text-align:center}
+.cq-step{width:32px;height:32px;flex:none;padding:0;border-radius:50%;border:1px solid rgba(244,162,30,.45);background:transparent;color:var(--amber);font:600 18px/1 var(--f-body)}
+.cq-step:hover{background:rgba(244,162,30,.1)}
+.route{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.route-c{display:flex;flex-direction:column;gap:8px;min-width:0;padding:10px 12px 12px;border-radius:14px;font:600 13.5px var(--f-body)}
+.route-c small{font-size:12px;font-weight:400;line-height:1.45;color:var(--lcd-muted)}
+.route-c[aria-checked="true"] .set-chip.end{background:rgba(244,162,30,.14);color:var(--amber)}
+.chain,.cl-steps{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.chain-s,.cl-step{display:inline-flex;align-items:center;gap:4px}
+.chain-s i,.cl-step i{font-style:normal;font-size:11px;color:var(--lcd-dim)}
+.cl-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.cl-head small{font:500 11px var(--f-mono);color:var(--lcd-dim)}
+.cl-list{margin:0;padding:0;list-style:none}
+.cl-row{display:flex;gap:10px;padding:11px 0;border-top:1px solid rgba(255,255,255,.06)}
+.cl-row:first-child{border-top:0;padding-top:2px}
+.cl-cv{position:relative;width:44px;height:44px;flex:none;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font:600 15px var(--f-mono);color:var(--lcd-dim)}
+.cl-cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cl-txt{flex:1;min-width:0}
+.cl-top{display:flex;align-items:baseline;gap:6px;min-width:0}
+.cl-top b{flex:none;max-width:60%;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-top span{flex:1;min-width:0;font-size:12px;color:var(--lcd-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-top time{flex:none;font:500 11px var(--f-mono);color:var(--lcd-dim)}
+.cl-top .gh-nu{align-self:center}
+.cl-steps{margin-top:6px}
+.cl-foot{margin-top:5px;font-size:11.5px;color:var(--lcd-muted)}
+.cl-px{flex:none;text-align:right}
+.cl-px b{display:block;font:700 15px var(--f-mono);color:#D5DAE0}
+.cl-px b.ok{color:var(--amber)}
+.cl-px small{display:block;margin-top:2px;font:500 10.5px var(--f-mono);color:var(--lcd-dim)}
+.cl-empty{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.03);font-size:12.5px;line-height:1.5;color:var(--lcd-muted)}
+/* op de telefoon: een vel van onderen, alles onder elkaar, de tegels met het plaatje links */
+@media (max-width:720px){
+  .loc-pop{inset:auto 0 0 0;margin:0;width:auto;max-width:none;height:88vh;height:88dvh;max-height:none;border-radius:22px 22px 0 0;animation-name:zhGhUp;padding-bottom:env(safe-area-inset-bottom)}
+  .set-head{padding:10px 12px 8px 16px}
+  .set-title{padding:0 16px}
+  .set-intro{margin:6px 16px}
+  .set-body{padding:4px 16px 20px}
+  .set-pair{grid-template-columns:minmax(0,1fr)}
+  .vis-th{height:62px}
+  .vis-th.sm{height:58px}
+  .vis5{grid-template-columns:repeat(3,minmax(0,1fr))}
+  /* drie naast elkaar: het vinkje op het plaatje, dan past de naam er heel onder */
+  .vis3 .vis-c,.vis5 .vis-c{position:relative}
+  .vis3 .vis-ok,.vis5 .vis-ok{position:absolute;top:10px;right:10px;box-shadow:0 0 0 2px rgba(10,12,15,.55)}
+  .route{grid-template-columns:minmax(0,1fr)}
+  .set-tiles{grid-template-columns:minmax(0,1fr)}
+  .set-tile{flex-direction:row;align-items:center}
+  .tpv{width:104px;height:74px}
+}
 .fs-exit{width:40px;height:40px}
 @media (max-width:420px){ .loc-pop .seg button{height:auto;min-height:34px;padding:4px 6px;white-space:normal;line-height:1.15;font-size:12px} }
 .note-card{position:absolute;top:calc(100% + 12px);left:0;z-index:6;width:320px;max-width:calc(100vw - 84px);padding:14px 14px 12px 16px;border-radius:16px;background:#F2EFE7;color:#14181D;box-shadow:0 18px 40px -14px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:10px;font:400 13px/1.45 var(--f-body);letter-spacing:0;text-transform:none;text-align:left}
@@ -894,7 +1073,7 @@ body.mini-floating .help-panel{bottom:314px}
 @keyframes zhTune{0%{opacity:.2;filter:blur(4px)}30%{opacity:.85;filter:blur(1px)}45%{opacity:.55;filter:blur(.5px)}100%{opacity:1;filter:none}}
 @keyframes zhSwap{from{opacity:.4;transform:scale(.9)}to{opacity:1;transform:none}}
 @keyframes zhBreath{0%,100%{opacity:0}50%{opacity:1}}
-.loc-pop,.note-card{animation:zhPop .24s cubic-bezier(.2,.8,.2,1) both;transform-origin:20px 0}
+.note-card{animation:zhPop .24s cubic-bezier(.2,.8,.2,1) both;transform-origin:20px 0}
 .help-panel,.mini.floating,.sheet{animation:zhRise .38s cubic-bezier(.2,.8,.2,1) both}
 .modal,.fs{animation:zhFade .3s ease-out both}
 @keyframes zhMenu{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
@@ -913,10 +1092,6 @@ body.mini-floating .help-panel{bottom:314px}
 .lj-pick{transition:transform .14s cubic-bezier(.3,1.4,.6,1)}
 .pk-card:active{transform:translateY(-1px) scale(.97);transition-duration:.06s}
 /* voorkeuzetoetsen: drukknoppen die induiken, met een lampje dat warm aangloeit */
-.preset{box-shadow:0 1px 0 rgba(255,255,255,.06),0 4px 10px -6px rgba(0,0,0,.6);transition:transform .16s cubic-bezier(.3,1.4,.6,1),box-shadow .25s,background .3s,border-color .3s}
-.preset:active{transform:translateY(2px);box-shadow:inset 0 3px 9px rgba(0,0,0,.5);transition-duration:.06s}
-.preset[aria-pressed="true"]{box-shadow:inset 0 2px 7px rgba(0,0,0,.45),0 10px 26px -14px rgba(244,162,30,.7)}
-.preset .led{transition:background .5s ease,box-shadow .9s ease}
 .switch{transition:background .25s,transform .14s cubic-bezier(.3,1.4,.6,1)}
 .switch::after{transition:left .32s cubic-bezier(.34,1.5,.5,1)}
 /* naald en knop: komen met een klein beetje doorschieten tot rust, zoals aan een snaar */
@@ -987,9 +1162,10 @@ body.fs-on #screenKiezen *,body.fs-on #screenKiezen *::before,body.fs-on #screen
 .plaat-label svg{width:34%;height:34%}
 /* geen hoes: het logo van de zender (de korte naam) groot op het label; de maat volgt het vakje */
 .plaat-label,.np-cover,.sfeer-pill-c{container-type:size}
-.cq-eigen{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--lcd-soft)}
-.cq-eigen input{width:84px;height:30px;padding:0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.06);color:var(--lcd-ink);font:14px var(--f-body)}
 .cv-mono{font:800 27cqw/1 var(--f-display);letter-spacing:-.02em;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);white-space:nowrap}
+/* geen hoes maar wel een logo: het icoon van de zender als een plaatje op het label (in het kleine rondje van de pil vult het alles) */
+img.cv-logo.cv-logo{position:static;inset:auto;width:56%;height:56%;border-radius:22%;object-fit:cover;background:#FFFFFF;box-shadow:0 6px 16px -6px rgba(0,0,0,.6);animation:zhFade .6s ease-out both}
+.sfeer-pill-c img.cv-logo.cv-logo{position:absolute;inset:0;width:100%;height:100%;border-radius:0;box-shadow:none}
 .plaat-spindle{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#0C0F12;box-shadow:0 0 0 2px rgba(242,239,231,.3)}
 .plaat-sheen,.knob-sheen{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 20deg,transparent 0 30deg,rgba(255,255,255,.08) 50deg,transparent 75deg 200deg,rgba(255,255,255,.06) 222deg,transparent 245deg)}
 .plaat-arm{position:absolute;right:-8px;top:-6px;width:16px;height:128px;transform-origin:8px 8px;transform:rotate(3deg);transition:transform .9s cubic-bezier(.3,1.2,.5,1)}
@@ -1106,9 +1282,6 @@ body.fs-on #screenKiezen *,body.fs-on #screenKiezen *::before,body.fs-on #screen
   .fs .nring.sm{transform:scale(.75);margin:-6px}
 }
 /* ---------- weergave-instellingen: spelerkaart, gloed, sfeer ---------- */
-.set-look{display:grid;gap:6px}
-.set-look > span{font-size:12.5px;color:var(--lcd-soft)}
-.set-look > span:not(:first-child){margin-top:6px}
 /* spelerkaart: vierkante hoes, titel en knoppen in een kaart rechts op de radio */
 .np-cover{display:none;position:relative;grid-area:plaat;width:164px;height:164px;border-radius:18px;overflow:hidden;place-items:center;color:rgba(255,255,255,.8);background:var(--lb,#2A3038);box-shadow:0 22px 40px -18px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.12);transition:background .5s}
 .np-cover img,.sfeer-pill-c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:zhFade .6s ease-out both}
@@ -1337,7 +1510,7 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
           <span class="sfeer-pill-c" data-role="pillCover" aria-hidden="true"></span>
           <span class="zh-eq" data-role="npEq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <span class="np-tag" data-role="npTag" hidden></span>
-          <span class="sfeer-pill-t" data-role="pillText"><b data-role="pillTitle"></b><span data-role="pillSub"></span></span>
+          <span class="sfeer-pill-t"><b data-role="pillTitle"></b><span data-role="pillSub"></span></span>
         </div>
         <div class="lcd-right">
           <div class="loc-wrap">
@@ -1383,142 +1556,6 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
         </div>
       </div>
 
-      <div class="loc-pop" id="locPop" role="dialog" aria-label="Instellingen" hidden>
-        <div class="set-col">
-        <div class="set-cap">Locatie</div>
-        <div class="set-place"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0114 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span data-role="locName">Amsterdam</span><span class="set-std" data-role="locDefault"></span></div>
-        <p id="locIntro"></p>
-        <button class="loc-geo" type="button" data-act="geo">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="var(--amber)" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
-          <span data-role="geoLabel">Gebruik mijn locatie</span>
-        </button>
-        <form class="loc-form" id="locForm" autocomplete="off">
-          <input type="text" id="locInput" placeholder="Bijv. Zwolle of 8011 AB" aria-label="Woonplaats of postcode">
-          <button type="submit">Zoek</button>
-        </form>
-        <div class="loc-err" id="locErr" role="alert" hidden></div>
-        <div class="loc-quick" id="locQuick"></div>
-        </div>
-        <div class="set-col set-col-r">
-        <div class="set-cap">Geluid</div>
-        <div class="seg seg-sm" data-seg="quality" role="radiogroup" aria-label="Geluidskwaliteit">
-          <button type="button" role="radio" data-quality="hoog" aria-checked="true">Hoge kwaliteit</button>
-          <button type="button" role="radio" data-quality="zuinig" aria-checked="false">Data sparen</button>
-        </div>
-        <p data-role="qIntro"></p>
-        <div data-role="srcSection" class="set-col-sub">
-        <div class="set-sep" aria-hidden="true"></div>
-        <div class="set-cap">Zenders</div>
-        <div class="seg seg-sm" data-seg="source" role="radiogroup" aria-label="Welke zenders">
-          <button type="button" role="radio" data-src="fm" aria-checked="true">Nederland.FM · <span data-role="cntFm"></span></button>
-          <button type="button" role="radio" data-src="alles" aria-checked="false">Alle zenders · <span data-role="cntAll"></span></button>
-        </div>
-        </div>
-        <!-- weergave: welke speler op het beginscherm, welke look in volledig scherm, en gloed om de plaat -->
-        <div class="set-sep" aria-hidden="true"></div>
-        <div class="set-cap">Weergave</div>
-        <div class="set-look">
-          <span id="lookPlayer">Speler op het beginscherm</span>
-          <div class="seg seg-sm" data-seg="player" role="radiogroup" aria-labelledby="lookPlayer">
-            <button type="button" role="radio" data-player="plaat" aria-checked="true">Platenspeler</button>
-            <button type="button" role="radio" data-player="kaart" aria-checked="false">Spelerkaart</button>
-            <button type="button" role="radio" data-player="sfeer" aria-checked="false">Sfeer</button>
-          </div>
-          <span id="lookFs">Volledig scherm</span>
-          <div class="seg seg-sm" data-seg="fslook" role="radiogroup" aria-labelledby="lookFs">
-            <button type="button" role="radio" data-fslook="plaat" aria-checked="true">Gewoon</button>
-            <button type="button" role="radio" data-fslook="sfeer" aria-checked="false">Sfeer</button>
-          </div>
-          <span id="lookGlow">Gloed om de plaat</span>
-          <div class="seg seg-sm" data-seg="glow" role="radiogroup" aria-labelledby="lookGlow">
-            <button type="button" role="radio" data-glow="aan" aria-checked="false">Aan</button>
-            <button type="button" role="radio" data-glow="uit" aria-checked="true">Uit</button>
-          </div>
-          <span id="lookLite">Beweging (Licht of Uit voor een tragere computer)</span>
-          <div class="seg seg-sm" data-seg="lite" role="radiogroup" aria-labelledby="lookLite">
-            <button type="button" role="radio" data-lite="vol" aria-checked="true">Vol</button>
-            <button type="button" role="radio" data-lite="licht" aria-checked="false">Licht</button>
-            <button type="button" role="radio" data-lite="uit" aria-checked="false">Uit</button>
-          </div>
-          <span id="lookViz" data-role="vizRow">Balkjes naast de titel</span>
-          <div class="seg seg-sm" data-seg="viz" data-role="vizRow" role="radiogroup" aria-labelledby="lookViz">
-            <button type="button" role="radio" data-viz="aan" aria-checked="true">Op de muziek</button>
-            <button type="button" role="radio" data-viz="uit" aria-checked="false">Animatie</button>
-          </div>
-        </div>
-        <!-- hoezen: iTunes zoekt altijd vanuit je browser; als iTunes niets heeft via je eigen Cloudflare Worker of in de
-             browser. De regel onderaan laat zien hoe snel het ging -->
-        <div class="set-sep" aria-hidden="true"></div>
-        <div class="set-cap">Hoezen</div>
-        <div class="set-look">
-          <span id="covRoute">Als iTunes niets heeft (iTunes zelf zoekt altijd vanuit je browser)</span>
-          <div class="seg seg-sm" data-seg="covers" role="radiogroup" aria-labelledby="covRoute">
-            <button type="button" role="radio" data-covers="cloudflare" aria-checked="true">Via Cloudflare</button>
-            <button type="button" role="radio" data-covers="browser" aria-checked="false">In de browser</button>
-          </div>
-          <span id="cqG">Hoeskwaliteit, gewoon scherm</span>
-          <div class="seg seg-sm" data-seg="cqG" role="radiogroup" aria-labelledby="cqG">
-            <button type="button" role="radio" data-cq="gewoon:slim" aria-checked="true">Slim</button>
-            <button type="button" role="radio" data-cq="gewoon:laag" aria-checked="false">Laag</button>
-            <button type="button" role="radio" data-cq="gewoon:midden" aria-checked="false">Midden</button>
-            <button type="button" role="radio" data-cq="gewoon:max" aria-checked="false">Max</button>
-            <button type="button" role="radio" data-cq="gewoon:eigen" aria-checked="false">Eigen</button>
-          </div>
-          <label class="cq-eigen" data-role="cqEigen" data-scr="gewoon" hidden>Eigen maat <input type="number" inputmode="numeric" min="100" max="3000" step="50" data-cqpx="gewoon"> px</label>
-          <span id="cqF">Hoeskwaliteit, volledig scherm</span>
-          <div class="seg seg-sm" data-seg="cqF" role="radiogroup" aria-labelledby="cqF">
-            <button type="button" role="radio" data-cq="fs:slim" aria-checked="true">Slim</button>
-            <button type="button" role="radio" data-cq="fs:laag" aria-checked="false">Laag</button>
-            <button type="button" role="radio" data-cq="fs:midden" aria-checked="false">Midden</button>
-            <button type="button" role="radio" data-cq="fs:max" aria-checked="false">Max</button>
-            <button type="button" role="radio" data-cq="fs:eigen" aria-checked="false">Eigen</button>
-          </div>
-          <label class="cq-eigen" data-role="cqEigen" data-scr="fs" hidden>Eigen maat <input type="number" inputmode="numeric" min="100" max="3000" step="50" data-cqpx="fs"> px</label>
-        </div>
-        <p data-role="cqNote"></p>
-        <p data-role="coverStat" aria-live="polite">Nog geen hoes opgezocht.</p>
-        <!-- tv-stand: bedienen met de afstandsbediening, uitlegbalk en volumebalk in volledig scherm, rustige stand na een
-             tijd zonder bediening, en wat er bij het openen gebeurt. De keuzes eronder staan er alleen als hij aan staat -->
-        <div class="set-sep" aria-hidden="true"></div>
-        <div class="set-cap">Op de tv</div>
-        <div class="set-look">
-          <span id="tvL">Tv-stand (afstandsbediening en rustige stand)</span>
-          <div class="seg seg-sm" data-seg="tv" role="radiogroup" aria-labelledby="tvL">
-            <button type="button" role="radio" data-tv="uit" aria-checked="true">Uit</button>
-            <button type="button" role="radio" data-tv="aan" aria-checked="false">Aan</button>
-          </div>
-          <span id="tvStartL" data-role="tvSub" hidden>Bij het openen</span>
-          <div class="seg seg-sm" data-seg="tvStart" data-role="tvSub" role="radiogroup" aria-labelledby="tvStartL" hidden>
-            <button type="button" role="radio" data-tvstart="wacht" aria-checked="false">Wachten</button>
-            <button type="button" role="radio" data-tvstart="speel" aria-checked="true">Meteen spelen</button>
-          </div>
-          <span id="tvSchermL" data-role="tvSub" hidden>Scherm bij het openen</span>
-          <div class="seg seg-sm" data-seg="tvScherm" data-role="tvSub" role="radiogroup" aria-labelledby="tvSchermL" hidden>
-            <button type="button" role="radio" data-tvscherm="gewoon" aria-checked="false">Gewoon</button>
-            <button type="button" role="radio" data-tvscherm="vol" aria-checked="true">Volledig scherm</button>
-          </div>
-          <span id="tvRustL" data-role="tvSub" hidden>Rustige stand na een tijd zonder bediening</span>
-          <div class="seg seg-sm" data-seg="tvRust" data-role="tvSub" role="radiogroup" aria-labelledby="tvRustL" hidden>
-            <button type="button" role="radio" data-tvrust="uit" aria-checked="false">Uit</button>
-            <button type="button" role="radio" data-tvrust="15" aria-checked="true">15 min</button>
-            <button type="button" role="radio" data-tvrust="60" aria-checked="false">1 uur</button>
-          </div>
-          <span id="tvSaverL" data-role="tvSub" hidden>Beweging in de rustige stand</span>
-          <div class="seg seg-sm" data-seg="tvSaver" data-role="tvSub" role="radiogroup" aria-labelledby="tvSaverL" hidden>
-            <button type="button" role="radio" data-tvsaver="minuut" aria-checked="true">Elke minuut</button>
-            <button type="button" role="radio" data-tvsaver="stuiter" aria-checked="false">Stuiteren</button>
-          </div>
-        </div>
-        <div class="tv-btns" data-role="tvSub" hidden>
-          <button type="button" class="tv-btn" data-act="tvRest">Rustige stand bekijken</button>
-          <button type="button" class="tv-btn" data-act="tvKeys" aria-expanded="false">Toetsen testen</button>
-          <button type="button" class="tv-btn" data-act="tvInstall">Als app installeren</button>
-        </div>
-        <button type="button" class="tv-keytest" id="tvKeyBox" aria-live="polite" hidden></button>
-        <p data-role="tvNote"></p>
-        </div>
-      </div>
-
       <div class="main">
         <div class="idcol">
           <div class="freq"><span class="unit">FM</span><span class="readout tab" data-role="readout">—</span><span class="unit u-mhz">MHz<span class="tip q" tabindex="0" role="button" data-role="freqTip" aria-label="Waarom is dit een voorbeeld? Je hebt nog geen plaats gekozen, dus dit is de frequentie in Amsterdam." hidden>?<span class="tipbox" role="tooltip">Je hebt nog geen plaats gekozen, dus dit is de frequentie in Amsterdam. Waar jij luistert kan dezelfde zender op een andere frequentie zitten. Kies je plaats onder Instellingen op de radio.</span></span></span></div>
@@ -1540,7 +1577,7 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
           </div>
           <!-- spelerkaart (instelling): een vierkante hoes in plaats van de plaat; bij sfeer staan hoes en titel in de pil bovenin -->
           <span class="np-cover" data-role="npCover" aria-hidden="true"></span>
-          <div class="np-now" data-role="npBox" aria-live="polite">
+          <div class="np-now" aria-live="polite">
             <div class="np-cap"><span class="zh-eq" data-role="npEq"><i></i><i></i><i></i><i></i></span><span data-role="npCap">Nu</span></div>
             <span class="np-skel" aria-hidden="true"></span><span class="np-skel s2" aria-hidden="true"></span>
             <div class="np-t" data-role="npTitle"></div>
@@ -1754,7 +1791,7 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
         <span class="sfeer-pill-c" data-role="pillCover" aria-hidden="true"></span>
         <span class="zh-eq" data-role="npEq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="np-tag" data-role="npTag" hidden></span>
-        <span class="sfeer-pill-t" data-role="pillText"><b data-role="pillTitle"></b><span data-role="pillSub"></span></span>
+        <span class="sfeer-pill-t"><b data-role="pillTitle"></b><span data-role="pillSub"></span></span>
       </div>
       <span class="fs-time tab" id="fsTime"></span>
       <div class="lcd-right">
@@ -2050,6 +2087,174 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
   <button class="mp-item" type="button" data-act="app"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg><span><b data-role="mpAppT">Als app installeren</b><small data-role="mpAppS">Een eigen venster, zonder adresbalk</small></span></button>
 </div>
 <!-- Net gehoord: de nummers die speelden terwijl jij luisterde, per zender, nieuwste bovenaan (zie ghRender) -->
+<!-- Instellingen (ontwerp D3): één venster, op de telefoon een vel van onderen. Bovenin kies je met plaatjes; Beeld en
+     beweging, Hoezen en Op de tv zijn tegels die laten zien hoe het staat en een eigen scherm openen (met Terug). De knoppen
+     zijn dezelfde als altijd (data-player, data-glow, data-cq ...): renderStatic zet ze aan of uit. -->
+<div class="gh-scrim" id="locScrim" aria-hidden="true" hidden></div>
+<div class="loc-pop" id="locPop" role="dialog" aria-modal="true" aria-label="Instellingen" hidden>
+  <span class="gh-grab" aria-hidden="true"></span>
+  <div class="set-scr" data-scr="main">
+    <div class="set-head"><span class="set-ic"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><h2>Instellingen</h2><button class="gh-x set-x" type="button" data-set="sluit" aria-label="Instellingen sluiten" title="Sluiten (Esc)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="set-body">
+      <div class="set-cap">Zo ziet de radio eruit</div>
+      <div class="set-g">
+        <div class="set-lbl" id="lookPlayer">Speler op het beginscherm</div>
+        <div class="vis vis3" role="radiogroup" aria-labelledby="lookPlayer"><button type="button" role="radio" class="vis-c" data-player="plaat" aria-checked="true"><span class="vis-th th-plaat" aria-hidden="true"><i class="vt-disc"></i><i class="vt-arm"></i><i class="vt-ln"></i><i class="vt-ln dim"></i></span><span class="vis-l"><span>Platenspeler</span><i class="vis-ok" aria-hidden="true"></i></span></button><button type="button" role="radio" class="vis-c" data-player="kaart" aria-checked="false"><span class="vis-th th-kaart" aria-hidden="true"><i class="vt-cover"></i><i class="vt-ln"></i><i class="vt-ln dim"></i><span class="vt-dots"><i></i><i></i><i></i></span></span><span class="vis-l"><span>Spelerkaart</span><i class="vis-ok" aria-hidden="true"></i></span></button><button type="button" role="radio" class="vis-c" data-player="sfeer" aria-checked="false"><span class="vis-th th-sfeer" aria-hidden="true"><i class="vt-bg"></i><i class="vt-pill"></i><i class="vt-ln"></i><i class="vt-disc"></i></span><span class="vis-l"><span>Sfeer</span><i class="vis-ok" aria-hidden="true"></i></span></button></div>
+      </div>
+      <div class="set-pair">
+        <div class="set-g">
+          <div class="set-lbl" id="lookLogos">Zenders tonen met</div>
+          <div class="vis" role="radiogroup" aria-labelledby="lookLogos"><button type="button" role="radio" class="vis-c" data-logos="aan" aria-checked="true"><span class="vis-th th-logos" aria-hidden="true"><img src="logos/538.png" alt=""><img src="logos/q.png" alt=""><img src="logos/r10.png" alt=""></span><span class="vis-l"><span>Logo's</span><i class="vis-ok" aria-hidden="true"></i></span></button><button type="button" role="radio" class="vis-c" data-logos="uit" aria-checked="false"><span class="vis-th th-letters" aria-hidden="true"><b style="--c:#1D5E9A">538</b><b style="--c:#B01F35">Q</b><b style="--c:#6B3590">10</b></span><span class="vis-l"><span>Letters</span><i class="vis-ok" aria-hidden="true"></i></span></button></div>
+        </div>
+        <div class="set-g">
+          <div class="set-lbl" id="lookFs">Volledig scherm</div>
+          <div class="vis" role="radiogroup" aria-labelledby="lookFs"><button type="button" role="radio" class="vis-c" data-fslook="plaat" aria-checked="true"><span class="vis-th th-fsg" aria-hidden="true"><i class="vt-disc"></i><i class="vt-ln"></i><i class="vt-ln dim"></i></span><span class="vis-l"><span>Gewoon</span><i class="vis-ok" aria-hidden="true"></i></span></button><button type="button" role="radio" class="vis-c" data-fslook="sfeer" aria-checked="false"><span class="vis-th th-fss" aria-hidden="true"><i class="vt-bg"></i><i class="vt-ln"></i><i class="vt-ln dim"></i><i class="vt-cover"></i></span><span class="vis-l"><span>Sfeer</span><i class="vis-ok" aria-hidden="true"></i></span></button></div>
+        </div>
+      </div>
+      <div class="set-cap">Luisteren</div>
+      <div class="set-loc"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0114 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><b data-role="locName">Amsterdam</b><span class="set-std" data-role="locDefault"></span><button class="set-wijzig" type="button" data-set="loc" aria-expanded="false" aria-controls="locEdit">Wijzig</button></div>
+      <div class="set-locedit" id="locEdit" hidden>
+        <p id="locIntro"></p>
+        <button class="loc-geo" type="button" data-act="geo">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="var(--amber)" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          <span data-role="geoLabel">Gebruik mijn locatie</span>
+        </button>
+        <form class="loc-form" id="locForm" autocomplete="off">
+          <input type="text" id="locInput" placeholder="Bijv. Zwolle of 8011 AB" aria-label="Woonplaats of postcode">
+          <button type="submit">Zoek</button>
+        </form>
+        <div class="loc-err" id="locErr" role="alert" hidden></div>
+        <div class="loc-quick" id="locQuick"></div>
+      </div>
+      <div class="set-pair">
+        <div class="set-g" data-role="srcSection">
+          <div class="set-lbl" id="srcL">Zenders</div>
+          <div class="seg seg-sm" data-seg="source" role="radiogroup" aria-labelledby="srcL">
+            <button type="button" role="radio" data-src="fm" aria-checked="true">Nederland.FM · <span data-role="cntFm"></span></button>
+            <button type="button" role="radio" data-src="alles" aria-checked="false">Alle zenders · <span data-role="cntAll"></span></button>
+          </div>
+        </div>
+        <div class="set-g">
+          <div class="set-lbl" id="qualL">Geluid</div>
+          <div class="seg seg-sm" data-seg="quality" role="radiogroup" aria-labelledby="qualL">
+            <button type="button" role="radio" data-quality="hoog" aria-checked="true">Hoge kwaliteit</button>
+            <button type="button" role="radio" data-quality="zuinig" aria-checked="false">Data sparen</button>
+          </div>
+          <p class="set-help" data-role="qIntro"></p>
+        </div>
+      </div>
+      <div class="set-cap">Meer instellingen</div>
+      <div class="set-tiles">
+        <button type="button" class="set-tile" data-set="beeld"><span class="tpv tpv-beeld" aria-hidden="true"><i class="vt-disc"></i><i class="vt-arc a1"></i><i class="vt-arc a2"></i><i class="vt-arc a3"></i><span class="vt-pause"><i></i><i></i></span><span class="tpv-bars"><i></i><i></i><i></i><i></i><i></i></span></span><span class="tile-t"><span class="tile-n"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span>Beeld en beweging</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span><span class="set-chips"></span></span></button>
+        <button type="button" class="set-tile" data-set="hoes"><span class="tpv tpv-hoes" aria-hidden="true"><span class="tpv-cv"><img alt="" hidden></span><b class="tpv-px"></b><b class="tpv-src" hidden></b></span><span class="tile-t"><span class="tile-n"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg><span>Hoezen</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span><span class="set-chips"></span></span></button>
+        <button type="button" class="set-tile" data-set="tv"><span class="tpv tpv-tv" aria-hidden="true"><span class="vt-tv"><b data-role="setClock"></b></span><i class="vt-foot"></i></span><span class="tile-t"><span class="tile-n"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 17.5V21"/></svg><span>Op de tv</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span><span class="set-chips"></span></span></button>
+      </div>
+      <p class="set-help">Tik op een tegel voor alle keuzes, met uitleg en plaatjes.</p>
+    </div>
+  </div>
+  <div class="set-scr" data-scr="beeld" hidden>
+    <div class="set-head"><button class="set-back" type="button" data-set="terug" aria-label="Terug naar Instellingen"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><span>Instellingen</span></button><span class="set-sp"></span><button class="gh-x set-x" type="button" data-set="sluit" aria-label="Instellingen sluiten" title="Sluiten (Esc)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="set-title"><span class="set-ic"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span><h2>Beeld en beweging</h2></div><p class="set-intro">Hoe de plaat oplicht en hoeveel er beweegt.</p>
+    <div class="set-body">
+      <div class="set-g">
+        <div class="set-lbl" id="lookGlow">Gloed om de plaat</div>
+        <div class="vis" role="radiogroup" aria-labelledby="lookGlow"><button type="button" role="radio" class="vis-c" data-glow="aan" aria-checked="false"><span class="vis-th sm th-glow on" aria-hidden="true"><i class="vt-disc"></i></span><span class="vis-l"><span>Aan</span><i class="vis-ok" aria-hidden="true"></i></span></button><button type="button" role="radio" class="vis-c" data-glow="uit" aria-checked="true"><span class="vis-th sm th-glow" aria-hidden="true"><i class="vt-disc"></i></span><span class="vis-l"><span>Uit</span><i class="vis-ok" aria-hidden="true"></i></span></button></div>
+        <p class="set-help" data-role="glowHelp"></p>
+      </div>
+      <div class="set-g" data-role="vizRow">
+        <div class="set-lbl" id="lookViz">Balkjes naast de titel</div>
+        <div class="vis" role="radiogroup" aria-labelledby="lookViz"><button type="button" role="radio" class="vis-c" data-viz="aan" aria-checked="true"><span class="vis-th sm th-bars on" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="vis-l"><span>Op de muziek</span><i class="vis-ok" aria-hidden="true"></i></span></button><button type="button" role="radio" class="vis-c" data-viz="uit" aria-checked="false"><span class="vis-th sm th-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="vis-l"><span>Animatie</span><i class="vis-ok" aria-hidden="true"></i></span></button></div>
+        <p class="set-help" data-role="vizHelp"></p>
+      </div>
+      <div class="set-g">
+        <div class="set-lbl" id="lookLite">Beweging</div>
+        <div class="vis vis3" role="radiogroup" aria-labelledby="lookLite"><button type="button" role="radio" class="vis-c" data-lite="vol" aria-checked="true"><span class="vis-th sm th-mot" aria-hidden="true" data-mot="vol"><i class="vt-disc"></i><i class="vt-arc a1"></i><i class="vt-arc a2"></i><i class="vt-arc a3"></i><span class="vt-pause"><i></i><i></i></span></span><span class="vis-l"><span>Vol</span><i class="vis-ok" aria-hidden="true"></i></span></button><button type="button" role="radio" class="vis-c" data-lite="licht" aria-checked="false"><span class="vis-th sm th-mot" aria-hidden="true" data-mot="licht"><i class="vt-disc"></i><i class="vt-arc a1"></i><i class="vt-arc a2"></i><i class="vt-arc a3"></i><span class="vt-pause"><i></i><i></i></span></span><span class="vis-l"><span>Licht</span><i class="vis-ok" aria-hidden="true"></i></span></button><button type="button" role="radio" class="vis-c" data-lite="uit" aria-checked="false"><span class="vis-th sm th-mot" aria-hidden="true" data-mot="uit"><i class="vt-disc"></i><i class="vt-arc a1"></i><i class="vt-arc a2"></i><i class="vt-arc a3"></i><span class="vt-pause"><i></i><i></i></span></span><span class="vis-l"><span>Uit</span><i class="vis-ok" aria-hidden="true"></i></span></button></div>
+        <p class="set-help" data-role="motionHelp"></p>
+      </div>
+    </div>
+  </div>
+  <div class="set-scr" data-scr="hoes" hidden>
+    <div class="set-head"><button class="set-back" type="button" data-set="terug" aria-label="Terug naar Instellingen"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><span>Instellingen</span></button><span class="set-sp"></span><button class="gh-x set-x" type="button" data-set="sluit" aria-label="Instellingen sluiten" title="Sluiten (Esc)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="set-title"><span class="set-ic"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span><h2>Hoezen</h2></div><p class="set-intro">Hoe scherp de platenhoezen zijn, waar ze vandaan komen en wat de radio vond.</p>
+    <div class="set-body">
+      <div class="set-g">
+        <div class="set-lbl">Nu gevraagd</div>
+        <div class="ask"><div data-ask="gewoon"><span>Gewoon scherm</span><b></b><small></small></div><div data-ask="fs"><span>Volledig scherm</span><b></b><small></small></div></div>
+        <p class="set-help" data-role="cqNote"></p>
+      </div>
+      <div class="set-g">
+        <div class="set-lbl" id="cqL">Hoe scherp</div>
+        <div class="cq-tabs" role="tablist" aria-labelledby="cqL">
+          <button type="button" role="tab" class="cq-tab" data-set="cqtab" data-tab="gewoon" aria-selected="true" aria-controls="cqG">Gewoon scherm<small></small></button>
+          <button type="button" role="tab" class="cq-tab" data-set="cqtab" data-tab="fs" aria-selected="false" aria-controls="cqF">Volledig scherm<small></small></button>
+        </div>
+        <div class="vis vis5" id="cqG" role="radiogroup" aria-label="Hoe scherp, gewoon scherm" data-cqscr="gewoon"><button type="button" role="radio" class="vis-c" data-cq="gewoon:slim" aria-checked="true"><span class="vis-th sm th-cq" aria-hidden="true" data-q="slim"><i class="vt-cv"></i><b>AUTO</b></span><span class="vis-l"><span>Slim<small></small></span><i class="vis-ok" aria-hidden="true"></i></span></button><button type="button" role="radio" class="vis-c" data-cq="gewoon:laag" aria-checked="false"><span class="vis-th sm th-cq" aria-hidden="true" data-q="laag"><i class="vt-cv"></i></span><span class="vis-l"><span>Laag<small></small></span><i class="vis-ok" aria-hidden="true"></i></span></button><button type="button" role="radio" class="vis-c" data-cq="gewoon:midden" aria-checked="false"><span class="vis-th sm th-cq" aria-hidden="true" data-q="midden"><i class="vt-cv"></i></span><span class="vis-l"><span>Midden<small></small></span><i class="vis-ok" aria-hidden="true"></i></span></button><button type="button" role="radio" class="vis-c" data-cq="gewoon:max" aria-checked="false"><span class="vis-th sm th-cq" aria-hidden="true" data-q="max"><i class="vt-cv"></i></span><span class="vis-l"><span>Max<small></small></span><i class="vis-ok" aria-hidden="true"></i></span></button><button type="button" role="radio" class="vis-c" data-cq="gewoon:eigen" aria-checked="false"><span class="vis-th sm th-cq" aria-hidden="true" data-q="eigen"><i class="vt-eigen">px</i></span><span class="vis-l"><span>Eigen<small></small></span><i class="vis-ok" aria-hidden="true"></i></span></button></div><div class="cq-eigen" data-role="cqEigen" data-scr="gewoon" hidden><span>Eigen maat</span><button type="button" class="cq-step" data-cqstep="gewoon:-100" aria-label="100 pixels kleiner">−</button><input type="number" inputmode="numeric" min="100" max="3000" step="50" data-cqpx="gewoon" aria-label="Eigen maat in pixels, gewoon scherm"><button type="button" class="cq-step" data-cqstep="gewoon:100" aria-label="100 pixels groter">+</button></div>
+        <div class="vis vis5" id="cqF" role="radiogroup" aria-label="Hoe scherp, volledig scherm" data-cqscr="fs" hidden><button type="button" role="radio" class="vis-c" data-cq="fs:slim" aria-checked="true"><span class="vis-th sm th-cq" aria-hidden="true" data-q="slim"><i class="vt-cv"></i><b>AUTO</b></span><span class="vis-l"><span>Slim<small></small></span><i class="vis-ok" aria-hidden="true"></i></span></button><button type="button" role="radio" class="vis-c" data-cq="fs:laag" aria-checked="false"><span class="vis-th sm th-cq" aria-hidden="true" data-q="laag"><i class="vt-cv"></i></span><span class="vis-l"><span>Laag<small></small></span><i class="vis-ok" aria-hidden="true"></i></span></button><button type="button" role="radio" class="vis-c" data-cq="fs:midden" aria-checked="false"><span class="vis-th sm th-cq" aria-hidden="true" data-q="midden"><i class="vt-cv"></i></span><span class="vis-l"><span>Midden<small></small></span><i class="vis-ok" aria-hidden="true"></i></span></button><button type="button" role="radio" class="vis-c" data-cq="fs:max" aria-checked="false"><span class="vis-th sm th-cq" aria-hidden="true" data-q="max"><i class="vt-cv"></i></span><span class="vis-l"><span>Max<small></small></span><i class="vis-ok" aria-hidden="true"></i></span></button><button type="button" role="radio" class="vis-c" data-cq="fs:eigen" aria-checked="false"><span class="vis-th sm th-cq" aria-hidden="true" data-q="eigen"><i class="vt-eigen">px</i></span><span class="vis-l"><span>Eigen<small></small></span><i class="vis-ok" aria-hidden="true"></i></span></button></div><div class="cq-eigen" data-role="cqEigen" data-scr="fs" hidden><span>Eigen maat</span><button type="button" class="cq-step" data-cqstep="fs:-100" aria-label="100 pixels kleiner">−</button><input type="number" inputmode="numeric" min="100" max="3000" step="50" data-cqpx="fs" aria-label="Eigen maat in pixels, volledig scherm"><button type="button" class="cq-step" data-cqstep="fs:100" aria-label="100 pixels groter">+</button></div>
+        <p class="set-help" data-role="cqHelp"></p>
+      </div>
+      <div class="set-g">
+        <div class="set-lbl" id="covRoute">Als iTunes niets heeft</div>
+        <p class="set-help set-pre">Eerst kijkt de radio bij de zender zelf, dan bij iTunes. iTunes zoekt altijd vanuit je browser.</p>
+        <div class="route" role="radiogroup" aria-labelledby="covRoute">
+          <button type="button" role="radio" class="route-c" data-covers="cloudflare" aria-checked="true"><span class="vis-l"><span>Via Cloudflare</span><i class="vis-ok" aria-hidden="true"></i></span><span class="chain"><span class="chain-s"><span class="set-chip">de zender</span></span><span class="chain-s"><i aria-hidden="true">→</i><span class="set-chip">iTunes</span></span><span class="chain-s"><i aria-hidden="true">→</i><span class="set-chip end">Cloudflare: Deezer, MusicBrainz</span></span></span><small>Vindt iTunes niets, dan zoekt je eigen Worker verder en onthoudt wat hij vond.</small></button>
+          <button type="button" role="radio" class="route-c" data-covers="browser" aria-checked="false"><span class="vis-l"><span>In de browser</span><i class="vis-ok" aria-hidden="true"></i></span><span class="chain"><span class="chain-s"><span class="set-chip">de zender</span></span><span class="chain-s"><i aria-hidden="true">→</i><span class="set-chip">iTunes</span></span><span class="chain-s"><i aria-hidden="true">→</i><span class="set-chip">Deezer</span></span><span class="chain-s"><i aria-hidden="true">→</i><span class="set-chip end">MusicBrainz</span></span></span><small>Alles vanuit je browser, zonder server. Iets trager.</small></button>
+        </div>
+      </div>
+      <div class="set-g">
+        <div class="set-lbl cl-head"><span>Logboek: de laatste hoezen</span><small>deze sessie</small></div>
+        <ul class="cl-list" data-role="coverLog"></ul>
+        <p class="set-help">Per hoes: waar hij vandaan kwam, hoe groot hij is en hoe snel hij er was. Oranje haalt de gevraagde maat; wit is kleiner, omdat de bron niet groter had. Een pijl betekent dat de radio verder zocht. Het logboek blijft in je browser en is weg als je de pagina sluit.</p>
+      </div>
+    </div>
+  </div>
+  <div class="set-scr" data-scr="tv" hidden>
+    <div class="set-head"><button class="set-back" type="button" data-set="terug" aria-label="Terug naar Instellingen"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><span>Instellingen</span></button><span class="set-sp"></span><button class="gh-x set-x" type="button" data-set="sluit" aria-label="Instellingen sluiten" title="Sluiten (Esc)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="set-title"><span class="set-ic"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 17.5V21"/></svg></span><h2>Op de tv</h2></div><p class="set-intro">Voor een tv of een computer die aan blijft.</p>
+    <div class="set-body">
+      <div class="set-g">
+        <div class="set-lbl" id="tvL">Tv-stand</div>
+        <div class="vis" role="radiogroup" aria-labelledby="tvL"><button type="button" role="radio" class="vis-c" data-tv="uit" aria-checked="true"><span class="vis-th sm th-tv" aria-hidden="true"><span class="vt-tv"><b data-role="setClock"></b></span><i class="vt-foot"></i></span><span class="vis-l"><span>Uit</span><i class="vis-ok" aria-hidden="true"></i></span></button><button type="button" role="radio" class="vis-c" data-tv="aan" aria-checked="false"><span class="vis-th sm th-tv on" aria-hidden="true"><span class="vt-tv"><b data-role="setClock"></b></span><i class="vt-foot"></i></span><span class="vis-l"><span>Aan</span><i class="vis-ok" aria-hidden="true"></i></span></button></div>
+        <p class="set-help">Bedienen met de afstandsbediening: ← → zender, ↑ ↓ volume, OK spelen of pauze. Na een tijd zonder bediening een rustig scherm met klok en titel.</p>
+      </div>
+      <div class="set-rows" data-role="tvSub" hidden>
+        <div class="set-g">
+          <div class="set-lbl" id="tvStartL">Bij het openen</div>
+          <div class="seg seg-sm" data-seg="tvStart" role="radiogroup" aria-labelledby="tvStartL">
+            <button type="button" role="radio" data-tvstart="wacht" aria-checked="false">Wachten</button>
+            <button type="button" role="radio" data-tvstart="speel" aria-checked="true">Meteen spelen</button>
+          </div>
+          <p class="set-help" data-role="tvStartHelp"></p>
+        </div>
+        <div class="set-g">
+          <div class="set-lbl" id="tvSchermL">Scherm bij het openen</div>
+          <div class="seg seg-sm" data-seg="tvScherm" role="radiogroup" aria-labelledby="tvSchermL">
+            <button type="button" role="radio" data-tvscherm="gewoon" aria-checked="false">Gewoon</button>
+            <button type="button" role="radio" data-tvscherm="vol" aria-checked="true">Volledig scherm</button>
+          </div>
+        </div>
+        <div class="set-g">
+          <div class="set-lbl" id="tvRustL">Rustige stand na een tijd zonder bediening</div>
+          <div class="seg seg-sm" data-seg="tvRust" role="radiogroup" aria-labelledby="tvRustL">
+            <button type="button" role="radio" data-tvrust="uit" aria-checked="false">Uit</button>
+            <button type="button" role="radio" data-tvrust="15" aria-checked="true">15 min</button>
+            <button type="button" role="radio" data-tvrust="60" aria-checked="false">1 uur</button>
+          </div>
+          <p class="set-help" data-role="tvRustHelp"></p>
+        </div>
+        <div class="set-g" data-role="saverRow">
+          <div class="set-lbl" id="tvSaverL">Beweging in de rustige stand</div>
+          <div class="vis" role="radiogroup" aria-labelledby="tvSaverL"><button type="button" role="radio" class="vis-c" data-tvsaver="minuut" aria-checked="true"><span class="vis-th sm th-sav" aria-hidden="true" data-sav="minuut"><b class="old">21:46</b><b class="now">21:47</b></span><span class="vis-l"><span>Elke minuut</span><i class="vis-ok" aria-hidden="true"></i></span></button><button type="button" role="radio" class="vis-c" data-tvsaver="stuiter" aria-checked="false"><span class="vis-th sm th-sav" aria-hidden="true" data-sav="stuiter"><i></i><i></i><i></i><i></i><i></i><i></i><b>21:47</b></span><span class="vis-l"><span>Stuiteren</span><i class="vis-ok" aria-hidden="true"></i></span></button></div>
+          <p class="set-help" data-role="tvSaverHelp"></p>
+        </div>
+        <div class="tv-btns">
+          <button type="button" class="tv-btn" data-act="tvRest">Rustige stand bekijken</button>
+          <button type="button" class="tv-btn" data-act="tvKeys" aria-expanded="false">Toetsen testen</button>
+          <button type="button" class="tv-btn" data-act="tvInstall">Als app installeren</button>
+        </div>
+        <button type="button" class="tv-keytest" id="tvKeyBox" aria-live="polite" hidden></button>
+      </div>
+      <p class="set-note" data-role="tvNote"></p>
+    </div>
+  </div>
+</div>
+
 <div class="gh-scrim" id="ghScrim" aria-hidden="true" hidden></div>
 <section class="gh-panel" id="gehoordPanel" role="dialog" aria-modal="true" aria-labelledby="ghT" hidden>
   <div class="gh-grab" aria-hidden="true"></div>
@@ -2153,7 +2358,7 @@ body.tv-rest #screenFs *,body.tv-rest #screenFs *::before,body.tv-rest #screenFs
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- versienummer: een nieuwe site haalt zo altijd de nieuwe zenderdata op, niet een oude uit de cache -->
-<script src="zenders-data.js?v=20261127"></script>
+<script src="zenders-data.js?v=20261210"></script>
 <script>
 (() => {
 'use strict';
@@ -2221,15 +2426,30 @@ function toast(msg) {
   const el = $('#toast'); el.textContent = msg; el.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 4200);
 }
+/* het logo van een zender. Onze eigen zenders hebben een vierkant icoon in logos/, gemaakt uit het icoon dat de site van de
+   zender zelf opgeeft (voor je beginscherm); altijd een volledig adres, zodat het ook in de zwevende mini-speler werkt.
+   Een eigen stream of een zender uit de database heeft hooguit het plaatje van daar. Lukt het laden niet, dan de letters. */
+const LOGO_BASE = new URL('logos/', location.href).href;
+/* het eigen logo (de naam in logos/), maar niet als iemand in de instellingen Letters koos */
+const ownLogo = st => st && st.logo && settings.logos ? st.logo : '';
+const logoSrc = st => !st ? '' : ownLogo(st) ? LOGO_BASE + st.logo + '.png' : isWeb(st.favicon) ? st.favicon : '';
+const logoImg = (st, cls, lazy) => {
+  const src = logoSrc(st), own = !!ownLogo(st);
+  return src ? '<img class="' + cls + (own ? ' own' : '') + '" src="' + esc(src) + '" alt=""' + (lazy ? ' loading="lazy"' : '') + (own ? '' : ' referrerpolicy="no-referrer"') + '>' : '';
+};
+/* de rondjes van een lijst (kaarten van Mijn lijsten en de kant-en-klare lijsten): per merk één logo */
+const monoKey = x => ownLogo(x) || x.mono;
+const monoChip = x => '<i style="--m:' + esc(x.color) + '" data-ini="' + esc(x.mono) + '">' + (logoImg(x, 'logo-img', true) || esc(x.mono)) + '</i>';
 function logoHTML(st, size) {
   const c = st ? st.color || '#2A3038' : '#2A3038';
   const mono = st ? st.mono || initials(st.name) : '—';
-  const img = st && isWeb(st.favicon) ? '<img class="logo-img" src="' + esc(st.favicon) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '';
+  const img = logoImg(st, 'logo-img', true);
   return '<span class="logo' + (size ? ' ' + size : '') + '" style="--c:' + esc(c) + '" data-ini="' + esc(mono) + '">' + (img || esc(mono)) + '</span>';
 }
 document.addEventListener('error', e => {
   const t = e.target;
-  if (t && t.classList && t.classList.contains('logo-img')) { const span = t.parentElement; span.textContent = span.dataset.ini; }
+  if (t && t.classList && (t.classList.contains('logo-img') || t.classList.contains('rc-logo'))) { const span = t.parentElement; if (span.dataset.ini) span.textContent = span.dataset.ini; else t.remove(); }
+  else if (t && t.classList && t.classList.contains('cv-logo')) t.remove();
   else if (t && t.tagName === 'IMG' && t.closest && t.closest('.gh-cv, .mp-gh-strip')) t.remove();   /* Net gehoord: dan de kleur van de zender */
 }, true);
 
@@ -2301,7 +2521,7 @@ const ALLCAT = CATALOG.concat(INT);
 const INT_FAMS = ['Alle zenders', 'Mijn lijst', 'België', 'Duitsland', 'VK', 'Frankrijk', 'VS', 'Overig', 'Eigen'];
 const catById = id => ALLCAT.find(c => c.id === id);
 function fromCatalog(c, on) {
-  return { id: c.id, name: c.name, short: c.short, genre: c.genre, mono: c.mono, color: c.color, url: c.url, q: Array.isArray(c.q) ? c.q : null, set: c.set, fam: c.fam, on: on ?? (c.def ? !!c.on : true), hls: /\.m3u8(\?|$)/i.test(c.url), favicon: '', custom: false };
+  return { id: c.id, name: c.name, short: c.short, genre: c.genre, mono: c.mono, color: c.color, logo: c.logo || '', url: c.url, q: Array.isArray(c.q) ? c.q : null, set: c.set, fam: c.fam, on: on ?? (c.def ? !!c.on : true), hls: /\.m3u8(\?|$)/i.test(c.url), favicon: '', custom: false };
 }
 function makeCustom(o) {
   const name = String(o.name || 'Naamloos').trim().slice(0, 80) || 'Naamloos';
@@ -2388,6 +2608,8 @@ const settings = {
   player: old.player === 'kaart' || old.player === 'sfeer' ? old.player : 'plaat',
   fsLook: old.fsLook === 'sfeer' ? 'sfeer' : 'plaat',
   glow: old.glow === true,
+  /* zenders tonen met hun echte logo (standaard) of zoals vroeger met letters in een eigen kleur */
+  logos: old.logos !== false,
   /* beweging, voor een tragere computer: vol (alles vloeiend, 60 per seconde, ook de echte balkjes), licht (alle beweging
      samen op één hartslag van 30 per seconde) of uit (alles staat stil). Wie vroeger Licht koos (toen: alles stil),
      krijgt Uit: dat is hetzelfde */
@@ -2430,6 +2652,22 @@ const effLoc = () => settings.myLoc || AMS;
 const saveList = () => { if (settings.region === 'int') { listInt = list; if (INT.length) store('list2int', list); } else { listNl = list; store('list2', list); } shareRefresh(); };
 const lastKey = () => settings.region === 'int' ? 'lastInt' : 'last';
 const saveSettings = () => store('settings', Object.assign({}, old, settings));
+/* Logo's of Letters: bij logo's de merkkleur (color), bij letters de kleur van vroeger (lcolor). De catalogus onthoudt de
+   merkkleur in bcolor; de zenders in je lijsten, wat nu speelt en wat aan het afstemmen is, krijgen dezelfde kleur.
+   Eigen zenders houden hun kleur. Daarna tekenen alle plekken opnieuw (de afstemknop onthoudt wat hij had, dus die eerst
+   vergeten) en krijgt de telefoon het ook te zien. */
+function lookColors() {
+  for (const c of ALLCAT) { if (c.bcolor === undefined) c.bcolor = c.color; c.color = settings.logos ? c.bcolor : (c.lcolor || c.bcolor); }
+  for (const st of listNl.concat(listInt)) { const c = !st.custom && catById(st.id); if (c) st.color = c.color; }
+}
+lookColors();
+function lookStations() {
+  lookColors();
+  for (const st of [current, tuningTo]) { const c = st && !st.custom && catById(st.id); if (c) st.color = c.color; }
+  dialCache = null; ringKey = '';
+  ghRefresh();
+  updateMedia(); rmSend(true); ghPush(true);
+}
 const byId = id => list.find(s => s.id === id);
 const enabled = () => list.filter(s => s.on);
 const recentFail = s => s.fail && Date.now() - s.fail < 3600e3;
@@ -2784,7 +3022,7 @@ function updateMedia() {
     if (current) {
       const e = npMap[current.id];
       const song = !!(e && e.kind === 'song' && !npPast(e));
-      const art = song && e.cover ? [{ src: e.cover, sizes: (e.coverW || 600) + 'x' + (e.coverW || 600), type: 'image/jpeg' }] : (isWeb(current.favicon) ? [{ src: current.favicon }] : []);
+      const art = song && e.cover ? [{ src: e.cover, sizes: (e.coverW || 600) + 'x' + (e.coverW || 600), type: 'image/jpeg' }] : (ownLogo(current) ? [{ src: logoSrc(current), sizes: '192x192', type: 'image/png' }] : isWeb(current.favicon) ? [{ src: current.favicon }] : []);
       const md = song
         ? { title: e.title, artist: e.artist + ' · ' + current.name, album: 'Zenderhopper', artwork: art }
         : { title: current.name, artist: (e && e.kind === 'prog' ? e.title + ' · ' : e && e.kind === 'ad' && !npAdOver(e) ? 'Reclame · ' : '') + 'Live radio · Zenderhopper', album: current.genre || '', artwork: art };
@@ -2856,7 +3094,7 @@ const NP_SRC = {
   'i-rai2': 'rai:Rai Radio 2', 'i-rne3': 'rtve:R3'
 };
 const npMap = {}, npCov = {};
-let npBusy = null, npAc = null, npPeekBusy = null, npLastKey = '', npFlip = false;
+let npBusy = null, npAc = null, npPeekBusy = null, npLastKey = '';
 let hubCur = '', mediaKey = '';
 function npSrc(st) {
   if (!st) return null;
@@ -3279,10 +3517,11 @@ function coverSlim(scr) {
   }
   return Math.max(200, Math.ceil(css * dpr / 100) * 100);
 }
-/* de gevraagde maat voor een scherm. Slim: een stapje kleiner met Data sparen of Licht; Data sparen: hooguit Laag */
-function coverTarget(scr) {
-  scr = scr || coverScreen();
-  const i = scr === 'fs' ? 1 : 0, q = settings.coverQ[scr];
+/* de gevraagde maat voor een scherm. Slim: een stapje kleiner met Data sparen of Licht; Data sparen: hooguit Laag.
+   coverAsk rekent het uit voor elke keuze (voor de plaatjes in Instellingen), coverTarget voor wat er gekozen is. */
+function coverTarget(scr) { scr = scr || coverScreen(); return coverAsk(scr, settings.coverQ[scr]); }
+function coverAsk(scr, q) {
+  const i = scr === 'fs' ? 1 : 0;
   const zuinig = settings.quality === 'zuinig';
   let px;
   if (q === 'eigen') px = Math.max(100, Math.min(3000, +settings.coverPx[scr] || (i ? 1000 : 600)));
@@ -3365,22 +3604,67 @@ function telOnce(soort) {
 }
 let coverOverride = (/[?&]hoezen=(browser|cloudflare)\b/.exec(location.search) || [])[1] || '';
 const coverRoute = () => coverOverride || settings.covers;
-let coverStat = null;   /* laatste zoektocht van de zender die speelt, voor de regel in Instellingen */
-const fmtPx = p => p === Infinity ? 'het grootste' : p + ' px';
+/* het logboek onder Instellingen, Hoezen: per nummer dat speelde welke bronnen de radio probeerde, wat ze gaven (in px)
+   en hoe snel de hoes er was. De zoektocht zelf hoort bij het nummer (npCov: steps, ms, T, scr), want vaak is de hoes al
+   gezocht toen de zender nog onder Hierna stond. Alleen in deze sessie, de laatste 8. */
+let coverLog = [];
+let setScr = 'main', setLocOnly = false, setMainTop = 0, cqTab = 'gewoon';   /* het instellingenvenster */
+const fmtPx = p => p === Infinity ? 'origineel' : p + ' px';
+const QNAME = { slim: 'Slim', laag: 'Laag', midden: 'Midden', max: 'Max', eigen: 'Eigen' };
+const CQH = {
+  slim: 'Slim: zo groot als de hoes op je scherm staat, keer de scherpte van je scherm.',
+  laag: 'Laag: klein en snel, scheelt data.',
+  midden: 'Midden: scherp genoeg voor de meeste schermen.',
+  max: 'Max: op het gewone scherm 1000 px, op volledig scherm zo groot als de bron hem heeft (iTunes tot 3000 px).',
+  eigen: 'Eigen: een vaste maat tussen 100 en 3000 px. Typ een getal of gebruik − en +.'
+};
+const coverSrcShort = s => String(s || '').replace(/ via Cloudflare$/, '').replace(/^de zender.*/, 'zender');
+/* een nummer dat speelt komt bovenaan het logboek (stond het er al, dan schuift het naar boven) */
+function coverLogAdd(id, e, rec) {
+  const key = coverKey(e);
+  if (coverLog[0] && coverLog[0].key === key) return;
+  const st = (current && current.id === id ? current : tuningTo) || {};
+  coverLog = [{ key, song: e.title, artist: e.artist, st: st.name || '', at: Date.now(), rec }].concat(coverLog.filter(x => x.key !== key)).slice(0, 8);
+  renderCoverStat();
+}
+/* Instellingen, Hoezen: wat er nu gevraagd wordt, de maat onder elk plaatje en het logboek. Alleen als het venster open is. */
 function renderCoverStat() {
-  let txt = 'Nog geen hoes opgezocht.';
-  const r = coverStat;
-  if (r) {
-    const sec = ms => (ms / 1000).toFixed(1).replace('.', ',') + ' s';
-    const part = x => x.src + ' ' + x.w + ' px';
-    const st = r.steps.length === 1 && r.steps[0].al ? [] : r.steps;   /* opwaarderen: de hoes die er al stond telt als 'eerst' */
-    if (!st.length) txt = r.shown ? 'Laatste hoes: ' + part(r.shown) : 'Laatste zoektocht: geen hoes gevonden';
-    else if (st.length === 1) txt = 'Laatste hoes: ' + part(st[0]) + ' · ' + sec(st[0].ms);
-    else txt = 'Laatste hoes: eerst ' + part(st[0]) + st.slice(1).map(x => ' · daarna ' + part(x)).join('') + ' · ' + sec(st[st.length - 1].ms);
+  const pop = $('#locPop');
+  if (!pop || pop.hidden) return;
+  const zuinig = settings.quality === 'zuinig';
+  for (const scr of ['gewoon', 'fs']) {
+    const q = settings.coverQ[scr], T = coverTarget(scr), box = $('[data-ask="' + scr + '"]', pop);
+    $('b', box).textContent = fmtPx(T);
+    $('small', box).textContent = q === 'slim' ? (zuinig || settings.motion !== 'vol' ? 'Slim, een stapje kleiner' : 'Slim: zo groot als op je scherm')
+      : q === 'eigen' ? 'Eigen maat' : q === 'max' ? (zuinig ? 'Max, maar Data sparen' : T === Infinity ? 'Max: het grootste dat er is' : 'Max') : QNAME[q];
+    $('[data-tab="' + scr + '"] small', pop).textContent = QNAME[q] + ' · ' + fmtPx(T);
+    $$('[data-cq^="' + scr + ':"]', pop).forEach(b => { $('small', b).textContent = fmtPx(coverAsk(scr, b.dataset.cq.split(':')[1])); });
   }
-  $$('[data-role="coverStat"]').forEach(el => { if (el.textContent !== txt) el.textContent = txt; });
-  const note = 'Nu gevraagd: ' + fmtPx(coverTarget('gewoon')) + ' (gewoon) en ' + fmtPx(coverTarget('fs')) + ' (volledig scherm). Met Data sparen altijd Laag.';
-  $$('[data-role="cqNote"]').forEach(el => { if (el.textContent !== note) el.textContent = note; });
+  $('[data-role="cqNote"]', pop).textContent = zuinig ? 'Data sparen staat aan (onder Luisteren): hooguit Laag, 300 en 600 px.'
+    : settings.motion !== 'vol' && (settings.coverQ.gewoon === 'slim' || settings.coverQ.fs === 'slim') ? 'Beweging staat op ' + (settings.motion === 'licht' ? 'Licht' : 'Uit') + ': Slim vraagt dan een stapje kleiner.'
+    : 'Met Data sparen altijd hooguit Laag.';
+  $('[data-role="cqHelp"]', pop).textContent = CQH[settings.coverQ[cqTab]];
+  renderCoverLog(pop);
+  renderSetTiles();
+}
+function renderCoverLog(pop) {
+  const ul = $('[data-role="coverLog"]', pop);
+  const np = current && npMap[current.id], nowKey = np && np.kind === 'song' ? coverKey(np) : '';
+  const sec = ms => ms < 100 ? '< 0,1 s' : (ms / 1000).toFixed(1).replace('.', ',') + ' s';
+  const hm = t => { try { return new Date(t).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+  const h = !coverLog.length ? '<li class="cl-empty">Nog geen hoes opgezocht. Zet de radio aan: hier zie je dan per nummer waar de hoes vandaan kwam, hoe groot hij is en hoe snel hij er was.</li>'
+    : coverLog.map(x => {
+      const r = x.rec, f = r.shown, hit = f ? r.steps.reduce((k, s, i) => s.w && s.src === f.src && s.w === f.w ? i : k, -1) : -1;
+      const steps = r.steps.map((s, i) => '<span class="cl-step">' + (i ? '<i aria-hidden="true">→</i>' : '') + '<span class="set-chip' + (!s.w ? ' miss' : i === hit ? ' on' : '') + '">'
+        + esc(s.w ? s.src + ' ' + s.w + ' px' : s.src + ': ' + (s.why || 'niets')) + '</span></span>').join('');
+      const px = f ? f.w + ' px' : r.busy ? 'zoekt…' : 'geen';
+      return '<li class="cl-row"><span class="cl-cv" aria-hidden="true">' + (f ? '<img src="' + esc(f.url) + '" alt="">' : '?') + '</span><div class="cl-txt">'
+        + '<div class="cl-top"><b>' + esc(x.song) + '</b><span>' + esc(x.artist) + '</span>' + (x.key === nowKey ? '<i class="gh-nu">NU</i>' : '') + '<time>' + hm(x.at) + '</time></div>'
+        + (steps ? '<div class="cl-steps">' + steps + '</div>' : '')
+        + '<div class="cl-foot">' + esc((x.st ? x.st + ' · ' : '') + (r.scr === 'fs' ? 'volledig scherm' : 'gewoon scherm') + (!f && !r.busy ? ' · liever geen hoes dan een verkeerde' : '')) + '</div></div>'
+        + '<div class="cl-px"><b' + (f && coverMeets(f, r.T) ? ' class="ok"' : '') + '>' + px + '</b>' + ((f ? f.ms : r.busy ? 0 : r.ms) ? '<small>' + sec(f ? f.ms : r.ms) + '</small>' : '') + '</div></li>';
+    }).join('');
+  if (ul.dataset.k !== h) { ul.innerHTML = h; ul.dataset.k = h; }
 }
 
 /* 1. de zender zelf: Qmusic en JOE sturen een Apple-link mee (opzoeken op nummer werkt ook op een iPhone, en geeft
@@ -3511,12 +3795,16 @@ const coverKey = e => (e.artist + '|' + e.title).toLowerCase();
 function coverBest(e) { const r = npCov[coverKey(e)]; return r && r.shown ? r.shown : null; }
 async function coverHunt(id, e, T) {
   const key = coverKey(e);
-  const rec = npCov[key] || (npCov[key] = { cands: [], bases: {}, shown: null, hunted: 0, busy: false, steps: [], t0: 0, retryAt: 0 });
+  /* steps, ms, T en scr: de zoektocht voor het logboek in Instellingen, Hoezen */
+  const rec = npCov[key] || (npCov[key] = { cands: [], bases: {}, shown: null, hunted: 0, busy: false, t0: 0, retryAt: 0, steps: [], ms: 0, T: 0, scr: 'gewoon' });
   const playing = () => (current && current.id === id) || (tuningTo && tuningTo.id === id);
+  /* in het logboek: alleen het nummer dat nu speelt, niet het volgende dat we vooraf laden */
+  const now = npMap[id];
+  if (playing() && now && now.title === e.title && now.artist === e.artist) { rec.T = T; rec.scr = coverScreen(); coverLogAdd(id, e, rec); }
   const show = c => {
     if (!c || rec.shown === c) return;
     rec.shown = c;
-    if (playing()) { rec.steps.push({ src: c.src, w: c.w, ms: performance.now() - rec.t0 }); coverStat = rec; renderCoverStat(); }
+    renderCoverStat();
     const cur = npMap[id];
     if (cur && cur.title === e.title && cur.artist === e.artist && cur.cover !== c.url) { npMap[id] = Object.assign({}, cur, { cover: c.url, coverW: c.w }); renderNp(); updateMedia(); }
   };
@@ -3524,7 +3812,9 @@ async function coverHunt(id, e, T) {
   if (rec.hunted >= T && !(rec.retryAt && Date.now() > rec.retryAt)) { show(coverPick(rec.cands, T)); return; }
   const route = coverRoute();
   rec.busy = true; rec.hunted = T; rec.retryAt = 0; rec.t0 = performance.now();
-  rec.steps = rec.shown ? [{ src: rec.shown.src, w: rec.shown.w, ms: 0, al: true }] : [];
+  rec.T = T; rec.scr = coverScreen();
+  /* elke stap voor het logboek: wat een bron gaf (px), of niets */
+  const note = (src, w, why) => { rec.steps.push({ src, w, why }); renderCoverStat(); };
   const a = String(e.artist).replace(/\s+/g, ' ').trim(), t = String(e.title).replace(/\s*[([].*?[)\]]\s*/g, ' ').trim();
   const alive = () => { const cur = npMap[id]; return !!cur && ((cur.title === e.title && cur.artist === e.artist) || (!!cur.upcoming && cur.upcoming.title === e.title && cur.upcoming.artist === e.artist)); };
   const enough = () => !alive() || rec.cands.some(c => coverMeets(c, T)) || (!!rec.shown && performance.now() - rec.t0 > 3000);
@@ -3532,13 +3822,21 @@ async function coverHunt(id, e, T) {
   /* één bron: zoek de link (per nummer onthouden), laad hem in de gevraagde maat en kies opnieuw wat we tonen */
   const tryBase = async (name, find) => {
     if (enough()) return;
-    if (!(name in rec.bases)) { const r = await find(); if (r === null) { retry = true; return; } rec.bases[name] = r; }
+    let fresh = false;
+    if (!(name in rec.bases)) {
+      const r = await find();
+      if (r === null) { retry = true; note(name, 0, name === 'iTunes' ? 'even niet' : 'te druk'); return; }
+      rec.bases[name] = r; fresh = true;
+    }
     const b = rec.bases[name];
-    if (!b || !b.url || enough() || rec.cands.some(c => c.base === b.url && c.forT === T)) return;
+    /* niets gevonden: in het logboek, behalve bij de zender zelf (de meeste zenders sturen geen hoes mee) */
+    if (!b || !b.url) { if (fresh && name !== 'zender') note(name === 'worker' ? 'Cloudflare' : name, 0); return; }
+    if (enough() || rec.cands.some(c => c.base === b.url && c.forT === T)) return;
     const c = await loadCover(b.url, b.src || name, T);
-    if (!c) return;
-    c.base = b.url; c.forT = T;
+    if (!c) { note(b.src || name, 0, 'laadt niet'); return; }
+    c.base = b.url; c.forT = T; c.ms = performance.now() - rec.t0;   /* hoe snel deze hoes er was, voor het logboek */
     rec.cands.push(c);
+    note(c.src, c.w);
     show(coverPick(rec.cands, T));
   };
   try {
@@ -3557,7 +3855,8 @@ async function coverHunt(id, e, T) {
   } finally {
     rec.busy = false;
     if (retry && !rec.shown) rec.retryAt = Date.now() + 20000;   /* MusicBrainz was te druk: over 20 s nog eens */
-    if (!rec.shown && playing()) { coverStat = rec; renderCoverStat(); }
+    if (!rec.shown) rec.ms = performance.now() - rec.t0;
+    renderCoverStat();
   }
 }
 /* bij elk nieuw nummer en elke seconde voor de zender die speelt: past de hoes nog bij de gevraagde maat? */
@@ -3684,13 +3983,14 @@ const NP_ICON = {
 function setCoverBox(el, v, st, skel) {
   const load = skel && v.st === 'laden';
   const mono = st ? st.mono || initials(st.name) : '';
-  const k = (load ? 'l' : v.cover || 'logo:' + mono) + '|' + (st ? st.color : '');
+  const lg = !v.cover && !load ? logoImg(st, 'cv-logo') : '';
+  const k = (load ? 'l' : v.cover || 'logo:' + mono + (st ? ownLogo(st) || st.favicon || '' : '')) + '|' + (st ? st.color : '');
   if (el.dataset.k === k) return;
   el.dataset.k = k;
   el.style.setProperty('--lb', st ? 'linear-gradient(140deg,' + (st.color || '#2A3038') + ',' + shade(st.color || '#2A3038', .55) + ')' : '#2A3038');
   el.classList.toggle('loading', load);
-  /* geen hoes: het logo van de zender (de korte naam) groot op het label, in de kleur van de zender */
-  el.innerHTML = v.cover ? '<img src="' + esc(v.cover) + '" alt="">' : load ? '' : mono ? '<b class="cv-mono">' + esc(mono) + '</b>' : NP_ICON[v.icon];
+  /* geen hoes: het logo van de zender op het label, in de kleur van de zender; zonder logo de korte naam groot */
+  el.innerHTML = v.cover ? '<img src="' + esc(v.cover) + '" alt="">' : load ? '' : lg ? lg : mono ? '<b class="cv-mono">' + esc(mono) + '</b>' : NP_ICON[v.icon];
 }
 /* nieuwe wazige hoes over de oude heen laten opkomen; zonder hoes verdwijnt hij */
 function fadeImg(box, src) {
@@ -3778,6 +4078,7 @@ function zhLeave(el) {
   /* waar hij heen gaat: een paneel terug naar rechts of naar beneden (op een telefoon), een kaart omlaag, een menu krimpt */
   let to = '', ms = 200;
   if (cl.contains('gh-panel')) to = r.bottom >= innerHeight - 2 && r.left <= 2 ? 'translateY(48px)' : 'translateX(28px)';
+  else if (cl.contains('loc-pop') && r.bottom >= innerHeight - 2 && r.left <= 2) to = 'translateY(48px)';
   else if (cl.contains('ask-card') || cl.contains('help-panel')) to = 'translateY(16px)';
   else if (cl.contains('more-pop') || cl.contains('share-pop') || cl.contains('loc-pop') || cl.contains('note-card')) { to = 'scale(.95)'; ms = 150; }
   const g = el.cloneNode(true);
@@ -4114,10 +4415,6 @@ function makeDial(host) {
   return d;
 }
 const stationById = id => byId(id) || dialState().seq.find(s => s.id === id) || (catById(id) ? fromCatalog(catById(id)) : null);
-function shownId() {
-  if (dragF != null || dragP != null) { const t = tuning(); return t.st && t.locked ? t.st.id : null; }
-  return current ? current.id : null;
-}
 /* labels en streepjes opnieuw opbouwen als de band, de lijst, de locatie of de breedte verandert */
 function buildDial(d) {
   const ds = dialState();
@@ -4282,7 +4579,8 @@ function buildRing() {
     b.type = 'button'; b.tabIndex = -1; b.className = 'ringchip'; b.dataset.id = s.id;
     b.style.left = (50 + rad * Math.sin(a)).toFixed(2) + '%';
     b.style.top = (50 - rad * Math.cos(a)).toFixed(2) + '%';
-    b.textContent = s.mono || initials(s.name);
+    b.innerHTML = logoImg(s, 'rc-logo', true) || esc(s.mono || initials(s.name));
+    b.dataset.ini = s.mono || initials(s.name);
     b.setAttribute('aria-label', 'Stem af op ' + s.name);
     b.addEventListener('click', () => playStation(s));
     wrap.appendChild(b);
@@ -4425,8 +4723,6 @@ function renderClock() {
   $$('[data-role="nextCap"]').forEach(el => { if (el.textContent !== cap) el.textContent = cap; });
   $$('[data-role="nextClock"]').forEach(el => { if (el.textContent !== left) el.textContent = left; });
   $$('[data-role="nextClockFs"]').forEach(el => { const v = fsTxt || txt; if (el.textContent !== v) el.textContent = v; });
-  const bar = 'scaleX(' + frac.toFixed(4) + ')';
-  $$('[data-role="bar"]').forEach(el => { if (el.style.transform !== bar) el.style.transform = bar; });
   const ring = settings.mode === 'shuffle' && intent ? 'conic-gradient(var(--amber) ' + Math.round(frac * 360) + 'deg, rgba(255,255,255,.12) 0deg)' : 'rgba(255,255,255,.12)';
   $$('[data-role="ring"], [data-role="nring"]').forEach(el => { if (el.dataset.k !== ring) { el.style.background = ring; el.dataset.k = ring; } });
   if (view === 'fs') {
@@ -4451,6 +4747,7 @@ function renderStatic() {
   $$('[data-player]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.player === settings.player)));
   $$('[data-fslook]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.fslook === settings.fsLook)));
   $$('[data-glow]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.glow === 'aan') === settings.glow)));
+  $$('[data-logos]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.logos === 'aan') === settings.logos)));
   /* beweging: 'lite' = alles stil (Uit), ook in het zwevende venster van de mini-speler; Licht = de gedeelde hartslag */
   for (const b of pipWin ? [document.body, pipWin.document.body] : [document.body]) b.classList.toggle('lite', settings.motion === 'uit');
   heartSync();
@@ -4458,7 +4755,7 @@ function renderStatic() {
   $$('[data-viz]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.viz === 'aan') === settings.viz)));
   $$('[data-covers]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.covers === coverRoute())));
   $$('[data-cq]').forEach(b => { const p = b.dataset.cq.split(':'); b.setAttribute('aria-checked', String(settings.coverQ[p[0]] === p[1])); });
-  $$('[data-role="cqEigen"]').forEach(l => { const scr = l.dataset.scr, i = l.querySelector('input'); l.hidden = settings.coverQ[scr] !== 'eigen'; if (document.activeElement !== i) i.value = settings.coverPx[scr]; });
+  $$('[data-role="cqEigen"]').forEach(l => { const scr = l.dataset.scr, i = l.querySelector('input'); l.hidden = settings.coverQ[scr] !== 'eigen' || scr !== cqTab; if (document.activeElement !== i) i.value = settings.coverPx[scr]; });
   renderCoverStat();
   /* tv-stand: de keuzes eronder alleen als hij aan staat */
   const tv = settings.tv;
@@ -4468,12 +4765,14 @@ function renderStatic() {
   $$('[data-tvrust]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.tvrust === tv.rust)));
   $$('[data-tvsaver]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.tvsaver === tv.saver)));
   $$('[data-role="tvSub"]').forEach(el => { el.hidden = !tv.on; });
+  $$('[data-role="saverRow"]').forEach(el => { el.hidden = tv.rust === 'uit'; });   /* zonder rustige stand ook geen beweging erin */
   if (!tv.on) tvKeyTest(false);
-  $$('[data-role="tvNote"]').forEach(el => el.textContent = !tv.on
-    ? 'Voor een tv of een computer die aan blijft: bedienen met de afstandsbediening, en na een tijd zonder bediening een rustig scherm met klok en titel.'
-    : 'Als app geïnstalleerd mag de radio zonder klik met geluid starten. Zet hem daarna in chrome://apps (rechtsklik) op Starten bij inloggen, dan speelt hij zodra de computer aan gaat. Je zenders van een andere computer hierheen halen: klik daar bij Mijn lijst op Delen en open de link hier.');
+  /* uit: de uitleg staat al onder de plaatjes; aan: hoe hij vanzelf start */
+  $$('[data-role="tvNote"]').forEach(el => { el.hidden = !tv.on; });
+  $$('[data-role="tvNote"]').forEach(el => el.textContent = 'Als app geïnstalleerd mag de radio zonder klik met geluid starten. Zet hem daarna in chrome://apps (rechtsklik) op Starten bij inloggen, dan speelt hij zodra de computer aan gaat. Je zenders van een andere computer hierheen halen: klik daar bij Mijn lijst op Delen en open de link hier.');
   $$('[data-role="vizRow"]').forEach(el => { el.hidden = !VIZ_OK; });   /* op telefoons en in Safari altijd animatie: dan ook geen keuze */
   $$('[data-role="srcSection"]').forEach(el => el.hidden = settings.region === 'int');
+  renderSetHelp();
   $$('[data-role="cntFm"]').forEach(el => el.textContent = CATALOG.filter(c => c.set === 'fm').length);
   $$('[data-role="cntAll"]').forEach(el => el.textContent = CATALOG.length);
   $$('[data-role="tagline"]').forEach(el => el.textContent = radio ? 'Gewoon radio: kies een zender en hij blijft spelen.' : 'Je eigen zenders, om de paar minuten willekeurig gewisseld.');
@@ -4580,15 +4879,17 @@ function setQuality(q) {
   }
   toast(q === 'zuinig' ? 'Data sparen: waar het kan een lichtere stream.' : 'Hoge kwaliteit: per zender de best klinkende stream.');
 }
-/* weergave-instellingen: speler op het beginscherm, look in volledig scherm, gloed om de plaat */
+/* hoe de radio eruitziet (Instellingen, bovenin en bij Beeld en beweging): speler, logo's of letters, volledig scherm,
+   gloed, beweging en balkjes */
 function setLook(k, v) {
   if (settings[k] === v) return;
   settings[k] = v; saveSettings();
+  if (k === 'logos') lookStations();
   render();
-  placeSeg(true, k === 'fsLook' ? 'fslook' : k === 'motion' ? 'lite' : k);
   if (k === 'player') toast(v === 'kaart' ? 'Spelerkaart: hoes, titel en knoppen rechts op de radio.' : v === 'sfeer' ? 'Sfeer: de hoes kleurt de radio, de titel staat bovenin.' : 'Platenspeler: de hoes draait als label op de plaat.');
   else if (k === 'fsLook') toast(v === 'sfeer' ? 'Sfeer: in volledig scherm kleurt de hoes het hele scherm, de titel staat bovenin.' : 'Gewoon: in volledig scherm staat de titel onder de plaat.');
   else if (k === 'glow') toast(v ? 'Gloed aan: de kleuren van de hoes gloeien rond de plaat.' : 'Gloed uit.');
+  else if (k === 'logos') toast(v ? "Logo's: elke zender met zijn eigen logo en de kleur van zijn merk." : 'Letters: zoals vroeger, de afkorting van de zender in zijn eigen kleur.');
   else if (k === 'motion') toast(v === 'uit' ? 'Beweging uit: de plaat en andere doorlopende beweging staan stil. Het zuinigst voor een tragere computer.'
     : v === 'licht' ? 'Licht: alle beweging gaat 30 keer per seconde in plaats van 60. Scheelt de computer ongeveer de helft.' : 'Vol: alle beweging vloeiend, 60 keer per seconde.');
   else {
@@ -4603,9 +4904,8 @@ function setCoverQ(scr, v) {
   if (settings.coverQ[scr] === v) return;
   settings.coverQ[scr] = v; saveSettings();
   render();
-  placeSeg(true, scr === 'fs' ? 'cqF' : 'cqG');
-  const naam = { slim: 'Slim, zo groot als de hoes op je scherm staat', laag: 'Laag', midden: 'Midden', max: 'Max, zo groot als de bron heeft', eigen: 'Eigen maat' }[v];
-  toast('Hoeskwaliteit ' + (scr === 'fs' ? 'volledig scherm' : 'gewoon scherm') + ': ' + naam + '.');
+  const naam = { slim: 'Slim, zo groot als de hoes op je scherm staat', laag: 'Laag', midden: 'Midden', max: scr === 'fs' ? 'Max, zo groot als de bron hem heeft' : 'Max, 1000 px', eigen: 'Eigen maat' }[v];
+  toast('Hoe scherp, ' + (scr === 'fs' ? 'volledig scherm' : 'gewoon scherm') + ': ' + naam + '.');
 }
 document.addEventListener('change', ev => {
   const i = ev.target && ev.target.closest && ev.target.closest('[data-cqpx]');
@@ -4621,7 +4921,6 @@ function setCovers(v) {
   if (settings.covers !== v) { settings.covers = v; saveSettings(); }
   render();
   if (was === v) return;
-  placeSeg(true, 'covers');
   toast(v === 'browser' ? 'Als iTunes niets heeft: Deezer en MusicBrainz vanuit je browser, zonder server.' : 'Als iTunes niets heeft: je eigen Worker op Cloudflare zoekt verder en onthoudt het.');
 }
 /* zet het glijdende blokje onder de gekozen knop; met animate glijdt het en tikt de tekst daarna aan */
@@ -4645,7 +4944,7 @@ function setSource(src) {
   render();
   placeSeg(true, 'source');
 }
-/* ---------- locatie: eerste vraag, 'Liever niet', GPS en het locatievenster ---------- */
+/* ---------- locatie: eerste vraag, 'Liever niet', GPS en Wijzig in Instellingen ---------- */
 let geoBusy = false, declinedShown = false, declTimer = null;
 function showLocErr(msg) { [$('#locErr')].concat($$('[data-role="geoErr"]')).forEach(el => { el.textContent = msg; el.hidden = false; }); }
 function hideLocErr() { [$('#locErr')].concat($$('[data-role="geoErr"]')).forEach(el => { el.hidden = true; }); }
@@ -4660,22 +4959,113 @@ function renderLocUi() {
     ? 'De schaal toont de echte FM-frequenties die je hier ontvangt. Ergens anders? Kies hieronder een andere plaats.'
     : 'Kies je eigen plaats, dan toont de schaal de echte FM-frequenties die je daar ontvangt.';
 }
-function openLocPop() {
+/* het instellingenvenster: altijd eerst het hoofdscherm. Met { loc: true } (Of typ je plaats) staat het zoeken naar je
+   plaats meteen open, en gaat het venster na het kiezen weer dicht. */
+function openLocPop(opt) {
+  const loc = !!(opt && opt.loc);
+  setLocOnly = loc;
+  $('#locScrim').hidden = false;
   $('#locPop').hidden = false; $('#locBtn').setAttribute('aria-expanded', 'true');
-  declinedShown = false; hideLocErr(); renderLocUi();
-  placeSeg(false, 'quality'); placeSeg(false, 'source');
-  placeSeg(false, 'player'); placeSeg(false, 'fslook'); placeSeg(false, 'glow'); placeSeg(false, 'lite'); placeSeg(false, 'viz'); placeSeg(false, 'covers'); placeSeg(false, 'cqG'); placeSeg(false, 'cqF');
-  placeSeg(false, 'tv'); placeSeg(false, 'tvStart'); placeSeg(false, 'tvScherm'); placeSeg(false, 'tvRust'); placeSeg(false, 'tvSaver');
-  setTimeout(() => $('#locInput').focus(), 30);
+  declinedShown = false; hideLocErr();
+  setLocEdit(loc);
+  setScreen('main');
+  $('.set-scr[data-scr="main"] .set-body').scrollTop = 0;
+  renderLocUi(); renderCqTab(); renderCoverStat();
+  setTimeout(() => (loc ? $('#locInput') : $('#locPop .set-x')).focus({ preventScroll: true }), 30);
 }
-function closeLocPop() { $('#locPop').hidden = true; $('#locBtn').setAttribute('aria-expanded', 'false'); renderLocUi(); }
+function closeLocPop() {
+  const pop = $('#locPop');
+  if (pop.hidden) return;
+  const inside = pop.contains(document.activeElement);
+  pop.hidden = true; $('#locScrim').hidden = true; $('#locBtn').setAttribute('aria-expanded', 'false');
+  tvKeyTest(false);
+  renderLocUi();
+  if (inside) $('#locBtn').focus({ preventScroll: true });
+}
+/* naar een scherm: 'main', 'beeld', 'hoes' of 'tv'. how = 'go' (erheen) of 'back' (terug), voor het schuiven */
+function setScreen(name, how) {
+  const pop = $('#locPop'), mainBody = $('.set-scr[data-scr="main"] .set-body', pop), prev = setScr;
+  if (prev === 'main' && name !== 'main') setMainTop = mainBody.scrollTop;
+  setScr = name;
+  $$('.set-scr', pop).forEach(s => {
+    const on = s.dataset.scr === name;
+    s.hidden = !on;
+    s.classList.remove('go', 'back');
+    if (on && how && !zhCalm()) { void s.offsetWidth; s.classList.add(how); }
+  });
+  const scr = $('.set-scr[data-scr="' + name + '"]', pop);
+  $$('.seg', scr).forEach(g => placeSeg(false, g.dataset.seg));
+  if (name !== 'tv') tvKeyTest(false);
+  if (name === 'main') {
+    if (how === 'back') { mainBody.scrollTop = setMainTop; const t = $('.set-tile[data-set="' + prev + '"]', pop); if (t) t.focus({ preventScroll: true }); }
+  } else {
+    $('.set-body', scr).scrollTop = 0;
+    if (how) $('.set-back', scr).focus({ preventScroll: true });
+  }
+  renderCoverStat();
+}
+function setLocEdit(open) {
+  $('#locEdit').hidden = !open;
+  const b = $('[data-set="loc"]');
+  b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Klaar' : 'Wijzig';
+}
+/* Hoe scherp: de plaatjes voor het gewone of het volledige scherm */
+function renderCqTab() {
+  const pop = $('#locPop');
+  $$('[data-tab]', pop).forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === cqTab)));
+  $$('[data-cqscr]', pop).forEach(g => { g.hidden = g.dataset.cqscr !== cqTab; });
+  $$('[data-role="cqEigen"]', pop).forEach(l => { l.hidden = settings.coverQ[l.dataset.scr] !== 'eigen' || l.dataset.scr !== cqTab; });
+  $('[data-role="cqHelp"]', pop).textContent = CQH[settings.coverQ[cqTab]];
+}
+/* de uitleg onder de keuzes: wat de gekozen stand doet */
+function renderSetHelp() {
+  const tv = settings.tv, put = (r, t) => $$('[data-role="' + r + '"]').forEach(el => { if (el.textContent !== t) el.textContent = t; });
+  put('glowHelp', settings.glow ? 'De kleuren van de hoes gloeien rond de plaat.' : 'Geen gloed: de plaat staat rustig op de donkere radio.');
+  put('vizHelp', settings.viz ? 'Bij zenders die het toestaan bewegen de balkjes op het geluid zelf; bij de rest een animatie.' : 'Altijd een animatie, zonder geluidsmeting, zoals vroeger.');
+  put('motionHelp', settings.motion === 'uit' ? 'De plaat en andere doorlopende beweging staan stil. Het zuinigst voor een tragere computer.'
+    : settings.motion === 'licht' ? '30 keer per seconde in plaats van 60: scheelt een tragere computer ongeveer de helft.' : 'Alles vloeiend, 60 keer per seconde.');
+  put('tvStartHelp', tv.start === 'speel' ? 'De radio begint meteen met de zender van de vorige keer.' : 'De radio wacht tot je op afspelen drukt.');
+  put('tvRustHelp', tv.rust === 'uit' ? 'Het scherm blijft zoals het is.' : (tv.rust === '60' ? 'Na een uur' : 'Na een kwartier') + ' zonder bediening: een rustig scherm met klok en titel.');
+  put('tvSaverHelp', tv.saver === 'stuiter' ? 'Het blok met klok en titel glijdt schuin over het scherm en kaatst terug van de randen, tegen inbranden.' : 'Het blok met klok en titel staat elke minuut op een andere plek, tegen inbranden.');
+}
+/* de drie tegels: een plaatje van hoe het nu staat, en labels. Labels die iets aanzetten zijn oranje. */
+function setChips(box, list) {
+  const h = list.map(([t, on]) => '<span class="set-chip' + (on ? ' on' : '') + '">' + esc(t) + '</span>').join('');
+  if (box.dataset.k !== h) { box.innerHTML = h; box.dataset.k = h; }
+}
+function renderSetTiles() {
+  const pop = $('#locPop');
+  const tb = $('.set-tile[data-set="beeld"]', pop), pv = $('.tpv-beeld', tb);
+  pv.classList.toggle('tpv-glow', !!settings.glow); pv.classList.toggle('viz-on', !!settings.viz); pv.dataset.mot = settings.motion;
+  $('.tpv-bars', pv).hidden = !VIZ_OK;
+  setChips($('.set-chips', tb), [['Gloed ' + (settings.glow ? 'aan' : 'uit'), !!settings.glow], ['Beweging ' + settings.motion, settings.motion !== 'uit']]
+    .concat(VIZ_OK ? [['Balkjes ' + (settings.viz ? 'op de muziek' : 'animatie'), !!settings.viz]] : []));
+  const th = $('.set-tile[data-set="hoes"]', pop), Tg = coverTarget('gewoon'), Tf = coverTarget('fs'), lr = (coverLog.find(x => x.rec.shown) || {}).rec, last = lr && lr.shown;
+  const np = current && npMap[current.id], url = (np && np.kind === 'song' && np.cover) || (last ? last.url : '');
+  const img = $('.tpv-cv img', th);
+  if (url && img.getAttribute('src') !== url) img.src = url;
+  img.hidden = !url;
+  $('.tpv-px', th).textContent = Tg === Infinity ? 'MAX' : Tg + ' PX';
+  const src = last ? coverSrcShort(last.src) : '', sb = $('.tpv-src', th);
+  sb.hidden = !src; sb.textContent = src;
+  setChips($('.set-chips', th), [['Gewoon ' + QNAME[settings.coverQ.gewoon].toLowerCase() + ' · ' + fmtPx(Tg), true], ['Volledig ' + fmtPx(Tf), false]]
+    .concat(last ? [['Laatste: ' + src + ' ' + last.w + ' px', false]] : []));
+  const tt = $('.set-tile[data-set="tv"]', pop), tv = settings.tv;
+  $('.tpv-tv', tt).classList.toggle('on', tv.on);
+  setChips($('.set-chips', tt), tv.on ? [['Aan', true], [tv.rust === 'uit' ? 'Geen rustige stand' : 'Rustig na ' + (tv.rust === '60' ? '1 uur' : '15 min'), false]] : [['Uit', false]]);
+  let tn = '';
+  try { tn = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+  $$('[data-role="setClock"]', pop).forEach(el => { if (el.textContent !== tn) el.textContent = tn; });
+}
 function applyLocation(p) {
   settings.myLoc = { name: p.name, lat: Math.round(p.lat * 1000) / 1000, lon: Math.round(p.lon * 1000) / 1000 };
   settings.asked = true; saveSettings();
   fmMap = bestFm(settings.myLoc.lat, settings.myLoc.lon);
   dialCache = null; declinedShown = false;
   if (current) setBandFor(current);
-  closeLocPop(); $('#locInput').value = '';
+  /* uit Of typ je plaats: venster dicht; anders blijft het open en klapt het zoeken dicht */
+  if (setLocOnly) closeLocPop(); else setLocEdit(false);
+  $('#locInput').value = '';
   render();
   toast('Frequenties voor ' + p.name);
 }
@@ -4707,12 +5097,32 @@ function declineLoc() {
   renderLocUi();
 }
 $('#declineLoc').addEventListener('click', declineLoc);
-$('#typePlace').addEventListener('click', openLocPop);
+$('#typePlace').addEventListener('click', () => openLocPop({ loc: true }));
 $('#declinedClose').addEventListener('click', () => { declinedShown = false; renderLocUi(); });
 $('#locBtn').addEventListener('click', () => { if ($('#locPop').hidden) openLocPop(); else closeLocPop(); });
 $('#locForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#locInput').value; if (v.trim()) setLocation(v); });
 $('#locQuick').innerHTML = QUICK.map(n => '<button type="button" data-q="' + esc(n) + '">' + esc(n) + '</button>').join('');
 $('#locQuick').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) setLocation(b.dataset.q); });
+$('#locScrim').addEventListener('click', closeLocPop);
+/* in het venster: sluiten, terug, een tegel, Wijzig, het scherm bij Hoe scherp, en − en + bij Eigen maat */
+$('#locPop').addEventListener('click', e => {
+  const b = e.target.closest('[data-set]');
+  if (b) {
+    const k = b.dataset.set;
+    if (k === 'sluit') closeLocPop();
+    else if (k === 'terug') setScreen('main', 'back');
+    else if (k === 'loc') { const open = $('#locEdit').hidden; setLocEdit(open); if (open) $('#locInput').focus({ preventScroll: true }); }
+    else if (k === 'cqtab') { cqTab = b.dataset.tab; renderCqTab(); }
+    else setScreen(k, 'go');
+    return;
+  }
+  const st = e.target.closest('[data-cqstep]');
+  if (st) {
+    const [scr, d] = st.dataset.cqstep.split(':');
+    settings.coverPx[scr] = clamp(Math.round(((+settings.coverPx[scr] || (scr === 'fs' ? 1000 : 600)) + +d) / 50) * 50, 100, 3000);
+    saveSettings(); render();
+  }
+});
 
 /* ---------- schermen ---------- */
 let screen = 'radio', view = 'normaal';
@@ -4847,7 +5257,7 @@ function renderModal() {
   const idx = Math.max(0, CATALOG.findIndex(c => c.id === st.id));
   $('#mHead').style.setProperty('--hb', 'radial-gradient(120% 90% at ' + (12 + (idx * 37) % 76) + '% 0%, rgba(255,255,255,.24), transparent 55%), linear-gradient(140deg, ' + st.color + ' 0%, ' + st.color + ' 50%, #0F1216 135%)');
   $('#mBadge').textContent = st.set === 'int' ? (playingThis ? 'Nu op de radio · internationaal' : 'Internationaal · via internet') : playingThis ? 'Nu op de radio · ' + (fm ? 'FM ' + fm.mhz.toFixed(1) : 'online') : (fm ? 'FM ' + fm.mhz.toFixed(1) + ' in ' + effLoc().name : 'Geen FM in ' + effLoc().name + ' · via internet');
-  const logo = $('#mLogo'); logo.dataset.ini = st.mono; logo.innerHTML = isWeb(st.favicon) ? '<img class="logo-img" src="' + esc(st.favicon) + '" alt="" referrerpolicy="no-referrer">' : esc(st.mono);
+  const logo = $('#mLogo'); logo.dataset.ini = st.mono; logo.innerHTML = logoImg(st, 'logo-img') || esc(st.mono);
   $('#mName').textContent = st.name;
   $('#mGenre').textContent = st.genre || '';
   $('#mWave').classList.toggle('on', playingThis);
@@ -4958,11 +5368,11 @@ const sameSet = (a, b) => a.length === b.length && a.every(s => b.some(x => x.id
 function pkHTML(p) {
   const l = presetList(p), inUse = sameSet(l, list);
   /* vier verschillende rondjes: drie keer SL zegt niets */
-  const show = l.filter((s, i) => l.findIndex(x => x.mono === s.mono) === i).slice(0, 4), rest = l.length - show.length;
+  const show = l.filter((s, i) => l.findIndex(x => monoKey(x) === monoKey(s)) === i).slice(0, 4), rest = l.length - show.length;
   const lw = Math.max.apply(null, p.name.split(' ').map(w => w.length));
   const label = 'Kant-en-klare lijst ' + p.name + ': ' + nZ(l.length) + ', ' + listNames(l) + '.' + (inUse ? ' Dit is nu Mijn lijst.' : '');
   return '<button type="button" class="pk-card' + (inUse ? ' in' : '') + '" data-preset="' + esc(p.id) + '" style="--c:' + p.c + ';--c2:' + p.c2 + '" aria-label="' + esc(label) + '">'
-    + '<span class="pk-top"><span class="pk-monos" aria-hidden="true">' + show.map(s => '<i style="--m:' + esc(s.color) + '">' + esc(s.mono) + '</i>').join('') + (rest > 0 ? '<i class="n">+' + rest + '</i>' : '') + '</span>'
+    + '<span class="pk-top"><span class="pk-monos" aria-hidden="true">' + show.map(monoChip).join('') + (rest > 0 ? '<i class="n">+' + rest + '</i>' : '') + '</span>'
     + '<span class="badge" aria-hidden="true">' + ICON_PLUS + ICON_CHECK + '</span></span>'
     + '<span><span class="pk-name' + (lw >= 13 ? ' long' : '') + '">' + esc(p.name) + '</span><span class="pk-sub">' + nZ(l.length) + ' · ' + esc(p.sub) + '</span></span></button>';
 }
@@ -5088,10 +5498,10 @@ function ljUndoDel() {
   toast(u.l.name + ' is terug.');
   const b = $('.lj-pick[data-id="' + u.l.id + '"]', $('#lijstPanel')); if (b) b.focus({ preventScroll: true });
 }
-/* de rondjes van een lijst: vier verschillende afkortingen */
+/* de rondjes van een lijst: vier verschillende logo's (of afkortingen, voor zenders zonder logo) */
 function ljMonos(st, k) {
-  const show = st.filter((x, i) => st.findIndex(y => y.mono === x.mono) === i).slice(0, k);
-  return { html: show.map(x => '<i style="--m:' + esc(x.color) + '">' + esc(x.mono) + '</i>').join(''), rest: st.length - show.length };
+  const show = st.filter((x, i) => st.findIndex(y => monoKey(y) === monoKey(x)) === i).slice(0, k);
+  return { html: show.map(monoChip).join(''), rest: st.length - show.length };
 }
 /* de rij onder Mijn lijst */
 function ljRenderRow() {
@@ -5211,7 +5621,7 @@ function tileHTML(item, inList, src) {
   const famText = isPlaying ? '● speelt nu' : (fm ? 'FM ' + fm.mhz.toFixed(1) : (item.famLabel || item.fam || ''));
   return '<div class="tile' + (inList ? ' in' : '') + '" data-id="' + esc(item.id) + '" data-src="' + src + '" style="--c:' + esc(item.color) + ';--c2:' + shade(item.color, 0.5) + '">' +
     '<button type="button" class="tile-main" data-act="tile" aria-pressed="' + inList + '" aria-label="' + esc(inList ? item.name + ' staat in ' + ljRef() + '. Klik om hem eruit te halen.' : item.name + ' in ' + ljRef() + ' zetten') + '">' +
-      '<span class="wm" aria-hidden="true">' + esc(item.mono) + '</span>' +
+      (ownLogo(item) ? '<span class="tile-logo" aria-hidden="true" data-ini="' + esc(item.mono) + '">' + logoImg(item, 'logo-img', true) + '</span>' : '<span class="wm" aria-hidden="true">' + esc(item.mono) + '</span>') +
       '<span class="tile-top"><span class="fam">' + esc(famText) + '</span><span class="badge" aria-hidden="true">' + ICON_PLUS + ICON_CHECK + '</span></span>' +
       '<span class="tile-bottom"><span class="tname' + nameCls + '">' + esc(item.name) + '</span><span class="tgenre">' + esc(item.genre || '') + '</span></span>' +
     '</button>' +
@@ -5767,6 +6177,7 @@ document.addEventListener('click', e => {
   const pl = e.target.closest('[data-player]'); if (pl) { setLook('player', pl.dataset.player); return; }
   const fl = e.target.closest('[data-fslook]'); if (fl) { setLook('fsLook', fl.dataset.fslook); return; }
   const gl = e.target.closest('[data-glow]'); if (gl) { setLook('glow', gl.dataset.glow === 'aan'); return; }
+  const lo = e.target.closest('[data-logos]'); if (lo) { setLook('logos', lo.dataset.logos === 'aan'); return; }
   const li = e.target.closest('[data-lite]'); if (li) { setLook('motion', li.dataset.lite); return; }
   const vz = e.target.closest('[data-viz]'); if (vz) { setLook('viz', vz.dataset.viz === 'aan'); return; }
   const cv = e.target.closest('[data-covers]'); if (cv) { setCovers(cv.dataset.covers); return; }
@@ -5804,6 +6215,8 @@ document.addEventListener('click', e => {
   else if (act === 'nachtklok') nkOpen();
   else if (act === 'app') { const m = moreBtn; moreClose(false); appGo(m); }
 });
+/* een klik naast het instellingenvenster sluit het. Meestal vangt de donkere laag die klik al, maar de nachtklok en de
+   wekker die afgaat liggen daar bovenop: tik je die weg, dan gaat het venster mee dicht */
 document.addEventListener('click', e => {
   const pop = $('#locPop');
   if (!pop.hidden && !e.target.closest('#locPop') && !e.target.closest('.loc-wrap')) closeLocPop();
@@ -6605,7 +7018,7 @@ function ghPush(force) {
   if (!rmWs || rmWs.readyState !== 1 || !rmTel) return;
   const cut = (v, n) => String(v || '').slice(0, n);
   const o = { t: 'gehoord', n: ghList.length, nu: ghIsNow(ghList[0], ghHearing()),
-    l: ghList.slice(0, 16).map(x => ({ n: cut(x.n, 40), c: x.c, m: cut(x.m, 4), t: cut(x.t, 100), a: cut(x.a, 100), at: x.at, to: x.to, cv: cut(x.cv, 300), ap: cut(x.ap, 20), sp: cut(x.sp, 40) })) };
+    l: ghList.slice(0, 16).map(x => ({ n: cut(x.n, 40), c: (catById(x.id) || {}).color || x.c, m: cut(x.m, 4), lg: cut(ownLogo(catById(x.id)), 12), t: cut(x.t, 100), a: cut(x.a, 100), at: x.at, to: x.to, cv: cut(x.cv, 300), ap: cut(x.ap, 20), sp: cut(x.sp, 40) })) };
   let s = JSON.stringify(o);
   while (s.length > 3900 && o.l.length) { o.l.pop(); s = JSON.stringify(o); }
   if (!force && s === ghSent) return;
@@ -6644,7 +7057,10 @@ function ghRender() {
   box.innerHTML = n ? groups.map(g => {
     const x0 = g.rows[0], from = g.rows[g.rows.length - 1].at, to = x0.to;
     const range = ghDay(from) + ghHm(from) + (g.live ? ' – nu' : ghHm(to) !== ghHm(from) ? ' – ' + ghHm(to) : '');
-    return '<h3 class="gh-st"><span class="gh-mono" style="--c:' + ghColor(x0.c) + '" aria-hidden="true">' + esc(x0.m) + '</span>' + esc(x0.n)
+    /* het logo van de zender (ook bij wat al eerder bewaard is: dat staat in de catalogus), anders de letters; de kleur
+       uit de catalogus, zodat hij past bij Logo's of Letters */
+    const cat = catById(x0.id), lg = cat ? logoImg(cat, 'logo-img') : '';
+    return '<h3 class="gh-st"><span class="gh-mono" style="--c:' + ghColor(cat ? cat.color : x0.c) + '" aria-hidden="true" data-ini="' + esc(x0.m) + '">' + (lg || esc(x0.m)) + '</span>' + esc(x0.n)
       + '<time datetime="' + new Date(from).toISOString() + '">' + esc(range) + '</time></h3><ul>'
       + g.rows.map((x, j) => {
         const now = g.live && j === 0, q = encodeURIComponent(((x.a || '') + ' ' + x.t).trim()), wie = x.t + (x.a ? ' van ' + x.a : '');
@@ -6903,7 +7319,7 @@ function rmStatus() {
   const tijd = e && e.start && e.dur ? { start: e.start + (e.lag || 0), dur: e.dur } : {};
   return {
     t: 'status', on: !!intent, tuning: !!tuningTo, vol: Math.round(settings.volume * 100), sleep: sleepLeft(),
-    st: st ? { name: st.name, logo: isWeb(st.favicon) ? https(st.favicon) : '', color: st.color || '', mono: st.mono || initials(st.name), mhz: fmMap[st.id] ? fmMap[st.id].mhz.toFixed(1) : '' } : null,
+    st: st ? { name: st.name, logo: https(logoSrc(st)), sq: ownLogo(st) ? 1 : 0, color: st.color || '', mono: st.mono || initials(st.name), mhz: fmMap[st.id] ? fmMap[st.id].mhz.toFixed(1) : '' } : null,
     np: st && v.st !== 'laden' ? Object.assign({ label: v.label, title: v.title, artist: v.artist, cover: https(v.cover) }, tijd) : null,
     /* Mijn lijsten van de kant die aanstaat, zodat je op de telefoon een andere kiest; alleen met meer dan één lijst */
     lj: ljMany() ? { on: ljSide().on, all: ljSide().all.map(l => ({ id: l.id, name: l.name, n: ljStations(l).length })) } : null
@@ -7000,9 +7416,10 @@ function setTv(k, v) {
   if (k === 'on' && !v) { tvRestSet(false); tvHint(false); tvVolHide(); }
   if (k === 'on' && v) { tvTouch(); if (view === 'fs') tvHint(true, 8000); }
   render();
-  placeSeg(true, { on: 'tv', start: 'tvStart', scherm: 'tvScherm', rust: 'tvRust', saver: 'tvSaver' }[k]);
+  const sg = { start: 'tvStart', scherm: 'tvScherm', rust: 'tvRust' }[k];
+  if (sg) placeSeg(true, sg);
   /* de keuzes eronder stonden verborgen: hun blokje nu op zijn plek zetten */
-  if (k === 'on' && v) { placeSeg(false, 'tvStart'); placeSeg(false, 'tvScherm'); placeSeg(false, 'tvRust'); placeSeg(false, 'tvSaver'); }
+  if (k === 'on' && v) { placeSeg(false, 'tvStart'); placeSeg(false, 'tvScherm'); placeSeg(false, 'tvRust'); }
   if (k === 'saver' && tvRest) tvRestRender(true);
   toast({
     on: v ? 'Tv-stand aan: ← → zender, ↑ ↓ volume, OK spelen of pauze, Terug naar het gewone scherm.' : 'Tv-stand uit.',

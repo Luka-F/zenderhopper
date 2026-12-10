@@ -39,6 +39,8 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 .cover{width:min(64vw,260px);aspect-ratio:1;border-radius:22px;overflow:hidden;display:grid;place-items:center;background:var(--c,#2A3038);color:rgba(255,255,255,.92);font:800 56px var(--f-display);margin-bottom:12px;box-shadow:0 30px 60px -28px rgba(0,0,0,.9)}
 .cover img{width:100%;height:100%;object-fit:cover;display:block}
 .cover img.logo{width:62%;height:62%;object-fit:contain}
+/* het eigen icoon van de zender (vierkant, met zijn eigen achtergrond) vult het hele vakje */
+.cover img.logo.sq{width:100%;height:100%;object-fit:cover}
 .cap{font:600 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
 .title{font:600 26px/1.15 var(--f-display);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .artist{font-size:16px;color:#A6AEB7}
@@ -96,6 +98,7 @@ button:disabled{opacity:.35;cursor:default}
 .gh-list ul{margin:0;padding:0;list-style:none}
 .gh-st{display:flex;align-items:center;gap:9px;margin:12px 0 4px;font:600 13px var(--f-body)}
 .gh-st:first-child{margin-top:0}
+.gh-mono img{width:100%;height:100%;display:block;object-fit:cover;background:#FFFFFF}
 .gh-mono{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#FFFFFF;font:800 8px var(--f-display);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);overflow:hidden;white-space:nowrap}
 .gh-st time{margin-left:auto;font:500 11px var(--f-mono);color:#6B737C;white-space:nowrap}
 .gh-row{display:flex;align-items:center;gap:12px;padding:6px 0}
@@ -181,7 +184,7 @@ button:disabled{opacity:.35;cursor:default}
     </button>
   </div>
   <p class="msg" id="msg" role="alert" hidden></p>
-  <p class="foot" id="foot">Bedient de radio waar je de QR-code scande, zolang Zenderhopper daar openstaat. Via wifi of 4G. Tip: zet deze pagina op je beginscherm.</p>
+  <p class="foot">Bedient de radio waar je de QR-code scande, zolang Zenderhopper daar openstaat. Via wifi of 4G. Tip: zet deze pagina op je beginscherm.</p>
 </main>
 <!-- panelen van onderen: Mijn lijsten, Net gehoord, de slaaptimer, en de schakelaar voor het vergrendelscherm -->
 <div class="scrim" id="scrim" hidden></div>
@@ -323,7 +326,7 @@ function ljPick(b) {
 function cover(st, np) {
   const el = $('#cover');
   const src = np && np.cover ? np.cover : st && st.logo ? st.logo : '';
-  const k = src + '|' + (st ? st.color + st.mono : '');
+  const k = src + '|' + (st ? st.color + st.mono + (st.sq || '') : '');
   if (el.dataset.k === k) return;
   el.dataset.k = k;
   el.style.setProperty('--c', st && st.color ? st.color : '#2A3038');
@@ -331,7 +334,7 @@ function cover(st, np) {
   if (src) {
     const img = new Image();
     img.alt = ''; img.referrerPolicy = 'no-referrer';
-    if (!(np && np.cover)) img.className = 'logo';
+    if (!(np && np.cover)) img.className = st.sq ? 'logo sq' : 'logo';
     img.onerror = () => { el.textContent = st ? st.mono : ''; };
     img.src = src;
     el.appendChild(img);
@@ -562,7 +565,9 @@ function ghList() {
   $('#ghList').innerHTML = l.length ? groups.map(g => {
     const x0 = g.rows[0], from = g.rows[g.rows.length - 1].at, to = Number.isFinite(x0.to) ? x0.to : x0.at;
     const range = ghDay(from) + ghHm(from) + (g.live ? ' – nu' : ghHm(to) !== ghHm(from) ? ' – ' + ghHm(to) : '');
-    return '<h3 class="gh-st"><span class="gh-mono" style="--c:' + ghCol(x0.c) + '" aria-hidden="true">' + ghEsc(x0.m) + '</span>' + ghEsc(x0.n) + '<time>' + ghEsc(range) + '</time></h3><ul>'
+    /* het logo van de zender (de radio stuurt de naam van het bestand mee; het staat naast deze pagina in logos/), anders de letters */
+    const lg = /^[a-z0-9]{1,12}$/.test(x0.lg || '') ? '<img src="logos/' + x0.lg + '.png" alt="" onerror="this.parentNode.textContent=this.parentNode.dataset.ini">' : '';
+    return '<h3 class="gh-st"><span class="gh-mono" style="--c:' + ghCol(x0.c) + '" aria-hidden="true" data-ini="' + ghEsc(x0.m) + '">' + (lg || ghEsc(x0.m)) + '</span>' + ghEsc(x0.n) + '<time>' + ghEsc(range) + '</time></h3><ul>'
       + g.rows.map((x, j) => {
         const now = g.live && j === 0, q = encodeURIComponent(((x.a || '') + ' ' + x.t).trim()), wie = x.t + (x.a ? ' van ' + x.a : '');
         const ap = /^\d+$/.test(x.ap || '') ? x.ap : '', sp = /^[A-Za-z0-9]+$/.test(x.sp || '') ? x.sp : '';

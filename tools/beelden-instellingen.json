@@ -3,7 +3,7 @@
   "settings": {
     "minutes": 30, "volume": 0.8, "listOpen": true, "compactListOpen": false, "mode": "radio", "source": "fm",
     "myLoc": { "name": "Amsterdam", "lat": 52.373, "lon": 4.905 }, "asked": true, "quality": "hoog", "region": "nl",
-    "player": "plaat", "fsLook": "sfeer", "glow": true, "lite": false, "viz": true, "covers": "cloudflare",
+    "player": "plaat", "fsLook": "sfeer", "glow": true, "viz": true, "covers": "cloudflare",
     "coverQ": { "gewoon": "max", "fs": "max" }, "coverPx": { "gewoon": 600, "fs": 1000 }, "motion": "vol",
     "tv": { "on": true, "start": "speel", "scherm": "vol", "rust": "15", "saver": "minuut" }, "tvAsk": 0
   },
