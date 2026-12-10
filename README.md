@@ -21,7 +21,7 @@ Liever gewoon één zender? Zet hem op Radio en hij blijft spelen.
 
 Je hoeft het niet bij één lijst te houden. Maak er een voor je werk, een voor de zondagochtend en een voor als je kookt, en wissel er met één tik tussen. De lijst die aanstaat is de lijst die je hoort, en alles wat je erin verandert, wordt meteen bewaard.
 
-<img src="beelden/zenders-kiezen.jpg" alt="Het scherm Zenders kiezen: bovenin een zoekveld en filters, daaronder kant-en-klare lijsten als gekleurde kaarten, en tegels van Nederlandse zenders met een vinkje bij de zenders in Mijn lijst">
+<img src="beelden/zenders-kiezen.jpg" alt="Het scherm Zenders kiezen: bovenin een zoekveld en filters, daaronder Mijn lijsten en kant-en-klare lijsten als gekleurde kaarten, en tegels van Nederlandse zenders met hun logo en een vinkje bij de zenders in Mijn lijst">
 
 *Begin met een kant-en-klare lijst, of tik op de zenders die je in je lijst wilt. Met de afspeelknop luister je eerst even.*
 

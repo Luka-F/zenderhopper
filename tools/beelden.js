@@ -156,7 +156,8 @@ async function speelNummer(p) {
   for (let z = 0; z < 24; z++) {   /* rond het hele uur hebben veel zenders reclame of nieuws: dan rustig verder zoeken */
     for (let i = 0; i < 16; i++) {
       await sleep(700);
-      st = await p.ev(`(() => { const c = document.querySelector('[data-role="npCover"] img'); return { hoes: !!(c && c.complete && c.naturalWidth), wat: (document.querySelector('[data-role="npCap"]') || {}).textContent, titel: document.title }; })()`);
+      /* een echte hoes: zonder hoes staat daar het logo van de zender (img.cv-logo), en dat telt niet */
+      st = await p.ev(`(() => { const c = document.querySelector('[data-role="npCover"] img:not(.cv-logo)'); return { hoes: !!(c && c.complete && c.naturalWidth), wat: (document.querySelector('[data-role="npCap"]') || {}).textContent, titel: document.title }; })()`);
       if (st.hoes && st.wat === 'Nu' && !/^Zenderhopper/.test(st.titel)) { await sleep(2500); return st.titel; }
     }
     console.log('  (' + st.titel + ': ' + (st.wat || '-') + (st.hoes ? '' : ', geen hoes') + '; volgende zender)');
@@ -270,6 +271,19 @@ const py = (...a) => process.stdout.write('  ' + execFileSync(PY, [path.join(__d
       for (const [w, h, f] of [[1200, 630, path.join(ROOT, 'deelplaatje.png')], [1280, 640, path.join(OUT, 'github-preview.png')]]) {
         const p = await tab(cdp, base, { w, h });
         await p.nav(`tools/deelplaatje.html?w=${w}&h=${h}`, 1500);
+        /* de lettertypen komen van Google met display=block: tot ze er zijn is de tekst onzichtbaar. fonts.ready wacht alleen
+           op wat al geladen wordt, dus elk lettertype zelf laden en nagaan dat het er is (anders mist de kop in het beeld) */
+        const lt = await p.ev(`(async () => {
+          const F = ['800 112px "Bricolage Grotesque"', '500 40px "IBM Plex Sans"', '500 26px "IBM Plex Mono"'];
+          /* fonts.check zegt ook ja als het lettertype nog niet bekend is; daarom per familie een geladen lettertype zoeken */
+          const er = fam => [...document.fonts].some(x => x.family.replace(/["']/g, '') === fam && x.status === 'loaded');
+          for (let i = 0; i < 40; i++) {
+            if (document.readyState === 'complete') { await Promise.all(F.map(f => document.fonts.load(f, 'Zenderhopper 0123456789 MHz'))); if (['Bricolage Grotesque', 'IBM Plex Sans', 'IBM Plex Mono'].every(er)) return true; }
+            await new Promise(r => setTimeout(r, 250));
+          }
+          return false;
+        })()`);
+        if (!lt) throw new Error('de lettertypen van ' + path.basename(f) + ' laden niet (geen internet?)');
         await p.ev('document.fonts.ready.then(() => true)');
         await sleep(300);
         await p.shot(f);
