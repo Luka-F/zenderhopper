@@ -81,6 +81,10 @@ Met het toetsenbord: `spatie` speelt of pauzeert, `N` gaat naar de volgende zend
 
 Elke nieuwe versie staat bij [Releases](https://github.com/Luka-F/zenderhopper/releases), met wat er veranderd is. In de [Wiki](https://github.com/Luka-F/zenderhopper/wiki) lees je stap voor stap hoe je Zenderhopper op je tv zet of met je telefoon bedient, en wat je doet als een zender niet werkt. Een vraag, een idee of wil je laten zien hoe jij luistert? Dat kan bij [Discussies](https://github.com/Luka-F/zenderhopper/discussions). Werkt een zender niet, meld het dan met het formulier bij [Issues](https://github.com/Luka-F/zenderhopper/issues/new/choose).
 
+## Steunen
+
+Zenderhopper is gratis: geen account, geen abonnement en geen app. Vind je hem fijn, dan kun je [trakteren op een koffie via Ko-fi](https://ko-fi.com/JOUW-KOFI-NAAM).
+
 ## Voor wie eraan werkt
 
 De site bestaat uit `index.html` en `zenders-data.js`, zonder server of account. Download je ze allebei naar dezelfde map en open je `index.html` lokaal, dan werken ook zenders die alleen een onbeveiligde http-stream hebben.
